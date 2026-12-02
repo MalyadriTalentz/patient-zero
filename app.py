@@ -249,7 +249,9 @@ html,body,.stApp{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegib
 .stMain .stButton button[kind="primary"]{justify-content:center}
 .stMain .stButton button[kind="primary"]::after{content:none}
 /* compact sidebar */
-[data-testid="stSidebar"]{width:256px!important;min-width:256px!important}
+[data-testid="stSidebar"][aria-expanded="true"]{width:256px!important;min-width:256px!important}
+[data-testid="stHeaderActionElements"]{display:none}
+[data-testid="stBottomBlockContainer"]{max-width:1000px!important;margin:0 auto}
 [data-testid="stSidebarHeader"]{position:absolute;top:10px;right:6px;height:auto;padding:0;z-index:2}
 [data-testid="stSidebarUserContent"]{padding:16px 12px 12px!important}
 [data-testid="stSidebarContent"]{padding:0!important}
