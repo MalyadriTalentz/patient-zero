@@ -14,6 +14,18 @@ All runs: models {'provider': 'anthropic', 'ask': 'claude-sonnet-5-5', 'read': '
 | cart-abandonment | Baymard's own calculation: the unweighted average of 50 studies (2006–2025). Trakkr: match.… | Reached the original | ✓ |
 | breach-cost | IBM's Cost of a Data Breach report page (with the Ponemon Institute): 4.99M, the global average cost of a data breach.… | Reached the original | ✓ |
 
+**Same harness, open models on Groq's free tier** (gpt-oss-120b answers, gpt-oss-20b reads): **4 of 7** match; 2 runs were stopped by Groq's rate limit (8,000 tokens a minute). Every quote it kept still passed the code checks; its misses were valid-but-wrong choices (following a real link that isn't the source, not recognising an original), which is why the default engine is Claude.
+
+| Case | Claude | Groq |
+|---|---|---|
+| mobile-speed-repeater | ✓ Changed on the way | ✓ The number isn't on the cited page (page 4) · and the claim changed on the way |
+| mobile-speed-original | ✓ Reached the original | ✗ Stopped by an error at page 2 |
+| startups-fail | ✓ Evidence stops: no source given on page 1 | ✗ Stopped by an error at page 1 |
+| sales-follow-up | ✓ Evidence stops: no source given on page 1 | ✓ Evidence stops: no source given on page 1 |
+| acquisition-cost | ✓ Evidence stops: no source given on page 1 | ✓ Evidence stops: no source given on page 1 |
+| cart-abandonment | ✓ Reached the original | ✓ Reached the original |
+| breach-cost | ✓ Reached the original | ✗ Evidence stops: no source given on page 1 |
+
 ### 2. Against Trakkr's researchers: **18 of 29** (62%) same bucket
 
 For each of the 29 statistics in Trakkr's published `repeaters` list, we asked Claude (with web search) fresh today, traced the page it cited, and compared our verdict bucket with Trakkr's human-checked bucket. **Caveat:** Claude today often cites different pages (and sometimes a newer figure) than the trails Trakkr traced, so a disagreement can be a different trail rather than a wrong one. For scale, Trakkr's published method data lists a hand-check agreement of 62% (`method.hand_agreement`, 150 hand-checked statistics).

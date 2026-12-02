@@ -52,7 +52,7 @@ stop: original research with its method quoted · no source · names a source wi
 
 | Tool | What it does |
 |---|---|
-| `ask_claude` | Claude Sonnet with web search, as a user would ask, keeping its real citations (url + cited text). On Groq: the `compound` model with built-in web search. |
+| `ask_claude` | Claude Sonnet with web search, as a user would ask, keeping its real citations (url + cited text). On Groq: `gpt-oss-120b` with Groq's built-in browser search. |
 | `extract_claim` | Which number did Claude give, and which citation backs it? Forced tool call; checked by code. |
 | `open_page` (`fetch.py`) | Our own fetcher: clean text, text with link markers `[n]`, and a numbered link list (HTML and PDF). The model can only say "follow link [n]"; it never picks a URL. |
 | Fallbacks | Anthropic's web fetch tool (Claude provider), then the **Internet Archive copy closest to the citing page's date**, used when a page is down or **now redirects and the number is gone**. Every attempt is shown on the card. |
@@ -107,6 +107,7 @@ Everything below is computed from saved runs (`eval/run_eval.py` → `eval/resul
 | **Against Trakkr's researchers:** all 29 statistics in their published list; we ask Claude fresh, trace what it cites, and compare buckets | **18 of 29** (62%) same bucket. Caveat: Claude today often cites different pages than the trails Trakkr traced. |
 | **What the code checks caught** | **4 of 60** first readings failed a check (quote not on page, link that doesn't exist) and were re-asked with the exact error; **0** were dropped |
 | **Claude's own citations** | Claude's cited snippet was on the cited page word for word in **21 of 29** answers; **15 of 36** trails changed meaning on the way |
+| **Same harness, open models** (Groq free tier: gpt-oss-120b answers, gpt-oss-20b reads), same 7 hand-checked cases | **4 of 7** match (Claude: 7 of 7). 2 runs hit Groq's 8,000 tokens/minute limit. Every quote it kept still passed the checks; its misses were valid-but-wrong choices, so the checks make any model **truthful**, and a stronger reader **reaches further**. |
 | **Plain Claude doing the job alone** (Sonnet + web search, asked to trace and quote every page) | **17 of 19** quotes were on the page (1 not, 1 didn't load). Its quotes are mostly real, but it hops between search results instead of following the link each page gives, so it can't say where a page's evidence stops. |
 
 **Known limits:**
@@ -152,7 +153,7 @@ git clone https://github.com/MalyadriTalentz/patient-zero && cd patient-zero
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 export ANTHROPIC_API_KEY=sk-ant-...      # live runs on Claude (saved case files work without any key)
-# or: export GROQ_API_KEY=gsk_...         # live runs on Groq (compound + gpt-oss); PZ_PROVIDER=groq forces it
+# or: export GROQ_API_KEY=gsk_...         # live runs on Groq (open gpt-oss models); with both keys the app shows an engine switch
 streamlit run app.py                     # web app
 python cli.py check "53% of mobile website visitors will leave if a webpage doesn't load within three seconds" \
   https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/
@@ -165,7 +166,7 @@ python eval/bias_eval.py                 # bias test
 ## Built with
 
 - **Libraries:** Python 3, `anthropic` (Claude API: Sonnet 5.5 with web search; Haiku 5.5 for page reading and the web fetch fallback), `requests` (pages, the web archive, and the Groq API), `beautifulsoup4`, `pypdf`, `streamlit` and `altair` (charts, bundled with Streamlit).
-- **Optional provider:** Groq (`groq/compound` with web search, `openai/gpt-oss-120b` for reading), via its OpenAI-compatible API.
+- **Second engine:** Groq (`openai/gpt-oss-120b` with browser search answers, `openai/gpt-oss-20b` reads pages), via its OpenAI-compatible API.
 - **Services:** the Internet Archive's Wayback Machine (CDX API) and Streamlit Community Cloud.
 - **Data:** Trakkr Zombie Stats public data (for the evaluation).
 - **Coding agent:** Claude Code (Opus 5.5).

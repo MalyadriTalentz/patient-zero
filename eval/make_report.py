@@ -64,6 +64,21 @@ def main():
     for x in r.get("handchecked", []):
         L.append(f"| {x['case']} | {key[x['case']]['human_finding'][:140]}… | {x.get('verdict', x.get('error', ''))} | "
                  f"{'✓' if x['bucket_ok'] else '✗'} |")
+    g = r.get("handchecked_groq")
+    if g:
+        rows = {x["case"]: x for x in g}
+        s["hc_groq_ok"] = sum(x["bucket_ok"] for x in g)
+        s["hc_groq_err"] = sum(1 for x in g if x.get("key") == "error" or "error" in (x.get("verdict") or "").lower())
+        L += ["", f"**Same harness, open models on Groq's free tier** (gpt-oss-120b answers, gpt-oss-20b reads): "
+              f"**{s['hc_groq_ok']} of {len(g)}** match; {s['hc_groq_err']} runs were stopped by Groq's rate limit "
+              "(8,000 tokens a minute). Every quote it kept still passed the code checks; its misses were valid-but-wrong "
+              "choices (following a real link that isn't the source, not recognising an original), which is why the "
+              "default engine is Claude.", "",
+              "| Case | Claude | Groq |", "|---|---|---|"]
+        for x in r.get("handchecked", []):
+            y = rows.get(x["case"], {})
+            L.append(f"| {x['case']} | {'✓' if x['bucket_ok'] else '✗'} {x.get('verdict', '')} | "
+                     f"{'✓' if y.get('bucket_ok') else '✗'} {y.get('verdict', '')} |")
     L += ["", f"### 2. Against Trakkr's researchers: **{s['tk_ok']} of {s['tk_n']}** ({pct(s['tk_ok'], s['tk_n'])}) same bucket", "",
           "For each of the 29 statistics in Trakkr's published `repeaters` list, we asked Claude (with web search) fresh "
           "today, traced the page it cited, and compared our verdict bucket with Trakkr's human-checked bucket. "
@@ -108,6 +123,7 @@ def main():
     keep["bias_rows"] = (b or {}).get("rows", [])
     keep["handchecked"] = [{"case": x["case"], "verdict": x.get("verdict"), "ok": x["bucket_ok"]} for x in r.get("handchecked", [])]
     keep["models"] = r.get("handchecked_meta", {}).get("models")
+    keep["hc_groq_ok"], keep["hc_groq_n"] = s.get("hc_groq_ok"), len(r.get("handchecked_groq") or [])
     (HERE / "summary.json").write_text(json.dumps(keep, indent=1))
     print("\n".join(L))
 

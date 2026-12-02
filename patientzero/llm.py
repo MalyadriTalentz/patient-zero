@@ -103,16 +103,30 @@ def _urls_in(obj) -> list[tuple[str, str, str]]:
     return out
 
 
+def _lines(content: str, a: int, b: int) -> str:
+    """Lines La..Lb of a page Groq's browser opened (its content comes as "L12: text" lines)."""
+    got = {int(m.group(1)): m.group(2) for m in re.finditer(r"^L(\d+): ?(.*)$", content or "", re.M)}
+    return " ".join(got.get(i, "") for i in range(a, b + 1)).strip()
+
+
 def _groq_search(prompt: str) -> tuple[str, list[dict]]:
-    """Groq's compound model answers with built-in web search. Returns (answer, sources it used)."""
-    msg = _groq({"model": config.GROQ_ASK_MODEL, "messages": [{"role": "user", "content": prompt}]})["choices"][0]["message"]
-    answer = msg.get("content") or ""
+    """gpt-oss on Groq with its built-in browser search. Returns (answer, sources), the sources it opened first."""
+    msg = _groq({"model": config.GROQ_ASK_MODEL, "max_tokens": 3000, "reasoning_effort": "low",
+                 "tools": [{"type": "browser_search"}], "tool_choice": "required",
+                 "messages": [{"role": "user", "content": prompt}]})["choices"][0]["message"]
+    raw = msg.get("content") or ""
+    marks = [(int(a), int(b or a)) for a, b in re.findall(r"【\d+†L(\d+)(?:-L(\d+))?】", raw)]
+    answer = re.sub(r"【[^】]*】", "", raw).strip()          # drop its 【0†L12-L13】 citation markers
     found = _urls_in(msg.get("executed_tools") or [])
+    opened = {u: c for u, _, c in found if c.lstrip().startswith("L0:")}
+    titles = {u: t for u, t, _ in found}
     in_answer = [u.rstrip(".,;:)") for u in re.findall(r"https?://[^\s)\]>\"']+", answer)]
-    snippets = {u: (t, c) for u, t, c in found}
-    order = list(dict.fromkeys(in_answer + [u for u, _, _ in found]))   # sources the answer names come first
-    cites = [{"url": u, "title": snippets.get(u, ("", ""))[0], "cited_text": snippets.get(u, ("", ""))[1][:600],
-              "sentence": answer} for u in order[:8]]
+    order = list(dict.fromkeys(in_answer + list(opened) + [u for u, _, _ in found]))
+    cites = []
+    for u in order[:8]:
+        cited = " ".join(_lines(opened[u], a, b) for a, b in marks) if u in opened and marks else ""
+        cites.append({"url": u, "title": titles.get(u, "").split(" - viewing lines")[0], "cited_text": cited[:600],
+                      "sentence": answer})
     return answer, cites
 
 
@@ -148,7 +162,7 @@ def ask_claude(question: str) -> dict:
     t = time.time()
     if config.provider() == "groq":
         answer, cites = _groq_search(question.strip() + "\n\nAnswer briefly with the figure and give the URL of your source.")
-        return {"answer": answer.strip(), "citations": cites, "model": config.GROQ_ASK_MODEL, "secs": round(time.time() - t, 1)}
+        return {"answer": answer, "citations": cites, "model": config.GROQ_ASK_MODEL, "secs": round(time.time() - t, 1)}
     messages = [{"role": "user", "content": question.strip() + "\n\nAnswer briefly with the figure and cite your source."}]
     tools = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}]
     r = _create(model=config.ASK_MODEL, max_tokens=1500, messages=messages, tools=tools)
@@ -249,14 +263,16 @@ Rules:
 - When unsure, say less: null or empty is always allowed. Inventing text or links is never allowed."""
 
 
-def _excerpt(marked: str, figure: str, limit: int = 60000) -> str:
+def _excerpt(marked: str, figure: str, limit: int = 60000, head: int = 8000, tail: int = 6000, win: int = 2500,
+             hits: int = 6) -> str:
+    """The page if it fits; otherwise its start, its end (footnotes live there) and a window around each figure."""
     if len(marked) <= limit:
         return marked
-    spans = [(0, 8000), (len(marked) - 6000, len(marked))]
+    spans = [(0, head), (len(marked) - tail, len(marked))]
     for v in figure_values(figure)[:3]:
         s = str(int(v)) if v == int(v) else str(v)
-        for m in list(re.finditer(rf"(?<![\d.]){re.escape(s)}(?!\d)", marked))[:6]:
-            spans.append((max(0, m.start() - 2500), min(len(marked), m.end() + 2500)))
+        for m in list(re.finditer(rf"(?<![\d.]){re.escape(s)}(?!\d)", marked))[:hits]:
+            spans.append((max(0, m.start() - win), min(len(marked), m.end() + win)))
     spans.sort()
     merged = []
     for a, b in spans:
@@ -304,11 +320,16 @@ def _check_reading(rd: dict, claim: dict, page: fetch.Page) -> tuple[dict, list[
 
 def read_page(claim: dict, page: fetch.Page) -> dict:
     """Ask the model what the page says about the statistic, check every part, retry once with the exact errors."""
-    links = "\n".join(f"[L{l['n']}] {l['url']}" + (f'  "{l["text"]}"' if l["text"] else "") for l in page.links[:400])
+    small = config.provider() == "groq"   # Groq's free tier allows 8k tokens a minute: send a tighter excerpt
+    text = _excerpt(page.marked, claim["figure"], 9000, 1500, 1500, 1500, 3) if small else _excerpt(page.marked, claim["figure"])
+    shown = page.links
+    if small:
+        refs = {int(x) for x in re.findall(r"\[L(\d+)\]", text)}
+        shown = [l for l in page.links if l["n"] in refs] if refs else page.links[:60]
+    links = "\n".join(f"[L{l['n']}] {l['url']}" + (f'  "{l["text"]}"' if l["text"] else "") for l in shown[:400])
     user = (f"Statistic being traced: {claim['figure']}\nAs stated: {claim.get('statement') or claim['figure']}\n"
             f"What it measures: {claim.get('subject', '')}\n\nPage: {page.title or page.domain()} ({page.final_url or page.url})\n"
-            f"--- PAGE TEXT (our links marked [Ln]) ---\n"
-            f"{_excerpt(page.marked, claim['figure'], 24000 if config.provider() == 'groq' else 60000)}\n"
+            f"--- PAGE TEXT (our links marked [Ln]) ---\n{text}\n"
             f"--- NUMBERED LINKS ---\n{links or '(none)'}")
     notes = footnotes_for(claim["figure"], page.text)
     if notes:

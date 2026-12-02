@@ -562,6 +562,12 @@ link against the saved page</b>, and code decides the verdict.</div>
 </div>
 """, unsafe_allow_html=True)
 
+ENGINES = {"anthropic": "Claude · Sonnet answers, Haiku reads", "groq": "Groq · open gpt-oss models (free tier, slower)"}
+if len(config.available()) > 1:
+    choice = st.radio("Engine for live runs (same harness, same code checks)", config.available(), horizontal=True,
+                      format_func=ENGINES.get, key="engine")
+    config.ENGINE.set(choice)
+
 tabs = st.tabs(["Case files", "Ask an AI", "Check a citation", "Evaluation", "How it works"])
 
 with tabs[0]:

@@ -19,6 +19,8 @@
  "bl_on": 17,
  "bl_not": 1,
  "bl_noload": 1,
+ "hc_groq_ok": 4,
+ "hc_groq_err": 2,
  "tk_conf": [
   {
    "trakkr": "changed",
@@ -418,5 +420,6 @@
   "provider": "anthropic",
   "ask": "claude-sonnet-5-5",
   "read": "claude-haiku-5-5"
- }
+ },
+ "hc_groq_n": 7
 }

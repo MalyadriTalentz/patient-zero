@@ -1,4 +1,5 @@
 """Settings. Override any of them with environment variables."""
+import contextvars
 import os
 import pathlib
 
@@ -9,8 +10,8 @@ DEMO = ROOT / "demo"     # committed trails for the hosted demo
 
 ASK_MODEL = os.getenv("PZ_ASK_MODEL", "claude-sonnet-5-5")    # step 0 (web search) and named-source search
 READ_MODEL = os.getenv("PZ_READ_MODEL", "claude-haiku-5-5")   # per-page reading, change comparison, claim extraction
-GROQ_ASK_MODEL = os.getenv("PZ_GROQ_ASK_MODEL", "groq/compound")          # Groq: answer with built-in web search
-GROQ_READ_MODEL = os.getenv("PZ_GROQ_READ_MODEL", "openai/gpt-oss-120b")  # Groq: page reading
+GROQ_ASK_MODEL = os.getenv("PZ_GROQ_ASK_MODEL", "openai/gpt-oss-120b")    # Groq: answers with built-in browser search
+GROQ_READ_MODEL = os.getenv("PZ_GROQ_READ_MODEL", "openai/gpt-oss-20b")   # Groq: page reading (its own rate-limit bucket)
 
 # Honest identity. Never a browser user agent, never a service that gets around a site's refusal.
 USER_AGENT = os.getenv("PZ_USER_AGENT", "PatientZero/0.1 (research prototype; traces cited statistics)")
@@ -45,12 +46,20 @@ def groq_key() -> str | None:
     return _secret("GROQ_API_KEY", ".groq_key")
 
 
+ENGINE = contextvars.ContextVar("engine", default=None)  # per-session engine choice in the web app
+
+
+def available() -> list[str]:
+    return [p for p, k in (("anthropic", api_key()), ("groq", groq_key())) if k]
+
+
 def provider() -> str:
-    """anthropic | groq | none. PZ_PROVIDER wins; otherwise whichever key is present (Anthropic first)."""
-    p = os.getenv("PZ_PROVIDER") or _secret("PZ_PROVIDER", ".provider")
-    if p in ("anthropic", "groq"):
+    """anthropic | groq | none: the web app's choice, then PZ_PROVIDER, then whichever key is present (Anthropic first)."""
+    p = ENGINE.get() or os.getenv("PZ_PROVIDER") or _secret("PZ_PROVIDER", ".provider")
+    if p in available():
         return p
-    return "anthropic" if api_key() else "groq" if groq_key() else "none"
+    have = available()
+    return have[0] if have else "none"
 
 
 def models() -> dict:

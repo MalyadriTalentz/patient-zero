@@ -1160,5 +1160,184 @@
    "read": "claude-haiku-5-5"
   },
   "run_at": "2026-12-02 16:28 IST"
+ },
+ "handchecked_groq": [
+  {
+   "id": "20261202-163612-e343",
+   "verdict": "The number isn't on the cited page (page 4) \u00b7 and the claim changed on the way",
+   "key": "not_on_page",
+   "bucket": "unseen",
+   "pages": [
+    "marketingdive.com",
+    "doubleclickbygoogle.com",
+    "storage.googleapis.com",
+    "support.google.com"
+   ],
+   "via": [
+    "live (curl)",
+    "web archive",
+    "web archive",
+    "live"
+   ],
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "mobile site visits",
+     "repeater_words": "mobile website visitors"
+    },
+    {
+     "kind": "measure",
+     "source_words": "mobile site takes more than three seconds to load",
+     "repeater_words": "pages take longer than 3 seconds to load"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 124.3,
+   "case": "mobile-speed-repeater",
+   "expected_buckets": [
+    "changed",
+    "unseen"
+   ],
+   "bucket_ok": true,
+   "change_ok": true
+  },
+  {
+   "id": "20261202-163612-1586",
+   "verdict": "Stopped by an error at page 2",
+   "key": "error",
+   "bucket": "unseen",
+   "pages": [
+    "blog.google",
+    "webpagetest.org"
+   ],
+   "via": [
+    "live",
+    "web archive"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 93.6,
+   "case": "mobile-speed-original",
+   "expected_buckets": [
+    "match"
+   ],
+   "bucket_ok": false
+  },
+  {
+   "id": "20261202-163746-143a",
+   "verdict": "Stopped by an error at page 1",
+   "key": "error",
+   "bucket": "unseen",
+   "pages": [
+    "startupgenome.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 85.1,
+   "case": "startups-fail",
+   "expected_buckets": [
+    "nowhere"
+   ],
+   "bucket_ok": false
+  },
+  {
+   "id": "20261202-163816-f0a5",
+   "verdict": "Evidence stops: no source given on page 1",
+   "key": "no_source",
+   "bucket": "nowhere",
+   "pages": [
+    "pipeline.zoominfo.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 35.0,
+   "case": "sales-follow-up",
+   "expected_buckets": [
+    "nowhere"
+   ],
+   "bucket_ok": true
+  },
+  {
+   "id": "20261202-163851-8ee4",
+   "verdict": "Evidence stops: no source given on page 1",
+   "key": "no_source",
+   "bucket": "nowhere",
+   "pages": [
+    "hbr.org"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 15.6,
+   "case": "acquisition-cost",
+   "expected_buckets": [
+    "nowhere"
+   ],
+   "bucket_ok": true
+  },
+  {
+   "id": "20261202-163907-1636",
+   "verdict": "Reached the original",
+   "key": "original",
+   "bucket": "match",
+   "pages": [
+    "baymard.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 39.0,
+   "case": "cart-abandonment",
+   "expected_buckets": [
+    "match"
+   ],
+   "bucket_ok": true
+  },
+  {
+   "id": "20261202-163911-4b70",
+   "verdict": "Evidence stops: no source given on page 1",
+   "key": "no_source",
+   "bucket": "nowhere",
+   "pages": [
+    "ibm.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 6.9,
+   "case": "breach-cost",
+   "expected_buckets": [
+    "match"
+   ],
+   "bucket_ok": false
+  }
+ ],
+ "handchecked_groq_meta": {
+  "models": {
+   "provider": "groq",
+   "ask": "openai/gpt-oss-120b",
+   "read": "openai/gpt-oss-20b"
+  },
+  "run_at": "2026-12-02 16:4x IST",
+  "note": "Groq free tier: 8,000 tokens/minute per model"
  }
 }
