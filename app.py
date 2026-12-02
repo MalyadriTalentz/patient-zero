@@ -23,14 +23,33 @@ st.markdown("""<style>
 :root{--ink:#161513;--paper:#f3efe6;--rule:#cdc4b1;--muted:#6f695e;--hl:#ffd84d;--red:#b42318;--amber:#b4470c;--green:#1f6f43;--grey:#57534e}
 html,body,.stMarkdown,p,li,input,textarea,button,label{font-family:'IBM Plex Sans',system-ui,sans-serif}
 #MainMenu,footer,[data-testid="stToolbar"],[data-testid="stDecoration"]{visibility:hidden;height:0}
-.block-container{max-width:1080px;padding-top:1.6rem;padding-bottom:4rem}
+header[data-testid="stHeader"]{display:none}
+.block-container{max-width:1000px;padding-top:2.6rem;padding-bottom:4rem}
 .mono{font-family:'IBM Plex Mono',monospace}
 /* masthead */
 .pz-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);padding:7px 0;font:500 .72rem 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
 .pz-logo{font-weight:600;letter-spacing:.22em}
-.pz-h1{font:400 3.1rem/1.04 'Instrument Serif',serif;margin:22px 0 6px;letter-spacing:-.01em;color:var(--ink)}
+.pz-h1{font:400 3.4rem/1.02 'Instrument Serif',serif;margin:26px 0 8px;letter-spacing:-.01em;color:var(--ink)}
 .pz-h1 em{color:var(--amber)}
-.pz-lede{max-width:720px;color:#3b3833;font-size:1.02rem;margin:8px 0 18px}
+.pz-lede{max-width:640px;color:#3b3833;font-size:1rem;line-height:1.5;margin:6px 0 16px}
+.pz-strip{display:flex;flex-wrap:wrap;gap:22px;align-items:baseline;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);padding:8px 0;margin:0 0 18px;font-size:.8rem;color:#3b3833}
+.pz-strip b{font:400 1.7rem/1 'Instrument Serif',serif;color:var(--ink);margin-right:6px}
+.pz-strip a{margin-left:auto;font:.7rem 'IBM Plex Mono',monospace;color:var(--muted)}
+.pz-case{font:italic 400 1.25rem/1.3 'Instrument Serif',serif;margin:4px 0 2px;color:#3b3833}
+.pz-line{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.pz-line .pz-dom{color:var(--ink)!important;text-decoration:none}
+.pz-line .pz-dom:hover{color:var(--amber)!important}
+.pz-said{font:400 1.12rem/1.35 'Instrument Serif',serif;margin:8px 0 4px}
+.pz-flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+.pz-flow div{flex:1 1 150px;border:1px solid var(--ink);padding:10px 12px;background:#fbf9f4;animation:rise .5s ease both}
+.pz-flow div.hot{background:var(--ink);color:var(--paper)}
+.pz-flow b{display:block;font:600 .72rem 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.pz-flow span{font-size:.84rem;line-height:1.35}
+.pz-flow i{align-self:center;font-style:normal;color:var(--amber);font-family:'IBM Plex Mono',monospace}
+.pz-guard{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pz-guard div{border-top:3px solid var(--ink);padding:8px 0}
+.pz-guard b{display:block;font:400 1.3rem 'Instrument Serif',serif}
+.pz-guard span{font-size:.82rem;color:#3b3833}
 .pz-facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
 .pz-facts div{padding:12px 16px 12px 0;border-right:1px solid var(--rule);margin-right:16px}
 .pz-facts div:last-child{border-right:none}
@@ -50,8 +69,8 @@ html,body,.stMarkdown,p,li,input,textarea,button,label{font-family:'IBM Plex San
 .stButton button[kind="primary"]:hover{background:var(--amber);color:#fff}
 /* trail */
 .pz-k{font:600 .68rem 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.pz-verdict{border:1px solid var(--ink);border-left:8px solid var(--c);background:#fbf9f4;padding:16px 20px;margin:14px 0 18px}
-.pz-verdict .pz-vt{font:400 2.1rem/1.1 'Instrument Serif',serif;color:var(--c);margin:4px 0 6px}
+.pz-verdict{border-left:8px solid var(--c);background:#fbf9f4;padding:12px 18px;margin:12px 0 6px}
+.pz-verdict .pz-vt{font:400 1.9rem/1.1 'Instrument Serif',serif;color:var(--c);margin:0 0 4px}
 .pz-vm{font:.74rem 'IBM Plex Mono',monospace;color:var(--muted)}
 .v-match{--c:var(--green)} .v-changed{--c:var(--amber)} .v-nowhere{--c:var(--red)} .v-unseen{--c:var(--grey)}
 .pz-hop{display:grid;grid-template-columns:70px 1fr;position:relative}
@@ -124,7 +143,7 @@ details.pz-ctx p{margin:6px 0 0;padding:8px 10px;background:#fbf9f4;border:1px s
 .pz-tel .say b{background:linear-gradient(transparent 52%,var(--hl) 52%);font-weight:400}
 .pz-tel .arr{display:flex;align-items:center;justify-content:center;font:1.2rem 'IBM Plex Mono',monospace;color:var(--amber);animation:fade .6s ease both}
 @media (max-width:700px){.pz-tel{grid-template-columns:1fr}.pz-tel .arr{transform:rotate(90deg)}}
-@media (max-width:700px){.pz-h1{font-size:2.2rem}.pz-facts{grid-template-columns:1fr}.pz-facts div{border-right:none}.pz-hop{grid-template-columns:44px 1fr}.pz-n{font-size:1.8rem}.pz-cmp{grid-template-columns:1fr}.pz-running{margin-left:44px}}
+@media (max-width:700px){.pz-guard{grid-template-columns:1fr 1fr}.pz-strip a{margin-left:0}.pz-h1{font-size:2.2rem}.pz-facts{grid-template-columns:1fr}.pz-facts div{border-right:none}.pz-hop{grid-template-columns:44px 1fr}.pz-n{font-size:1.8rem}.pz-cmp{grid-template-columns:1fr}.pz-running{margin-left:44px}}
 </style>""", unsafe_allow_html=True)
 
 
@@ -279,102 +298,72 @@ def trail_html(trail: dict, status: str = "", animate: bool = False) -> str:
     steps = trail.get("steps", [])
     h = []
     if v:
-        models = trail.get("models", {})
         n_ch = sum(len(s.get("changes", [])) for s in steps)
-        h.append(f'<div class="pz-verdict v-{v["bucket"]}"><div class="pz-k">Verdict · decided by code from checked steps only</div>'
-                 f'<div class="pz-vt">{E(v["label"])}</div>'
-                 f'<div class="pz-vm">{len(steps)} page{"s" * (len(steps) != 1)} · {n_ch} change{"s" * (n_ch != 1)} found · '
-                 f'{trail.get("secs", "?")} s · {trail.get("model_calls", "?")} model calls · reader {E(models.get("read", ""))}</div></div>')
+        h.append(f'<div class="pz-verdict v-{v["bucket"]}"><div class="pz-vt">{E(v["label"])}</div>'
+                 f'<div class="pz-vm">{len(steps)} page{"s" * (len(steps) != 1)} · {n_ch} change{"s" * (n_ch != 1)} · '
+                 f'{trail.get("secs", "?")} s · verdict decided by code</div></div>')
     if steps:
         h.append(map_svg(trail))
 
-    # 00: what is being traced
-    last_idx = len(steps)
     h.append(f'<div class="pz-hop{" last" if not steps and v else ""}"><div class="pz-rail"><div class="pz-n">00</div></div><div class="pz-body">')
     if trail.get("mode") == "ask":
-        h.append(f'<div class="pz-arrive">The question · answered by {E(trail.get("models", {}).get("ask", ""))} with web search</div>')
+        h.append(f'<div class="pz-arrive">Asked {E(trail.get("models", {}).get("ask", "an AI"))} with web search</div>')
         h.append(f'<div class="pz-askq">{E(trail.get("question", ""))}</div>')
-        ans = trail.get("answer", "")
-        if ans:
-            short = ans if len(ans) < 900 else ans[:900] + " …"
-            h.append(f'<div class="pz-ans">{mark_figure(short, fig)}</div>')
-        c = trail.get("citation")
-        cc = trail.get("claim_checks") or {}
-        if fig:
-            h.append(f'<div class="pz-note">The number being traced: <b>{E(fig)}</b>'
-                     + (f' · backed by its citation to <span class="mono">{E(urlparse(c["url"]).netloc)}</span>' if c else "") + "</div>")
-        if cc:
-            h.append('<div class="pz-stamps">' + stamp(cc.get("figure_in_answer"), "Number is in the answer")
-                     + stamp(cc.get("figure_in_cited_text"), "Number is in the cited snippet") + "</div>")
+        stmt = claim.get("statement") or ""
+        if stmt:
+            h.append(f'<div class="pz-said"><span class="pz-k">AI answered</span> “{mark_figure(stmt[:320], fig)}”</div>')
+        if trail.get("answer"):
+            h.append(f'<details class="pz-ctx"><summary>Full answer</summary><p>{mark_figure(trail["answer"][:1500], fig)}</p></details>')
     else:
-        h.append('<div class="pz-arrive">The claim being traced</div>')
+        h.append('<div class="pz-arrive">The claim</div>')
         h.append(f'<div class="pz-q">{mark_figure(claim.get("statement", ""), fig)}</div>')
     h.append("</div></div>")
 
     for i, s in enumerate(steps):
         pg = s.get("page") or {}
-        r = s["reached_by"]
-        cls = " search" if r.get("how") == "search" else ""
-        if v and i == last_idx - 1:
+        cls = " search" if s["reached_by"].get("how") == "search" else ""
+        if v and i == len(steps) - 1:
             cls += " last"
-        dom = pg.get("domain") or urlparse(s["url"]).netloc
-        via = pg.get("via", "")
+        dom = (pg.get("domain") or urlparse(s["url"]).netloc).removeprefix("www.")
         if pg.get("archive_url"):
-            via = f'web archive copy of {pg.get("archived_on")}'
-        meta = [via.upper(), f'fetched {fmt_time(pg.get("fetched_at"))}']
-        if pg.get("published"):
-            meta.append(f'published {pg["published"]}')
+            src = f'archive copy · {pg.get("archived_on")}'
+        else:
+            src = ("published " + pg["published"]) if pg.get("published") else "live page"
         link = pg.get("archive_url") or s["url"]
         h.append(f'<div class="pz-hop{cls}" id="hop-{s["n"]}" style="animation-delay:{.15 + i * .18:.2f}s">'
                  f'<div class="pz-rail"><div class="pz-n">{s["n"]:02d}</div></div><div class="pz-body">')
-        h.append(f'<div class="pz-arrive">{arrival(s)}</div><div class="pz-dom">{E(dom)}</div>')
-        h.append(f'<a class="pz-title" href="{E(link)}" target="_blank" rel="noopener">{E((pg.get("title") or s["url"])[:120])}</a>')
-        h.append(f'<div class="pz-meta">{" · ".join(E(m) for m in meta)}</div>')
-        fails = [t for t in s.get("tries", []) if not t.get("ok")]
-        extra = "".join(stamp(False, f'{t.get("via")}: {t.get("error") or "failed"}'[:80]) for t in fails)
+        h.append(f'<div class="pz-arrive">{arrival(s)}</div>'
+                 f'<div class="pz-line"><a class="pz-dom" href="{E(link)}" target="_blank" rel="noopener">{E(dom)} ↗</a>'
+                 f'<span class="pz-meta">{E(src)}</span></div>')
+        notes = [stamp(False, f'{t.get("via")}: {t.get("error") or "failed"}'[:60]) for t in s.get("tries", []) if not t.get("ok")]
         if s.get("redirected_to"):
-            extra += stamp(None, f'live page now redirects to {urlparse(s["redirected_to"]).netloc}: read the archived copy')
-        if extra:
-            h.append(f'<div class="pz-stamps">{extra}</div>')
+            notes.append(stamp(None, f'live link now redirects to {urlparse(s["redirected_to"]).netloc}'))
         if s.get("quote"):
             h.append(f'<div class="pz-q">“{mark_figure(s["quote"], fig)}”</div>')
         elif pg.get("ok") is False:
-            h.append(f'<div class="pz-q none">Could not open this page: {E(pg.get("error", ""))}</div>')
+            h.append(f'<div class="pz-q none">Couldn\'t open this page ({E(pg.get("error", ""))}).</div>')
         elif s.get("read"):
-            h.append('<div class="pz-q none">This page does not state the number.</div>')
-            if s.get("closest_quote"):
-                h.append(f'<div class="pz-note">Closest sentence on the page: “{mark_figure(s["closest_quote"], fig)}”</div>')
-        h.append(f'<div class="pz-stamps">{stamps_for(s.get("checks", {}))}')
+            h.append('<div class="pz-q none">This page doesn\'t state the number.</div>')
         rd = s.get("read") or {}
         if rd.get("retries"):
-            h.append(stamp(None, f're-asked {len(rd["retries"])}× after a failed check'))
-        h.append("</div>")
+            notes.append(stamp(None, f're-asked {len(rd["retries"])}× after a failed check'))
+        h.append(f'<div class="pz-stamps">{stamps_for(s.get("checks", {}))}{"".join(notes)}</div>')
         if rd.get("original"):
-            h.append(f'<div class="pz-note"><span class="pz-k">How it was measured</span><br>“{E(rd["reading"].get("method_quote", ""))}”</div>')
+            h.append(f'<div class="pz-note"><span class="pz-k">Method</span> “{E(rd["reading"].get("method_quote", "")[:220])}”</div>')
         if s.get("named_source") and not s.get("link_url"):
-            h.append(f'<div class="pz-note">Credits <b>{E(s["named_source"])}</b> but gives no link.</div>')
-        if s.get("error"):
-            h.append(f'<div class="pz-note">Error: {E(s["error"])}</div>')
-        for ch in s.get("changes", []):
-            prev = ("The AI's answer" if trail.get("mode") == "ask" else "The claim") if s["n"] == 1 else f'Page {s["n"] - 1:02d}'
-            h.append(f'<div class="pz-change"><div class="pz-k">What changed · {E(ch["kind"])}</div><div class="pz-cmp">'
-                     f'<div><span>This page says</span>“{E(ch["source_words"])}”</div>'
-                     f'<div><span>{E(prev)} turned it into</span>“{E(ch["repeater_words"])}”</div></div></div>')
+            h.append(f'<div class="pz-note">Credits <b>{E(s["named_source"])}</b>, no link.</div>')
         if s.get("changes"):
+            kinds = " · ".join(dict.fromkeys(c["kind"] for c in s["changes"]))
             prev_q = (steps[i - 1].get("quote") if i else claim.get("statement")) or ""
             da, db = word_diff(s.get("quote", ""), prev_q)
             who = f'page {s["n"] - 1:02d}' if i else ("the AI" if trail.get("mode") == "ask" else "the claim")
-            h.append(f'<div class="pz-diff"><div class="pz-k" style="color:var(--amber)">Word by word (computed by code)</div>'
+            h.append(f'<div class="pz-diff"><div class="pz-k" style="color:var(--amber)">Changed: {E(kinds)}</div>'
                      f'<div class="row"><span class="tag">This page</span>{da}</div>'
                      f'<div class="row"><span class="tag">Retold by {E(who)}</span>{db}</div></div>')
         if s.get("context"):
-            h.append(f'<details class="pz-ctx"><summary>The quote in context</summary><p>{mark_figure(s["context"], fig)}</p></details>')
+            h.append(f'<details class="pz-ctx"><summary>In context</summary><p>{mark_figure(s["context"], fig)}</p></details>')
         h.append("</div></div>")
-
-    if v:
-        h.append(f'<div class="pz-hop last v-{v["bucket"]}"><div class="pz-rail"><div class="pz-n">■</div></div><div class="pz-body">'
-                 f'<div class="pz-k">End of trail</div><div class="pz-end">{E(v["label"])}</div></div></div>')
-    elif status:
+    if status and not v:
         h.append(f'<div class="pz-running"><span class="pz-dot"></span>{E(status)}</div>')
     return f'<div class="{"anim" if animate else ""}">' + "".join(h) + "</div>"
 
@@ -425,7 +414,7 @@ def run_live(gen):
 
 def saved_trails() -> dict:
     out = {}
-    for d in (config.DEMO, config.RUNS):
+    for d in (config.DEMO,):  # curated real trails; runs/ holds eval and live runs
         for f in sorted(d.glob("*.json")) if d.exists() else []:
             try:
                 t = json.loads(f.read_text())
@@ -534,39 +523,27 @@ def engine_note() -> str:
 # ------------------------------------------------------------------ page
 
 st.markdown(f"""
-<div class="pz-top"><span class="pz-logo">Patient Zero</span><span>Case files for statistics an AI cites · RTY Buildathon #2 · Team Mayhem</span></div>
-<div class="pz-h1">Your AI cites the last page that repeated a number.<br><em>Patient Zero follows it back to where it came from.</em></div>
-<div class="pz-lede">Paste a statistic or ask a question. Patient Zero opens each cited page, finds the exact sentence, follows the link
-that page gives as its source, and stops where the evidence stops. A model reads the pages; <b>code checks every quote, number and
-link against the saved page</b>, and code decides the verdict.</div>
-<div class="pz-facts">
-<div><b>40%</b><span>of statistics AI assistants cite trace back to a study that says the same thing</span></div>
-<div><b>8%</b><span>trace back to a study that says something different</span></div>
-<div><b>51%</b><span>stop at a source nobody can check, or lead nowhere</span></div>
-</div>
-<div class="pz-src">Source: <a href="https://trakkr.ai/trakkr-research/zombie-stats" target="_blank">Trakkr Zombie Stats</a>, 1,285 statistics from 5 AI assistants, Oct 2026</div>
-<div class="pz-k" style="margin:4px 0 8px">One number, three retellings · a real trail Patient Zero followed</div>
-<div class="pz-tel">
-<div class="card" style="animation-delay:.1s"><div class="yr">Sep 2016 · the original</div><div class="who">blog.google</div>
-<div class="say">“53% of <b>visits</b> are <b>likely to be abandoned</b> if pages take longer than 3 seconds to load”</div>
-<div class="yr" style="margin-top:6px">n=3.7K sites · March 2016</div></div>
-<div class="arr" style="animation-delay:.35s">→</div>
-<div class="card" style="animation-delay:.5s"><div class="yr">Sep 2016 · Google's ad blog</div><div class="who">doubleclickbygoogle.com</div>
-<div class="say">“53% of <b>mobile site visits are abandoned</b> if pages take longer than 3 seconds to load”</div></div>
-<div class="arr" style="animation-delay:.75s">→</div>
-<div class="card" style="animation-delay:.9s"><div class="yr">12 Sep 2016 · trade press</div><div class="who">marketingdive.com</div>
-<div class="say">“53% of mobile website <b>visitors will leave</b> if a webpage doesn't load within three seconds”</div></div>
-<div class="arr" style="animation-delay:1.15s">→</div>
-<div class="card gone" style="animation-delay:1.3s"><div class="yr">Today</div><div class="who">the cited link</div>
-<div class="say">now redirects to a page without the number. Only the web archive still has it.</div></div>
+<div class="pz-top"><span class="pz-logo">◼ Patient Zero</span><span>RTY Buildathon #2 · Team Mayhem · <a href="{REPO}" target="_blank">GitHub</a></span></div>
+<div class="pz-h1">Where did that number <em>come from?</em></div>
+<div class="pz-lede">Your AI cites the last page that repeated a statistic. Patient Zero follows the citations back, page by page,
+and shows where the evidence stops. A model reads; <b>code checks every quote and link</b>.</div>
+<div class="pz-strip">
+<span><b>40%</b>of AI-cited stats trace to a study that agrees</span>
+<span><b>8%</b>to a study that says something else</span>
+<span><b>51%</b>can't be checked, or lead nowhere</span>
+<a href="https://trakkr.ai/trakkr-research/zombie-stats" target="_blank">Trakkr · 1,285 stats ↗</a>
 </div>
 """, unsafe_allow_html=True)
 
-ENGINES = {"anthropic": "Claude · Sonnet answers, Haiku reads", "groq": "Groq · open gpt-oss models (free tier, slower)"}
-if len(config.available()) > 1:
-    choice = st.radio("Engine for live runs (same harness, same code checks)", config.available(), horizontal=True,
-                      format_func=ENGINES.get, key="engine")
-    config.ENGINE.set(choice)
+ENGINES = {"anthropic": "Claude", "groq": "Groq (open models, slower)"}
+
+
+def engine_pick(key: str):
+    """Same harness, same checks: pick which models do the reading. Shown only if both keys exist."""
+    if len(config.available()) > 1:
+        config.ENGINE.set(st.segmented_control("Engine", config.available(), format_func=ENGINES.get, key=key,
+                                               default=config.available()[0]) or config.available()[0])
+
 
 tabs = st.tabs(["Case files", "Ask an AI", "Check a citation", "Evaluation", "How it works"])
 
@@ -575,55 +552,99 @@ with tabs[0]:
     if not trails:
         st.info("No case files yet.")
     else:
-        pick = st.radio("Case files: real trails, replayed instantly with no API calls", list(trails), key="case")
-        render_trail(trails[pick])
+        names = list(trails)
+        pick = st.pills("Real trails, replayed instantly", names, default=names[0], key="case",
+                        format_func=lambda n: trails[n].get("short") or n.split("  —  ")[0][:28]) or names[0]
+        t = trails[pick]
+        if t.get("title"):
+            st.markdown(f'<div class="pz-case">{E(t["title"])}</div>', unsafe_allow_html=True)
+        render_trail(t)
 
 with tabs[1]:
-    st.markdown('<div class="pz-k">Ask a question whose answer is a statistic</div>', unsafe_allow_html=True)
-    EX = ["What percentage of mobile site visitors leave if a page takes over 3 seconds to load?",
-          "What percentage of startups fail?",
-          "How much more does it cost to win a new customer than to keep one?",
-          "What percentage of salespeople give up after one follow-up?"]
-    cols = st.columns(2)
-    for i, ex in enumerate(EX):
-        if cols[i % 2].button(ex, key=f"ex{i}", width="stretch"):
+    EX = {"Startups that fail": "What percentage of startups fail?",
+          "Slow mobile pages": "What percentage of mobile site visitors leave if a page takes over 3 seconds to load?",
+          "New vs. kept customers": "How much more does it cost to win a new customer than to keep one?",
+          "Sales follow-ups": "What percentage of salespeople give up after one follow-up?"}
+    cols = st.columns(len(EX))
+    for i, (lbl, ex) in enumerate(EX.items()):
+        if cols[i].button(lbl, key=f"ex{i}", width="stretch"):
             st.session_state.q = ex
-    q = st.text_input("Question", key="q", placeholder="e.g. What share of online shopping carts are abandoned?",
-                      label_visibility="collapsed")
+    q = st.text_input("Ask a question whose answer is a statistic", key="q",
+                      placeholder="What share of online shopping carts are abandoned?")
+    c1, c2 = st.columns([1, 2])
+    with c2:
+        engine_pick("engine_ask")
     ok, why = live_allowed()
+    with c1:
+        go = st.button("Trace it live  →", type="primary", disabled=not ok or not q, key="go_ask", width="stretch")
     if not ok:
         st.caption(why)
-    if st.button("Trace it live  →", type="primary", disabled=not ok or not q, key="go_ask"):
+    if go:
         run_live(trace.ask(q))
-    st.markdown(engine_note(), unsafe_allow_html=True)
 
 with tabs[2]:
-    st.markdown('<div class="pz-k">A sentence with a number, and the page that states it</div>', unsafe_allow_html=True)
-    EXC = [("53% of mobile website visitors will leave if a webpage doesn't load within three seconds",
-            "https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/"),
-           ("More than 90% of startups fail",
-            "https://startupgenome.com/report/why-startups-fail-premature-scaling/why-startups-fail-premature-scaling")]
-    c1, c2 = st.columns(2)
-    for i, (cl, u) in enumerate(EXC):
-        if (c1 if i == 0 else c2).button(f"{cl[:70]}  ·  {urlparse(u).netloc}", key=f"exc{i}", width="stretch"):
+    EXC = {"Marketing Dive · 53%": ("53% of mobile website visitors will leave if a webpage doesn't load within three seconds",
+                                    "https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/"),
+           "Startup Genome · 90%": ("More than 90% of startups fail",
+                                    "https://startupgenome.com/report/why-startups-fail-premature-scaling/why-startups-fail-premature-scaling")}
+    cols = st.columns(4)
+    for i, (lbl, (cl, u)) in enumerate(EXC.items()):
+        if cols[i].button(lbl, key=f"exc{i}", width="stretch"):
             st.session_state.claim, st.session_state.url = cl, u
-    claim = st.text_area("Claim", key="claim", height=80)
-    url = st.text_input("Page that states it (URL)", key="url")
-    fig = st.text_input("Figure (optional; detected automatically)", key="fig")
+    claim = st.text_input("A sentence with a number", key="claim")
+    url = st.text_input("The page that states it", key="url", placeholder="https://…")
+    c1, c2 = st.columns([1, 2])
+    with c2:
+        engine_pick("engine_cite")
     ok, why = live_allowed()
+    valid = bool(claim and url.startswith(("http://", "https://")))
+    with c1:
+        go = st.button("Trace it live  →", type="primary", disabled=not ok or not valid, key="go_cite", width="stretch")
     if not ok:
         st.caption(why)
-    valid = bool(claim and url.startswith(("http://", "https://")))
-    if st.button("Trace it live  →", type="primary", disabled=not ok or not valid, key="go_cite"):
-        run_live(trace.check_citation(claim, url, fig))
-    st.markdown(engine_note(), unsafe_allow_html=True)
+    if go:
+        run_live(trace.check_citation(claim, url))
 
 with tabs[3]:
     eval_tab()
 
 with tabs[4]:
+    st.markdown("""
+<div class="pz-k" style="margin:6px 0 10px">The loop</div>
+<div class="pz-flow">
+<div><b>01 · Ask</b><span>An AI answers with web search and cites a page</span></div><i>→</i>
+<div><b>02 · Open</b><span>Our fetcher saves the page, with numbered links [L1] [L2]…</span></div><i>→</i>
+<div><b>03 · Read</b><span>A model quotes the sentence with the number and names its source link</span></div><i>→</i>
+<div class="hot"><b>04 · Check</b><span>Code: is the quote on the page? Does the number match? Does the link exist? If not, re-ask once.</span></div><i>→</i>
+<div><b>05 · Follow or stop</b><span>Follow link [Ln], or stop at the original, no source, or blocked</span></div>
+</div>
+<div class="pz-k" style="margin:26px 0 10px">Why it matters · one number, three retellings, from a real trail</div>
+<div class="pz-tel">
+<div class="card" style="animation-delay:.1s"><div class="yr">Sep 2016 · original</div><div class="who">blog.google</div>
+<div class="say">“53% of <b>visits</b> are <b>likely to be abandoned</b> if pages take longer than 3 seconds to load”</div>
+<div class="yr" style="margin-top:6px">n=3.7K sites</div></div>
+<div class="arr" style="animation-delay:.35s">→</div>
+<div class="card" style="animation-delay:.5s"><div class="yr">Sep 2016</div><div class="who">doubleclickbygoogle.com</div>
+<div class="say">“53% of <b>mobile site visits are abandoned</b> if pages take longer than 3 seconds to load”</div></div>
+<div class="arr" style="animation-delay:.75s">→</div>
+<div class="card" style="animation-delay:.9s"><div class="yr">12 Sep 2016</div><div class="who">marketingdive.com</div>
+<div class="say">“53% of mobile website <b>visitors will leave</b> if a webpage doesn't load within three seconds”</div></div>
+<div class="arr" style="animation-delay:1.15s">→</div>
+<div class="card gone" style="animation-delay:1.3s"><div class="yr">Today</div><div class="who">the cited link</div>
+<div class="say">redirects to a page without the number</div></div>
+</div>
+<div class="pz-k" style="margin:26px 0 10px">Guardrails</div>
+<div class="pz-guard">
+<div><b>Code decides</b><span>Verdicts are a pure function of checked steps. Never “false”, only where evidence stops.</span></div>
+<div><b>Nothing unchecked</b><span>A quote not on the page or a link that doesn't exist is re-asked once, then dropped.</span></div>
+<div><b>Honest fetching</b><span>Real user agent, robots.txt respected, archive copies labelled. Blocked means blocked.</span></div>
+<div><b>Fair</b><span>Rates pages, not people. Bias test: 32 of 32 identical outcomes across groups.</span></div>
+</div>
+""", unsafe_allow_html=True)
     f = config.ROOT / "docs" / "how-it-works.md"
-    st.markdown(f.read_text() if f.exists() else "")
+    if f.exists():
+        with st.expander("Technical detail"):
+            st.markdown(f.read_text())
 
-st.markdown(f'<div class="pz-foot">Built in four hours at RTY Buildathon #2 by Team Mayhem: Akshaya Guduri, Malyadri Chowdary Marneni, '
-            f'Yashraj Airva · <a href="{REPO}" target="_blank">source on GitHub</a> · roadtoycmu</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="pz-foot">Team Mayhem · Akshaya Guduri, Malyadri Chowdary Marneni, Yashraj Airva · '
+            f'<a href="{REPO}" target="_blank">source</a> · roadtoycmu</div>', unsafe_allow_html=True)
