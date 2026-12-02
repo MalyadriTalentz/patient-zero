@@ -17,11 +17,11 @@ class Parse(unittest.TestCase):
     def test_links_numbered_deduped_and_share_dropped(self):
         urls = [l["url"] for l in self.p.links]
         self.assertEqual(urls, ["https://example.com/study", "https://news.test/footnote"])
-        self.assertIn("research by Google [1] has found", self.p.marked)
-        self.assertIn("the study [1]", self.p.marked)
+        self.assertIn("research by Google [L1] has found", self.p.marked)
+        self.assertIn("the study [L1]", self.p.marked)
 
     def test_clean_text_has_no_markers_scripts_or_nav(self):
-        self.assertNotIn("[1]", self.p.text)
+        self.assertNotIn("[L1]", self.p.text)
         self.assertNotIn("var x", self.p.text)
         self.assertNotIn("Home", self.p.text)
         self.assertIn("research by Google has found that 53% of visitors leave", self.p.text)

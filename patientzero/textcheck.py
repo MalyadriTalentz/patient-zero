@@ -8,7 +8,7 @@ _TRANS = str.maketrans({
     " ": " ", " ": " ", " ": " ", "​": "", "‌": "", "‍": "", "﻿": "",
     "­": "", "…": "...",
 })
-MARKER = re.compile(r"\s?\[\d{1,4}\]")  # the link markers we add for the model: "research by Google [12]"
+MARKER = re.compile(r"\s?\[L\d{1,4}\]")  # the link markers we add for the model: "research by Google [L12]"
 
 
 def norm(s: str) -> str:
@@ -22,6 +22,7 @@ def loose(s: str) -> str:
     s = norm(MARKER.sub("", s or ""))
     s = re.sub(r"[^\w%$€£₹.,\- ]+", " ", s)
     s = re.sub(r"(?<!\d)[.,]|[.,](?!\d)", " ", s)
+    s = re.sub(r"(?<!\w)-|-(?!\w)", " ", s)  # bullets and dashes, but keep 3-second, e-commerce
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -32,6 +33,7 @@ def quote_on_page(quote: str, page_text: str) -> tuple[bool, str]:
     "segments" (the quote uses "..." and every piece is on the page, in order), or why it failed.
     """
     q = MARKER.sub("", quote or "").strip()
+    q = re.sub(r"^\s*(?:[-*•>#]+|\d+[.)])\s+", "", q).replace("**", "").strip()  # markdown bullets/bold
     if len(norm(q)) < 8:
         return False, "quote missing or too short"
     if norm(q) in norm(page_text):
@@ -178,3 +180,23 @@ def first_figure(claim: str) -> str:
         if m:
             return m.group(0).strip()
     return ""
+
+
+def footnotes_for(figure: str, text: str) -> dict[str, str]:
+    """Footnotes attached to the lines that state the figure: "…3 seconds to load 6" or "…load [6]" or a "6" alone on
+    the next line, matched to the LAST later line that starts with that number ("6 Google Data, … n=3.7K")."""
+    lines = [ln.strip() for ln in (text or "").split("\n")]
+    out: dict[str, str] = {}
+    for i, ln in enumerate(lines):
+        if not ln or figure_in_text(figure, ln)[0] == "absent":
+            continue
+        refs = re.findall(r"\[(\d{1,3})\]", ln) + re.findall(r"(?<=[a-z.%)\"'])(\d{1,2})$", ln)
+        if i + 1 < len(lines) and re.fullmatch(r"\[?\d{1,3}\]?", lines[i + 1]):
+            refs.append(lines[i + 1].strip("[]"))
+        for n in refs:
+            for later in reversed(lines[i + 2:]):
+                m = re.match(rf"^\[?{n}\]?[.):]?\s+(\S.{{10,500}})$", later)
+                if m:
+                    out[n] = m.group(1)
+                    break
+    return dict(list(out.items())[:5])

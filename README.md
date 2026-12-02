@@ -1,6 +1,6 @@
 # Patient Zero
 
-**▶ Live demo:** LIVE_LINK_PENDING  ·  **🎬 Demo video (1–2 min):** VIDEO_LINK_PENDING
+**▶ Live demo: https://patient-zero-mayhem.streamlit.app**  ·  **🎬 Demo video (1–2 min):** VIDEO_LINK_PENDING
 **One command (fresh machine):** `git clone https://github.com/MalyadriTalentz/patient-zero && cd patient-zero && pip install -r requirements.txt && streamlit run app.py`
 
 **Patient Zero takes a statistic an AI gives you, follows the pages it cites back toward the source, and shows exactly where the evidence stops. Code checks every step.**

@@ -1,14 +1,14 @@
 import unittest
 
-from patientzero.textcheck import context, figure_in_text, figure_values, first_figure, quote_on_page
+from patientzero.textcheck import context, figure_in_text, figure_values, first_figure, footnotes_for, quote_on_page
 
-PAGE = ("Dive Brief: New research by Google [12] has found that 53% of mobile website visitors will leave "
+PAGE = ("Dive Brief: New research by Google [L12] has found that 53% of mobile website visitors will leave "
         "if a webpage doesn’t load within three seconds. The average load time is 19 seconds on 3G.")
 
 
 class QuoteOnPage(unittest.TestCase):
     def test_exact_with_curly_quote_and_marker(self):
-        ok, how = quote_on_page("New research by Google [12] has found that 53% of mobile website visitors will leave "
+        ok, how = quote_on_page("New research by Google [L12] has found that 53% of mobile website visitors will leave "
                                 "if a webpage doesn't load within three seconds.", PAGE)
         self.assertTrue(ok, how)
 
@@ -54,6 +54,18 @@ class Figures(unittest.TestCase):
         self.assertEqual(first_figure("A breach costs $4.99 million on average"), "$4.99 million")
         self.assertEqual(first_figure("It costs 5 to 25 times more to acquire"), "5 to 25 times")
         self.assertEqual(first_figure("One in five young people"), "One in five")
+
+
+class Footnotes(unittest.TestCase):
+    def test_footnote_on_next_line(self):
+        page = "Blockers:\n53% of visits are likely to be abandoned\n6\nOther text\n6 tips for speed are below\n" \
+               "Footnotes\n6 Google Data, Aggregated, anonymized, n=3.7K, Global, March 2016\n7 Akamai survey"
+        self.assertEqual(footnotes_for("53%", page), {"6": "Google Data, Aggregated, anonymized, n=3.7K, Global, March 2016"})
+
+    def test_bracket_ref_and_none(self):
+        self.assertEqual(footnotes_for("62%", "62% said yes [2].\nx\n[2] Acme survey of 1,000 adults, 2024"),
+                         {"2": "Acme survey of 1,000 adults, 2024"})
+        self.assertEqual(footnotes_for("62%", "A survey found 62% said yes.\nOther"), {})
 
 
 if __name__ == "__main__":

@@ -41,7 +41,7 @@ class Page:
     kind: str = ""                 # html | pdf | text
     title: str = ""
     text: str = ""                 # clean text: every check runs against this
-    marked: str = ""               # same text with " [n]" after each link, for the model
+    marked: str = ""               # same text with " [Ln]" after each link, for the model
     links: list = field(default_factory=list)   # [{"n": 1, "url": ..., "text": anchor}]
     fetched_at: str = ""
     via: str = "live"              # live | live (curl) | Claude web fetch | web archive | saved copy
@@ -131,7 +131,7 @@ def parse_html(raw: bytes, base: str) -> dict:
 
     text = _clean(soup.get_text(""))
     for a, n in tagged:
-        a.append(f" [{n}]")
+        a.append(f" [L{n}]")
     marked = _clean(soup.get_text(""))
     return {"kind": "html", "title": title, "text": text, "marked": marked, "links": links, "published": published}
 

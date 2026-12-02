@@ -35,7 +35,7 @@ def main():
             print(f"    closest: \"{s['closest_quote'][:240]}\"")
         print("    checks:", {k: v for k, v in s["checks"].items()})
         for ch in s["changes"]:
-            print(f"    CHANGED ({ch['kind']}): \"{ch['source_words']}\" → \"{ch['repeater_words']}\"")
+            print(f"    CHANGED ({ch['kind']}): source says \"{ch['source_words']}\"; the page citing it says \"{ch['repeater_words']}\"")
         if s["link_url"]:
             print("    → follows", s["link_url"])
     print(f"\nVERDICT: {trail['verdict']['label']}   [{trail.get('secs')} s, {trail.get('model_calls')} model calls]")

@@ -9,7 +9,7 @@ import time
 import anthropic
 
 from . import config, fetch
-from .textcheck import MARKER, figure_in_text, figure_values, norm, quote_on_page
+from .textcheck import MARKER, figure_in_text, figure_values, footnotes_for, norm, quote_on_page
 
 _client: anthropic.Anthropic | None = None
 _strict_ok = True  # flips to False if the API rejects strict tool schemas
@@ -132,21 +132,28 @@ READ_TOOL = {
                          "figure_found": {"type": "boolean", "description": "Does this page state the statistic's figure?"},
                          "quote": {"type": "string", "description": "The exact sentence from the page that states the figure, copied character for character. Empty if not found."},
                          "closest_quote": {"type": "string", "description": "If the figure is not on the page: the exact sentence that comes closest (e.g. a related number). Otherwise empty."},
-                         "source_link": {"type": ["integer", "null"], "description": "Number n of the link [n] that this page gives as the source FOR THIS FIGURE, or null."},
+                         "source_link": {"type": ["integer", "null"], "description": "n of the link [Ln] that this page gives as the source FOR THIS FIGURE, or null."},
                          "named_source": {"type": ["string", "null"], "description": "Organisation, report or study the page credits for the figure WITHOUT linking it, or null."},
-                         "is_original": {"type": "boolean", "description": "True only if this page itself publishes the research behind the figure (its own survey, data, experiment or analysis)."},
-                         "method_quote": {"type": "string", "description": "If is_original: exact words giving the sample, date or method. Otherwise empty."}}}}
+                         "is_original": {"type": "boolean", "description": "True only if the figure is a RESULT of research this page's authors did themselves (their own survey, data, experiment or analysis), and the page says how it was measured. A figure stated as background or in an introduction is NOT original, even inside a research report."},
+                         "method_quote": {"type": "string", "description": "If is_original: exact words saying how THIS figure was measured (sample, date or method). Otherwise empty."}}}}
 
 READ_SYSTEM = """You read one web page for a fact-checking harness that traces a statistic back to its original source.
 Rules:
 - Copy text EXACTLY as it appears on the page. Never paraphrase, correct, shorten or join sentences.
-- Links on the page appear as [n] right after the linked words; a numbered list of links follows the page text.
-- source_link: the link this page gives as the source FOR THIS FIGURE: the link in or right next to the figure's
-  sentence, or the footnote/reference attached to it. Never navigation, related articles, ads or share links.
-  If the page gives no link for the figure, use null. Never guess a number.
+- Links on the page appear as [Ln] right after the linked words (e.g. "research by Google [L9]"); the list of links
+  [L1], [L2]... follows the page text. A plain number or [6] printed in the page is the page's OWN footnote marker,
+  not one of our links: look up that footnote's text further down the page.
+- source_link: the n of the link [Ln] this page gives as the source FOR THIS FIGURE: a link in or right next to the
+  figure's sentence, or the link inside the footnote/reference attached to it. Never navigation, related articles,
+  ads or share links. If the page gives no link for the figure, use null. Never guess.
+- If the figure's footnote credits the publisher's OWN data (e.g. a Google page whose footnote says "Google Data,
+  n=3.7K, Global, March 2016"), the page is the original: is_original=true and method_quote = that footnote text.
 - named_source: who the page credits for the figure without a link (e.g. "according to Google"), else null.
-- is_original: true only if this page publishes the research itself. A page that cites someone else is not original.
-- method_quote: only if is_original, the exact words describing the sample, date or method (e.g. "n=3.7K, March 2016").
+- is_original: true only if the figure is a result of this page's OWN research and the page says how it was measured.
+  A page that cites someone else is not original. A research report that states the figure as background, in its
+  introduction, without showing how it measured it, is not original for this figure.
+- method_quote: only if is_original, the exact words saying how THIS figure was measured (e.g. "n=3.7K, March 2016").
+  A description of the report's other research does not count.
 - If the figure is not on the page: figure_found=false, quote="", and closest_quote = the exact closest sentence or "".
 - When unsure, say less: null or empty is always allowed. Inventing text or links is never allowed."""
 
@@ -194,7 +201,7 @@ def _check_reading(rd: dict, claim: dict, page: fetch.Page) -> tuple[dict, list[
     if n is not None:
         checks["link_valid"] = isinstance(n, int) and 1 <= n <= len(page.links)
         if not checks["link_valid"]:
-            errs.append(f"Link {n} does not exist: this page has {len(page.links)} numbered links. "
+            errs.append(f"Link L{n} does not exist: this page has links L1 to L{len(page.links)}. "
                         "Use a number from the list, or null.")
     if rd.get("method_quote"):
         checks["method_on_page"] = quote_on_page(rd["method_quote"], page.text)[0]
@@ -206,11 +213,15 @@ def _check_reading(rd: dict, claim: dict, page: fetch.Page) -> tuple[dict, list[
 
 def read_page(claim: dict, page: fetch.Page) -> dict:
     """Ask the model what the page says about the statistic, check every part, retry once with the exact errors."""
-    links = "\n".join(f"[{l['n']}] {l['url']}" + (f'  "{l["text"]}"' if l["text"] else "") for l in page.links[:400])
+    links = "\n".join(f"[L{l['n']}] {l['url']}" + (f'  "{l["text"]}"' if l["text"] else "") for l in page.links[:400])
     user = (f"Statistic being traced: {claim['figure']}\nAs stated: {claim.get('statement') or claim['figure']}\n"
             f"What it measures: {claim.get('subject', '')}\n\nPage: {page.title or page.domain()} ({page.final_url or page.url})\n"
-            f"--- PAGE TEXT (links marked [n]) ---\n{_excerpt(page.marked, claim['figure'])}\n"
+            f"--- PAGE TEXT (our links marked [Ln]) ---\n{_excerpt(page.marked, claim['figure'])}\n"
             f"--- NUMBERED LINKS ---\n{links or '(none)'}")
+    notes = footnotes_for(claim["figure"], page.text)
+    if notes:
+        user += "\n--- FOOTNOTES ATTACHED TO SENTENCES WITH THE FIGURE (found by code; they are on the page) ---\n" + \
+            "\n".join(f"footnote {k}: {v}" for k, v in notes.items())
     messages = [{"role": "user", "content": user}]
     attempts = []
     t = time.time()
@@ -256,7 +267,8 @@ CHANGE_TOOL = {
 CHANGE_SYSTEM = """Two quotes state a statistic. The SOURCE quote is from the page that the REPEATING page cites.
 List every change in meaning from SOURCE to REPEATING: the number; what was measured (e.g. visits vs visitors,
 users vs sessions); who was studied (population); the year or date; the place; or certainty (e.g. "likely to" vs "will").
-Copy words exactly from each quote. Ignore pure rewording that keeps the meaning. Return an empty list if nothing changed."""
+Copy words exactly from each quote. Ignore pure rewording that keeps the meaning, and ignore added or dropped
+attribution ("research by X found that"). Return an empty list if nothing changed."""
 
 
 def compare(claim: dict, repeater_quote: str, source_quote: str) -> list[dict]:
@@ -267,8 +279,9 @@ def compare(claim: dict, repeater_quote: str, source_quote: str) -> list[dict]:
     out = []
     for c in block.input.get("changes", []):
         s, r = c.get("source_words", ""), c.get("repeater_words", "")
-        if s and r and norm(s) != norm(r) and norm(MARKER.sub("", s)) in norm(source_quote) \
-                and norm(MARKER.sub("", r)) in norm(repeater_quote):
+        ns, nr = norm(MARKER.sub("", s)), norm(MARKER.sub("", r))
+        # both sides must be real words from the checked quotes, and one must not just contain the other
+        if ns and nr and ns not in nr and nr not in ns and ns in norm(source_quote) and nr in norm(repeater_quote):
             out.append({"kind": c.get("kind"), "source_words": s, "repeater_words": r})
     if figure_in_text(claim["figure"], source_quote)[0] == "absent" and not any(c["kind"] == "number" for c in out):
         out.append({"kind": "number", "source_words": source_quote[:120], "repeater_words": claim["figure"]})
