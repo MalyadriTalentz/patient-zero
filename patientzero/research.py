@@ -8,6 +8,7 @@ hold out a validation set -> test the hypothesis (sign test; user data if given)
 """
 from __future__ import annotations
 
+import contextvars
 import csv
 import datetime as dt
 import hashlib
@@ -80,6 +81,11 @@ class Run:
     def log(self, what, **kw):
         with self.lock:
             self.d["log"].append({"t": round(time.time() - self.t0, 1), "what": what, **kw})
+
+
+def _submit(pool, fn, *a):
+    """Run fn in the pool with this thread's context (the engine choice), on any Python version."""
+    return pool.submit(contextvars.copy_context().run, fn, *a)
 
 
 def _snap(run, msg):
@@ -216,10 +222,10 @@ def _web(query_list, stance):
 
 def search(run, f, tools, pool):
     run.stage("search", "Search for and against")
-    futs = [pool.submit(_web, f["queries_for"], "for"), pool.submit(_web, f["queries_against"], "against")]
+    futs = [_submit(pool, _web, f["queries_for"], "for"), _submit(pool, _web, f["queries_against"], "against")]
     if "scholar" in tools:
         since = dt.date.today().year - f["recency_years"] if f.get("recency_years") else None
-        futs += [pool.submit(scholar.openalex_search, q, 4, since) for q in f["scholarly_queries"][:2]]
+        futs += [_submit(pool, scholar.openalex_search, q, 4, since) for q in f["scholarly_queries"][:2]]
     yield from _wait(run, futs, "Searching the web and paper databases, for and against…")
     seen, srcs = set(), []
     for fu in futs:
@@ -288,6 +294,12 @@ def read_one(run, s, f):
         s["published"] = p.published
         if not s.get("title"):
             s["title"] = p.title
+        if len(text) < 200:   # unreadable paper page: the same paper's abstract from the open index, labelled
+            w = scholar.lookup(s["url"])
+            if w and w.get("abstract"):
+                text = f'{w["title"]}. {w["abstract"]}'
+                via = f"abstract via OpenAlex (page: {p.error or 'no text'})"
+                s.update({k: w[k] for k in ("title", "year", "doi", "authors", "venue")}, kind_note="abstract only")
     s["via"] = via
     if len(text) < 200:
         return {"source": s["id"], "included": False, "why": "could not read the source", "checks": {}}
@@ -355,7 +367,7 @@ def validate_source(run, s, e, f):
 def read_all(run, f, tools, pool, vpool):
     run.stage("read", "Read and quote every source")
     srcs = run.d["sources"]
-    futs = {pool.submit(read_one, run, s, f): s for s in srcs}
+    futs = {_submit(pool, read_one, run, s, f): s for s in srcs}
     vfuts, done, t_read = [], set(), time.time()
     while len(done) < len(futs):
         late = time.time() - t_read > READ_BUDGET
@@ -366,7 +378,7 @@ def read_all(run, f, tools, pool, vpool):
                 e = {"source": s["id"], "included": False, "why": f"too slow to load (>{READ_BUDGET}s)", "checks": {}}
                 with run.lock:
                     run.d["evidence"].append(e)
-                vfuts.append(vpool.submit(validate_source, run, s, e, f))
+                vfuts.append(_submit(vpool, validate_source, run, s, e, f))
             elif fu.done() and fu not in done:
                 done.add(fu)
                 try:
@@ -375,7 +387,7 @@ def read_all(run, f, tools, pool, vpool):
                     e = {"source": s["id"], "included": False, "why": f"error: {type(ex).__name__}", "checks": {}}
                 with run.lock:
                     run.d["evidence"].append(e)
-                vfuts.append(vpool.submit(validate_source, run, s, e, f))   # the validator starts immediately
+                vfuts.append(_submit(vpool, validate_source, run, s, e, f))   # the validator starts immediately
         yield _snap(run, f"Reading sources ({len(done)}/{len(futs)}) while the validator checks each one…")
         time.sleep(0.5)
     yield from _wait(run, vfuts, "Validator finishing citation checks…")
@@ -402,7 +414,7 @@ def trace_claims(run, f, pool):
         for ev in trace.check_citation(e["quote"], s["url"], first_figure(e["numeric_claim"]), max_pages=3, budget=70):
             t = ev["trail"]
         return e, t
-    futs = [pool.submit(one, e) for e in cands]
+    futs = [_submit(pool, one, e) for e in cands]
     yield from _wait(run, futs, "Tracing cited statistics back to their origin…")
     for fu in futs:
         try:
@@ -641,7 +653,7 @@ def synthesize(run, f, pool, vpool):
         run.check("synthesis", f"Every claim cited (round {rnd + 1})", not bad,
                   "all claims cite verified evidence" if not bad else f"{len(bad)} claim(s) cite nothing or unknown ids: {bad[0]}",
                   "blocker", "" if not bad else "sent back to the researcher")
-        fut = vpool.submit(llm._forced, config.ASK_MODEL, REVIEW_SYS,
+        fut = _submit(vpool, llm._forced, config.ASK_MODEL, REVIEW_SYS,
                            [{"role": "user", "content": base + "\n\nCONCLUSION TO REVIEW:\n" + json.dumps(syn)}], REVIEW_TOOL, 1200)
         yield from _wait(run, [fut], f"Validator agent peer-reviewing the conclusion (round {rnd + 1})…")
         issues = [i for i in (fut.result().get("issues") or [])]
@@ -693,6 +705,8 @@ def grade(run, f):
             level -= 1; why.append(f"your data is small (n = {min(res['n'])})")
     if syn["verdict"] in ("supported", "refuted") and a["sign_test_p"] > 0.05 and not (res and res["p"] < 0.05):
         level -= 1; why.append("direction of evidence not significant (sign test)")
+    if syn["verdict"] == "insufficient" and level > 2:   # the evidence doesn't answer the question
+        level = 2; why.append("the evidence found doesn't directly answer the question")
     if syn["verdict"] == "mixed":   # GRADE: inconsistency across studies lowers certainty
         level -= 1; why.append("studies disagree (inconsistency)")
     if a.get("validation_agrees") is False:
@@ -760,12 +774,12 @@ def research(question: str, csv_text: str | None = None):
     pool, vpool = ThreadPoolExecutor(8), ThreadPoolExecutor(6)
     try:
         yield _snap(run, "Framing the question…")
-        fut = pool.submit(frame, run, question.strip())
+        fut = _submit(pool, frame, run, question.strip())
         yield from _wait(run, [fut], "Framing: hypotheses, definitions, falsification, search plan… (validator checking)")
         f = fut.result()
         tools = route(run, f, bool(csv_text))
         yield _snap(run, "Tools chosen for this question")
-        dfut = pool.submit(data_test, run, f, csv_text) if csv_text else None   # runs in parallel with the search
+        dfut = _submit(pool, data_test, run, f, csv_text) if csv_text else None   # runs in parallel with the search
         yield from search(run, f, tools, pool)
         yield from read_all(run, f, tools, pool, vpool)
         if "trace" in tools:

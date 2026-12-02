@@ -5,6 +5,7 @@ import re
 import time
 
 import requests
+from urllib.parse import unquote
 
 from .fetch import HEADERS
 from .textcheck import norm
@@ -32,17 +33,36 @@ def openalex_search(query: str, n: int = 6, since: int | None = None) -> list[di
         rows = r.json().get("results", []) if r.ok else []
     except Exception:
         return []
-    out = []
-    for w in rows:
-        loc = w.get("primary_location") or {}
-        src = (loc.get("source") or {}).get("display_name") or ""
-        authors = [a["author"]["display_name"] for a in (w.get("authorships") or [])[:3] if a.get("author")]
-        out.append({"title": w.get("title") or "", "year": w.get("publication_year"), "doi": w.get("doi") or "",
-                    "cites": w.get("cited_by_count", 0), "type": w.get("type"), "venue": src, "authors": authors,
-                    "url": (w.get("doi") or loc.get("landing_page_url") or w.get("id") or ""),
-                    "oa_url": (w.get("open_access") or {}).get("oa_url") or "",
-                    "abstract": _abstract(w.get("abstract_inverted_index"))[:3000], "openalex": w.get("id")})
-    return out
+    return [_item(w) for w in rows]
+
+
+def _item(w: dict) -> dict:
+    loc = w.get("primary_location") or {}
+    src = (loc.get("source") or {}).get("display_name") or ""
+    authors = [a["author"]["display_name"] for a in (w.get("authorships") or [])[:3] if a.get("author")]
+    return {"title": w.get("title") or "", "year": w.get("publication_year"), "doi": w.get("doi") or "",
+            "cites": w.get("cited_by_count", 0), "type": w.get("type"), "venue": src, "authors": authors,
+            "url": (w.get("doi") or loc.get("landing_page_url") or w.get("id") or ""),
+            "oa_url": (w.get("open_access") or {}).get("oa_url") or "",
+            "abstract": _abstract(w.get("abstract_inverted_index"))[:3000], "openalex": w.get("id")}
+
+
+def lookup(url: str) -> dict | None:
+    """A paper page we can't read (JavaScript-only, or the publisher refuses scripts): find the same paper in
+    OpenAlex by its PubMed id or DOI and use the abstract there. We never retry the refused page itself."""
+    u = unquote(url)
+    m = re.search(r"pubmed\.ncbi\.nlm\.nih\.gov/(\d+)", u) or re.search(r"ncbi\.nlm\.nih\.gov/pubmed/(\d+)", u)
+    key = f"pmid:{m.group(1)}" if m else None
+    if not key:
+        d = re.search(r"(10\.\d{4,9}/[^\s?&#]+)", u)
+        key = f"doi:{d.group(1).rstrip('.')}" if d else None
+    if not key:
+        return None
+    try:
+        r = requests.get(f"{OA}/{key}", headers=HEADERS, timeout=15)
+        return _item(r.json()) if r.ok else None
+    except Exception:
+        return None
 
 
 def verify_doi(doi: str, title: str = "") -> dict:
