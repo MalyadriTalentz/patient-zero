@@ -46,6 +46,7 @@ Fix loops are capped at two rounds on purpose: an agent that "loops until perfec
 |---|---|---|---|---|---|---|
 | Does working from home make employees more productive? | **Mixed** · Low | 14 → 11 | 39 / 11 | 1 | leading wording in H1 (fixed); 1 source blocked or unreadable (not used); a statistic that changed on the way; a statistic that couldn't be traced; same study reported twice (counted once) | 82 s |
 | Does heavy social media use cause depression in teenagers? | **Mixed** · Moderate | 14 → 9 | 35 / 5 | 0 | 5 sources blocked or unreadable (not used) | 74 s |
+| Do standing desks reduce lower back pain in office workers? | **Mixed** · Moderate | 14 → 9 | 38 / 4 | 0 | 3 sources blocked or unreadable (not used); same study reported twice (counted once) | 58 s |
 | Does hyoscine produce more extra sleep than hyoscyamine? (+ CSV) | **Insufficient** · Low | 14 → 1 | 30 / 14 | 1 | 7 sources blocked or unreadable (not used); peer-review issue (minor) | 109 s |
 
 Every run's JSON (queries, sources, quotes, checks, retries, models) is in `demo/`; Markdown reports export from the app.
