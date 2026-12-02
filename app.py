@@ -336,7 +336,8 @@ def word_diff(source: str, repeater: str) -> tuple[str, str]:
     for op, i1, i2, j1, j2 in sm.get_opcodes():
         ta, tb = E(" ".join(a[i1:i2])), E(" ".join(b[j1:j2]))
         if op == "equal":
-            sa.append(ta), sb.append(tb)
+            sa.append(ta)
+            sb.append(tb)
         else:
             if ta:
                 sa.append(f"<del>{ta}</del>")
