@@ -35,7 +35,7 @@ header[data-testid="stHeader"]{background:transparent}
 [data-testid="stSidebar"] .stButton button[kind="primary"]{background:var(--ink);color:#fff;justify-content:center;font-weight:500;padding:.5rem .6rem;border-radius:8px;margin-bottom:.4rem}
 [data-testid="stSidebar"] [role="radiogroup"] label{padding:.28rem .5rem;border-radius:6px;width:100%}
 [data-testid="stSidebar"] [role="radiogroup"] label:hover{background:#ece3d0}
-[data-testid="stSidebar"] [role="radiogroup"] label>div:first-child{display:none}
+[data-testid="stSidebar"] [role="radiogroup"] label>div:first-child{display:none!important}
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:#dfd3bd;font-weight:600}
 .pz-brand{font:600 1.02rem 'Geist',sans-serif;letter-spacing:-.01em;margin:0 0 14px 4px}
 .pz-brand span{display:block;font:400 .72rem 'Geist',sans-serif;color:var(--muted);margin-top:1px}
@@ -85,15 +85,13 @@ header[data-testid="stHeader"]{background:transparent}
 .pz-src{font:.7rem 'Geist Mono',monospace;color:var(--muted);margin:6px 0 20px;letter-spacing:.03em}
 .pz-src a{color:var(--muted)}
 /* tabs */
-[data-baseweb="tab-list"]{gap:22px;border-bottom:1px solid var(--ink)}
-[data-baseweb="tab"]{font:500 .76rem 'Geist Mono',monospace!important;letter-spacing:.09em;text-transform:uppercase;padding:8px 0!important}
+[data-baseweb="tab-list"]{gap:26px;border-bottom:1px solid var(--rule)}
+[data-baseweb="tab"]{font:500 .9rem 'Geist',sans-serif!important;letter-spacing:-.01em;padding:10px 0!important;color:var(--muted)}
+[data-baseweb="tab"][aria-selected="true"]{color:var(--ink)}
 [data-baseweb="tab"] p{font:inherit!important}
-/* widgets */
-.stButton button,.stTextInput input,.stTextArea textarea,[data-baseweb="select"]>div{border-radius:2px!important}
-.stButton button{font:500 .8rem 'IBM Plex Sans',sans-serif;border:1px solid var(--ink);background:transparent;text-align:left;justify-content:flex-start}
-.stButton button[kind="primary"]{background:var(--ink);color:var(--paper);border-color:var(--ink);font-family:'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.06em}
-.stButton button:hover{border-color:var(--amber);color:var(--amber)}
-.stButton button[kind="primary"]:hover{background:var(--amber);color:#fff}
+[data-baseweb="tab-highlight"]{background:var(--brass)!important}
+.stTextInput input,.stTextArea textarea,[data-baseweb="select"]>div{border-radius:10px!important}
+.stButton button,.stDownloadButton button{font:400 .9rem 'Geist',sans-serif;border-radius:12px}
 /* trail */
 .pz-k{font:600 .68rem 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .pz-verdict{border-left:8px solid var(--c);background:#fbf8f1;padding:12px 18px;margin:12px 0 6px}
@@ -227,6 +225,29 @@ html,body,.stApp{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegib
 .stTabs [data-baseweb="tab-panel"]{animation:rise .45s var(--ease) both}
 ::selection{background:var(--hl)}
 *{scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+[data-testid="stMarkdownContainer"]{font-family:'Geist',system-ui,sans-serif!important}
+[data-testid="stSidebar"] .stButton button{justify-content:flex-start!important;border-radius:8px}
+[data-testid="stSidebar"] .stButton button>div{justify-content:flex-start;width:100%}
+[data-testid="stSidebar"] .stButton button p{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+[data-testid="stSidebar"] .stButton button[kind="primary"]{justify-content:center!important;font-weight:500}
+[data-testid="stSidebar"] .stButton button[kind="primary"] p{text-align:center}
+[data-testid="stSidebar"] [role="radiogroup"]{gap:2px}
+[data-testid="stSidebar"] [role="radiogroup"] label{padding:.4rem .7rem;border-radius:8px}
+.stMain .stButton button{justify-content:flex-start;min-height:52px}
+.stMain .stButton button p{text-align:left}
+.stMain .stButton button::after{content:"→";margin-left:auto;padding-left:10px;color:var(--brass);opacity:0;transform:translateX(-6px);transition:opacity .25s ease,transform .35s var(--ease)}
+.stMain .stButton button:hover::after{opacity:1;transform:none}
+.stDownloadButton button{background:var(--card);border:1px solid var(--rule)}
+[data-testid="stSidebar"] label[data-testid="stRadioOption"]>div>div:first-child{display:none}
+[data-testid="stSidebar"] label[data-testid="stRadioOption"]{width:100%}
+[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"]{background:rgba(233,223,204,.16);box-shadow:inset 2px 0 0 var(--brass)}
+[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] p{font-weight:600;color:#fff}
+.pz-facts{border:0!important;gap:12px;background:transparent}
+.pz-facts div{padding:14px 16px;border:1px solid var(--rule)!important;border-radius:12px;transition:transform .35s var(--ease),box-shadow .35s var(--ease);animation:rise .55s var(--ease) both}
+.pz-facts div:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,33,61,.08)}
+.pz-facts b{font-weight:600;letter-spacing:-.03em}.pz-facts span{line-height:1.45;font-size:.84rem;color:var(--muted)}
+.stMain .stButton button[kind="primary"]{justify-content:center}
+.stMain .stButton button[kind="primary"]::after{content:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>""", unsafe_allow_html=True)
 
@@ -711,6 +732,10 @@ def page_research():
     ok, why = live_allowed()
     if "anthropic" not in config.available():
         ok, why = False, "Live research is unavailable on this server (no model key). Open a report from the library."
+    cur = None if pending else lib.get(st.session_state.get("view"))
+    if cur:
+        render_research(cur)
+        return
     box = st.chat_input("Ask a research question" if ok else why, accept_file=True, file_type=["csv"], disabled=not ok, key="ask")
     if box and (box.text or "").strip():
         f = box.files[0] if box.files else None
@@ -718,10 +743,6 @@ def page_research():
     if pending and ok:
         st.markdown(rui.CSS, unsafe_allow_html=True)
         run_research(pending[0], pending[1], st.session_state.get("stable", False))
-        return
-    cur = lib.get(st.session_state.get("view"))
-    if cur:
-        render_research(cur)
         return
     st.markdown('<div class="pz-hello"><h1>What do you want to find out?</h1>'
                 '<p>Ask a question. You get an answer you can audit: every quote checked against its source, '

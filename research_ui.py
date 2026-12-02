@@ -114,6 +114,9 @@ a.rx-e{text-decoration:none!important;color:var(--ink)!important;transition:back
 details.rx-claim{transition:background .25s ease;border-radius:8px;padding-left:6px;padding-right:6px}
 details.rx-claim:hover,details.rx-claim[open]{background:rgba(236,227,208,.4)}
 details.rx-claim summary::before{transition:transform .35s var(--ease)}
+.rx-ev .mt{font:400 .74rem/1.6 'Geist',sans-serif;color:var(--muted)}
+.rx-ev .qt{margin:8px 0}.rx-ev{padding-top:14px;padding-bottom:14px}
+.stTabs .rx-k{margin-top:22px}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(176,141,87,.55)}100%{box-shadow:0 0 0 9px rgba(176,141,87,0)}}
 @keyframes flash{0%,60%{background:var(--hl)}100%{background:var(--card)}}
 @media (max-width:760px){.rx-tiles{grid-template-columns:1fr}}
