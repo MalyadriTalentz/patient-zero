@@ -248,6 +248,27 @@ html,body,.stApp{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegib
 .pz-facts b{font-weight:600;letter-spacing:-.03em}.pz-facts span{line-height:1.45;font-size:.84rem;color:var(--muted)}
 .stMain .stButton button[kind="primary"]{justify-content:center}
 .stMain .stButton button[kind="primary"]::after{content:none}
+/* compact sidebar */
+[data-testid="stSidebar"]{width:256px!important;min-width:256px!important}
+[data-testid="stSidebarHeader"]{position:absolute;top:10px;right:6px;height:auto;padding:0;z-index:2}
+[data-testid="stSidebarUserContent"]{padding:16px 12px 12px!important}
+[data-testid="stSidebarContent"]{padding:0!important}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"]{gap:2px}
+.pz-brand{display:block!important;white-space:nowrap;font-size:.98rem!important;margin:2px 0 0 6px!important;padding-bottom:12px}
+.pz-brand span{display:none!important}
+[data-testid="stSidebar"] .stButton button{font-size:.82rem;padding:.32rem .55rem!important;min-height:30px!important;line-height:1.2}
+[data-testid="stSidebar"] .stButton button p{font-size:.82rem}
+[data-testid="stSidebar"] .stButton button[kind="primary"]{padding:.45rem .6rem!important;margin:0 0 10px;border-radius:8px}
+[data-testid="stSidebar"] [role="radiogroup"]{gap:1px}
+[data-testid="stSidebar"] label[data-testid="stRadioOption"]{padding:.32rem .55rem!important;border-radius:7px;min-height:30px}
+[data-testid="stSidebar"] label[data-testid="stRadioOption"] p{font-size:.82rem;display:flex;align-items:center;gap:8px}
+[data-testid="stSidebar"] label[data-testid="stRadioOption"] p [data-testid="stIconMaterial"]{font-size:16px;color:#a1a1aa}
+[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"]{box-shadow:none;background:rgba(0,0,0,.06)}
+[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] [data-testid="stIconMaterial"]{color:var(--brass)}
+.pz-side{font-size:.62rem!important;margin:20px 0 6px 8px!important}
+[data-testid="stSidebar"] .stButton button p span[class*="olored"],[data-testid="stSidebar"] .stButton button p span[style]{font-size:.5rem;vertical-align:middle;margin-right:4px}
+.pz-side.foot{margin-top:14px!important;padding-top:10px;border-top:1px solid var(--rule);font-size:.74rem!important}
+.pz-side.foot a{text-decoration:none}
 /* the toolbar is hidden, but the button that reopens a closed sidebar lives in it and must stay */
 [data-testid="stExpandSidebarButton"]{visibility:visible!important;position:fixed;top:14px;left:14px;z-index:1000;background:var(--card);border:1px solid var(--rule);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.08);transition:transform .3s var(--ease),border-color .25s ease}
 [data-testid="stExpandSidebarButton"]:hover{transform:translateX(2px);border-color:var(--brass)}
@@ -907,16 +928,19 @@ def open_report(rid):
     st.session_state.view, st.session_state.nav = rid, "Research"
 
 
+ICONS = {"Research": ":material/search:", "Fact-check a statistic": ":material/fact_check:",
+         "Benchmarks": ":material/bar_chart:", "How it works": ":material/menu_book:"}
+DOT = {"supported": ":green[●]", "refuted": ":red[●]", "mixed": ":orange[●]", "insufficient": ":gray[●]"}   # verdict at a glance
 PAGES = {"Research": page_research, "Fact-check a statistic": page_factcheck, "Benchmarks": page_benchmarks, "How it works": page_how}
 
 with st.sidebar:
     st.markdown('<div class="pz-brand">◼ Patient Zero<span>research agent</span></div>', unsafe_allow_html=True)
     st.button("＋  New research", key="new", width="stretch", type="primary", on_click=open_report, args=(None,))
-    page = st.radio("Navigate", list(PAGES), key="nav", label_visibility="collapsed")
+    page = st.radio("Navigate", list(PAGES), key="nav", label_visibility="collapsed", format_func=lambda x: f"{ICONS[x]}  {x}")
     st.markdown('<div class="pz-side">Library</div>', unsafe_allow_html=True)
     mine = st.session_state.get("history", {})
     for rid, r in library().items():
-        label = ("" if rid in mine else "") + (r.get("short") or r["question"])[:44]
+        label = f'{DOT.get((r.get("synthesis") or {}).get("verdict"), ":gray[●]")}  ' + (r.get("short") or r["question"])[:40]
         st.button(label, key=f"lib{rid}", width="stretch", help=r["question"], on_click=open_report, args=(rid,))
     st.markdown(f'<div class="pz-side foot"><a href="{REPO}" target="_blank">Source on GitHub</a></div>', unsafe_allow_html=True)
 
