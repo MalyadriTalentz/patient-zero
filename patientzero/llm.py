@@ -158,7 +158,7 @@ def _read_model() -> str:
 
 def ask_claude(question: str) -> dict:
     """Plain Claude with web search. Returns its answer and its real citations (url, title, cited_text).
-    On Groq: the compound model with built-in web search, and the sources it used."""
+    On Groq: gpt-oss with Groq's built-in browser search, and the sources it opened."""
     t = time.time()
     if config.provider() == "groq":
         answer, cites = _groq_search(question.strip() + "\n\nAnswer briefly with the figure and give the URL of your source.")
