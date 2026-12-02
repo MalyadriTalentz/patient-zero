@@ -6,14 +6,14 @@ E = html.escape
 
 CSS = """<style>
 .rx-head{border-left:8px solid var(--c,#5b6478);background:#fbf8f1;padding:12px 18px;margin:10px 0 12px}
-.rx-head .q{font:400 1.5rem/1.2 'Inter',system-ui,sans-serif}
-.rx-head .m{font:.72rem 'IBM Plex Mono',monospace;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
-.rx-v{font:400 2rem/1.1 'Inter',system-ui,sans-serif;color:var(--c)}
+.rx-head .q{font:400 1.5rem/1.2 'Geist',system-ui,sans-serif}
+.rx-head .m{font:.72rem 'Geist Mono',monospace;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.rx-v{font:400 2rem/1.1 'Geist',system-ui,sans-serif;color:var(--c)}
 .rx-grade{display:inline-flex;gap:3px;vertical-align:middle;margin-left:10px}
 .rx-grade i{width:18px;height:10px;border:1px solid var(--ink);display:inline-block}
 .rx-grade i.on{background:var(--ink)}
 .rx-cols{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;margin:8px 0 14px}
-.rx-k{font:600 .68rem 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;display:flex;justify-content:space-between}
+.rx-k{font:600 .68rem 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;display:flex;justify-content:space-between}
 .rx-stage{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:start;padding:6px 0;border-bottom:1px dotted var(--rule)}
 .rx-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);margin-top:4px}
 .rx-dot.done{background:var(--green);border-color:var(--green)}
@@ -21,54 +21,54 @@ CSS = """<style>
 .rx-dot.running{border-color:var(--amber);animation:pulse 1s infinite}
 .rx-dot.todo{border-color:var(--rule)}
 .rx-stage b{font-weight:600;font-size:.9rem}.rx-stage .d{font-size:.8rem;color:#2b3a5c}
-.rx-fix{font:.66rem 'IBM Plex Mono',monospace;background:var(--amber);color:#fff;padding:1px 6px;white-space:nowrap}
+.rx-fix{font:.66rem 'Geist Mono',monospace;background:var(--amber);color:#fff;padding:1px 6px;white-space:nowrap}
 .rx-feed{max-height:420px;overflow:auto;border-left:2px solid var(--ink);padding-left:12px}
 .rx-chk{display:grid;grid-template-columns:20px 1fr;gap:6px;font-size:.8rem;padding:4px 0;border-bottom:1px dotted var(--rule);animation:rise .3s ease both}
-.rx-chk .s{font:600 .8rem 'IBM Plex Mono',monospace}
+.rx-chk .s{font:600 .8rem 'Geist Mono',monospace}
 .rx-chk.ok .s{color:var(--green)}.rx-chk.minor .s{color:var(--muted)}.rx-chk.major .s,.rx-chk.blocker .s{color:var(--red)}
-.rx-chk .n{font-weight:600}.rx-chk .f{font:.68rem 'IBM Plex Mono',monospace;color:var(--amber)}
+.rx-chk .n{font-weight:600}.rx-chk .f{font:.68rem 'Geist Mono',monospace;color:var(--amber)}
 .rx-tools{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
-.rx-tool{font:.72rem 'IBM Plex Mono',monospace;padding:4px 8px;border:1px solid var(--ink);cursor:help}
+.rx-tool{font:.72rem 'Geist Mono',monospace;padding:4px 8px;border:1px solid var(--ink);cursor:help}
 .rx-tool.on{background:var(--ink);color:var(--paper)}
 .rx-tool.off{border-color:var(--rule);color:#a39d91;text-decoration:line-through}
 .rx-frame{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:6px 0 14px}
 .rx-frame div{border-top:2px solid var(--ink);padding-top:6px;font-size:.88rem}
-.rx-frame .t{font:600 .66rem 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block}
-.rx-ans{font:400 1.25rem/1.4 'Inter',system-ui,sans-serif;margin:6px 0 10px}
+.rx-frame .t{font:600 .66rem 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block}
+.rx-ans{font:400 1.25rem/1.4 'Geist',system-ui,sans-serif;margin:6px 0 10px}
 .rx-claim{font-size:.92rem;padding:5px 0;border-bottom:1px dotted var(--rule)}
-.rx-e{font:600 .68rem 'IBM Plex Mono',monospace;background:var(--hl);padding:0 4px;margin-left:3px}
+.rx-e{font:600 .68rem 'Geist Mono',monospace;background:var(--hl);padding:0 4px;margin-left:3px}
 .rx-ev{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:.86rem}
-.rx-ev .id{font:400 1.5rem/1 'Inter',system-ui,sans-serif}
-.rx-st{font:600 .64rem 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em;padding:1px 5px;color:#fff}
+.rx-ev .id{font:400 1.5rem/1 'Geist',system-ui,sans-serif}
+.rx-st{font:600 .64rem 'Geist Mono',monospace;text-transform:uppercase;letter-spacing:.06em;padding:1px 5px;color:#fff}
 .rx-st.supports{background:var(--green)}.rx-st.contradicts{background:var(--red)}.rx-st.mixed,.rx-st.neutral{background:var(--grey)}
-.rx-ev .qt{font-family:'Inter',system-ui,sans-serif;font-size:1.02rem;margin:3px 0}
-.rx-ev .mt{font:.68rem 'IBM Plex Mono',monospace;color:var(--muted)}
+.rx-ev .qt{font-family:'Geist',system-ui,sans-serif;font-size:1.02rem;margin:3px 0}
+.rx-ev .mt{font:.68rem 'Geist Mono',monospace;color:var(--muted)}
 .rx-bias{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
 .rx-bias div{border-top:3px solid var(--green);padding:6px 0;font-size:.8rem}
 .rx-bias div.no{border-color:var(--amber)}
 .rx-bias b{display:block;font-size:.86rem}
-.rx-run{font:.8rem 'IBM Plex Mono',monospace;color:var(--amber);margin:6px 0}
+.rx-run{font:.8rem 'Geist Mono',monospace;color:var(--amber);margin:6px 0}
 .rx-head{border-left:0;background:transparent;padding:0;margin:0 0 18px}
-.rx-head .q{font:600 1.7rem/1.25 'Inter',sans-serif;letter-spacing:-.02em;margin-bottom:10px}
+.rx-head .q{font:600 1.7rem/1.25 'Geist',sans-serif;letter-spacing:-.02em;margin-bottom:10px}
 .rx-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.rx-chip{font:500 .78rem 'Inter',sans-serif;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;color:#2b3a5c;background:#fff}
+.rx-chip{font:500 .78rem 'Geist',sans-serif;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;color:#2b3a5c;background:#fff}
 .rx-chip.v{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
 .rx-grade i{border-radius:2px;border-color:#b9a98a}.rx-grade i.on{background:var(--ink);border-color:var(--ink)}
-.rx-ans{font:400 1.05rem/1.6 'Inter',sans-serif;margin:2px 0 14px;color:var(--ink)}
+.rx-ans{font:400 1.05rem/1.6 'Geist',sans-serif;margin:2px 0 14px;color:var(--ink)}
 .rx-claim{border-bottom:1px solid var(--rule);padding:8px 0;line-height:1.5}
 .rx-e{background:#ece3d0;color:#14213d;border-radius:4px;padding:1px 5px;font-weight:500}
-.rx-k{letter-spacing:.05em;font-family:'Inter',sans-serif}
+.rx-k{letter-spacing:.05em;font-family:'Geist',sans-serif}
 .rx-src{display:block;border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin-bottom:6px;text-decoration:none!important;color:var(--ink)!important;background:#fff}
 .rx-src:hover{border-color:#b9a98a}
 .rx-src .t{font-size:.82rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rx-src .m{font:.68rem 'IBM Plex Mono',monospace;color:var(--muted);margin-top:3px}
+.rx-src .m{font:.68rem 'Geist Mono',monospace;color:var(--muted);margin-top:3px}
 .rx-src .d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
-.rx-ev .id{font:600 1rem 'Inter',sans-serif;color:var(--muted)}
-.rx-ev .qt{font:400 .95rem/1.5 'Inter',sans-serif;border-left:3px solid var(--rule);padding-left:10px;color:#2b3a5c}
+.rx-ev .id{font:600 1rem 'Geist',sans-serif;color:var(--muted)}
+.rx-ev .qt{font:400 .95rem/1.5 'Geist',sans-serif;border-left:3px solid var(--rule);padding-left:10px;color:#2b3a5c}
 .rx-st{border-radius:4px}.rx-tool{border-radius:6px;border-color:var(--rule)}.rx-tool.on{border-color:var(--ink)}
 .rx-feed{border-left:1px solid var(--rule)}.rx-fix{border-radius:4px}
 .rx-frame div{border-top:1px solid var(--rule)}.rx-bias div{border-top-width:2px}
-.rx-run{font:500 .9rem 'Inter',sans-serif;color:var(--ink);margin:8px 0}
+.rx-run{font:500 .9rem 'Geist',sans-serif;color:var(--ink);margin:8px 0}
 svg{border-radius:10px}
 /* navy and sand theme: cards, visuals, motion */
 .rx-head .q{font:500 2rem/1.2 var(--serif);letter-spacing:-.01em}
@@ -77,13 +77,13 @@ svg{border-radius:10px}
 .rx-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 4px}
 .rx-tile{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;transition:transform .2s ease,box-shadow .2s ease}
 .rx-tile:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,33,61,.08)}
-.rx-tile .l{font:600 .64rem 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.rx-tile .n{font:500 1.5rem/1.2 var(--serif);margin:2px 0 8px}.rx-tile .n small{font:400 .78rem 'Inter',sans-serif;color:var(--muted)}
+.rx-tile .l{font:600 .64rem 'Geist',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rx-tile .n{font:500 1.5rem/1.2 var(--serif);margin:2px 0 8px}.rx-tile .n small{font:400 .78rem 'Geist',sans-serif;color:var(--muted)}
 .rx-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--sand);transform-origin:left;animation:grow .8s .2s cubic-bezier(.2,.7,.2,1) both}
 .rx-bar i{display:block;height:100%}
-.rx-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font:.68rem 'IBM Plex Mono',monospace;color:var(--muted);margin-top:6px}
+.rx-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font:.68rem 'Geist Mono',monospace;color:var(--muted);margin-top:6px}
 .rx-leg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
-.rx-fun{display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;align-items:center;font:.68rem 'IBM Plex Mono',monospace;color:var(--muted)}
+.rx-fun{display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;align-items:center;font:.68rem 'Geist Mono',monospace;color:var(--muted)}
 .rx-fun span.b{height:6px;border-radius:99px;background:var(--ink);transform-origin:left;animation:grow .8s .2s cubic-bezier(.2,.7,.2,1) both}
 details.rx-claim summary{cursor:pointer;list-style:none;display:block;transition:color .15s ease}
 details.rx-claim summary::-webkit-details-marker{display:none}
@@ -91,7 +91,7 @@ details.rx-claim summary::before{content:"›";display:inline-block;width:14px;c
 details.rx-claim[open] summary::before{transform:rotate(90deg)}
 details.rx-claim summary:hover{color:var(--navy2)}
 details.rx-claim .pf{margin:8px 0 4px 14px;padding:8px 12px;background:var(--card);border-left:2px solid var(--brass);border-radius:0 8px 8px 0;font-size:.86rem;color:#2b3a5c;animation:rise .3s ease both}
-details.rx-claim .pf small{display:block;font:.66rem 'IBM Plex Mono',monospace;color:var(--muted);margin-top:3px}
+details.rx-claim .pf small{display:block;font:.66rem 'Geist Mono',monospace;color:var(--muted);margin-top:3px}
 a.rx-e{text-decoration:none!important;color:var(--ink)!important;transition:background .15s ease}a.rx-e:hover{background:var(--brass);color:#fff!important}
 .rx-src{background:var(--card);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;scroll-margin-top:80px}
 .rx-src:hover{transform:translateX(3px);border-color:var(--brass);box-shadow:0 6px 18px rgba(20,33,61,.07)}
@@ -99,6 +99,21 @@ a.rx-e{text-decoration:none!important;color:var(--ink)!important;transition:back
 .rx-ev{transition:background .2s ease}.rx-ev:hover{background:rgba(236,227,208,.45)}
 .rx-dot.running{box-shadow:0 0 0 0 rgba(176,141,87,.5);animation:ring 1.4s ease-out infinite}
 .pz-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--brass);animation:ring 1.4s ease-out infinite}
+.rx-head .q{font-weight:600;letter-spacing:-.03em}
+.rx-ans{font-weight:400;letter-spacing:-.005em}
+.rx-tile .n{font-weight:600;letter-spacing:-.03em}
+.rx-in{animation:rise .6s var(--ease) both}
+.rx-tile{animation:rise .6s var(--ease) both;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .25s ease}
+.rx-tile:nth-child(2){animation-delay:.08s}.rx-tile:nth-child(3){animation-delay:.16s}
+.rx-tile:hover{border-color:var(--brass)}
+.rx-bar,.rx-fun span.b{animation:grow 1s .3s var(--ease) both}
+.rx-src{animation:rise .5s var(--ease) both;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .25s ease}
+.rx-src:nth-of-type(1){animation-delay:0.04s}.rx-src:nth-of-type(2){animation-delay:0.08s}.rx-src:nth-of-type(3){animation-delay:0.12s}.rx-src:nth-of-type(4){animation-delay:0.16s}.rx-src:nth-of-type(5){animation-delay:0.20s}.rx-src:nth-of-type(6){animation-delay:0.24s}.rx-src:nth-of-type(7){animation-delay:0.28s}.rx-src:nth-of-type(8){animation-delay:0.32s}
+.rx-ev{animation:rise .45s var(--ease) both;border-radius:8px;padding-left:6px;padding-right:6px}
+.rx-chip{transition:transform .3s var(--ease),border-color .25s ease}.rx-chip:hover{transform:translateY(-1px);border-color:var(--brass)}
+details.rx-claim{transition:background .25s ease;border-radius:8px;padding-left:6px;padding-right:6px}
+details.rx-claim:hover,details.rx-claim[open]{background:rgba(236,227,208,.4)}
+details.rx-claim summary::before{transition:transform .35s var(--ease)}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(176,141,87,.55)}100%{box-shadow:0 0 0 9px rgba(176,141,87,0)}}
 @keyframes flash{0%,60%{background:var(--hl)}100%{background:var(--card)}}
 @media (max-width:760px){.rx-tiles{grid-template-columns:1fr}}
@@ -254,7 +269,7 @@ def evidence_map(r):
         fill = "none" if val else col[st]
         dots.append(f'<g><title>{E(tip)}</title><circle cx="{x:.0f}" cy="{y}" r="{rr}" fill="{fill}" fill-opacity=".9" '
                     f'stroke="{col[st]}" stroke-width="{3 if val else 1}"{" stroke-dasharray=\"4 3\"" if val else ""}/>'
-                    f'<text x="{x:.0f}" y="{y + 4}" text-anchor="middle" font-size="11" font-family="IBM Plex Mono" '
+                    f'<text x="{x:.0f}" y="{y + 4}" text-anchor="middle" font-size="11" font-family="Geist Mono" '
                     f'fill="{col[st] if val else "#fff"}">{E(e["eid"])}</text></g>')
     H = max(H, 52 + (max(seen.values()) // 4 + 1) * 44)
     a = r.get("analysis") or {}
@@ -262,8 +277,8 @@ def evidence_map(r):
             f'<span>{a.get("contradicts", 0)} against · {a.get("mixed", 0)} mixed · {a.get("supports", 0)} for</span></div>'
             f'<svg viewBox="0 0 {W} {H}" width="100%" style="background:#fbf8f1;border:1px solid var(--rule)">'
             f'<line x1="{W/2}" y1="14" x2="{W/2}" y2="{H - 6}" stroke="#dfd3bd" stroke-dasharray="3 4"/>'
-            f'<text x="12" y="22" font-size="11" font-family="IBM Plex Mono" fill="#a63a2b">← AGAINST H1</text>'
-            f'<text x="{W - 12}" y="22" text-anchor="end" font-size="11" font-family="IBM Plex Mono" fill="#2f6b4f">FOR H1 →</text>'
+            f'<text x="12" y="22" font-size="11" font-family="Geist Mono" fill="#a63a2b">← AGAINST H1</text>'
+            f'<text x="{W - 12}" y="22" text-anchor="end" font-size="11" font-family="Geist Mono" fill="#2f6b4f">FOR H1 →</text>'
             + "".join(dots) + "</svg>")
 
 
@@ -277,16 +292,16 @@ def _forest(rows, null, pooled=None):
     def X(v):
         return L + (W - L - 160) * (v - lo) / (hi - lo)
     g = [f'<line x1="{X(null):.0f}" y1="10" x2="{X(null):.0f}" y2="{H - 18}" stroke="#14213d" stroke-dasharray="3 3"/>',
-         f'<text x="{X(null):.0f}" y="{H - 4}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono" fill="#66708a">no effect ({null:g})</text>']
+         f'<text x="{X(null):.0f}" y="{H - 4}" text-anchor="middle" font-size="10" font-family="Geist Mono" fill="#66708a">no effect ({null:g})</text>']
     for i, x in enumerate(rows):
         y, last = 24 + 26 * i, x["id"] == "Pooled"
         col = "#a8702a" if last else "#14213d"
         g.append(f'<g><title>{E(x.get("outcome", "") + " · " + x.get("design", ""))}</title>'
-                 f'<text x="8" y="{y + 4}" font-size="12" font-family="IBM Plex Mono" font-weight="{600 if last else 400}" fill="{col}">{E(x["id"])}</text>'
+                 f'<text x="8" y="{y + 4}" font-size="12" font-family="Geist Mono" font-weight="{600 if last else 400}" fill="{col}">{E(x["id"])}</text>'
                  f'<line x1="{X(x["lo"]):.0f}" y1="{y}" x2="{X(x["hi"]):.0f}" y2="{y}" stroke="{col}" stroke-width="{3 if last else 1.5}"/>'
                  + (f'<path d="M{X(x["value"]) - 8:.0f} {y} L{X(x["value"]):.0f} {y - 7} L{X(x["value"]) + 8:.0f} {y} L{X(x["value"]):.0f} {y + 7}Z" fill="{col}"/>'
                     if last else f'<rect x="{X(x["value"]) - 4:.0f}" y="{y - 4}" width="8" height="8" fill="{col}"/>')
-                 + f'<text x="{W - 150}" y="{y + 4}" font-size="11" font-family="IBM Plex Mono" fill="{col}">{x["value"]:.2f} [{x["lo"]:.2f}, {x["hi"]:.2f}]</text></g>')
+                 + f'<text x="{W - 150}" y="{y + 4}" font-size="11" font-family="Geist Mono" fill="{col}">{x["value"]:.2f} [{x["lo"]:.2f}, {x["hi"]:.2f}]</text></g>')
     return f'<svg viewBox="0 0 {W} {H}" width="100%" style="background:#fbf8f1;border:1px solid var(--rule)">{"".join(g)}</svg>'
 
 
