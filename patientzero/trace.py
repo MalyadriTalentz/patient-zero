@@ -63,7 +63,7 @@ def open_page(url: str, near: str = "", use_cache: bool = False) -> tuple[fetch.
         fetch.save(p)
         return p, tries
     refused_by_robots = "robots.txt" in p.error
-    if not refused_by_robots and config.api_key():
+    if not refused_by_robots and config.provider() == "anthropic":
         c = llm.claude_fetch(url)
         tries.append({"via": c.via, "ok": c.ok, "error": c.error})
         if c.ok:
@@ -157,7 +157,7 @@ def trace(claim: dict, start_url: str, *, reached_by: dict | None = None, repeat
             yield {"kind": "step", "msg": f"Page {n}: the number is not on this page", "trail": trail}
             break
 
-        if prev_quote:
+        if prev_quote and not (n == 1 and trail.get("mode") == "citation"):  # a typed claim is the user's own words
             try:
                 step["changes"] = llm.compare(claim, prev_quote, step["quote"])
             except Exception as e:
@@ -215,7 +215,7 @@ def trace(claim: dict, start_url: str, *, reached_by: dict | None = None, repeat
 def new_trail(mode: str, **kw) -> dict:
     t = {"id": dt.datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4], "mode": mode,
          "started": dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds"),
-         "models": {"ask": config.ASK_MODEL, "read": config.READ_MODEL}, "steps": [], "stop": None, "verdict": None}
+         "models": config.models(), "steps": [], "stop": None, "verdict": None}
     t.update(kw)
     return t
 

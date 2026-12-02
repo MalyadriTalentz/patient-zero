@@ -1,0 +1,175 @@
+{
+ "handchecked": [
+  {
+   "id": "20261202-162319-76e2",
+   "verdict": "Changed on the way",
+   "key": "changed",
+   "bucket": "changed",
+   "pages": [
+    "marketingdive.com",
+    "doubleclickbygoogle.com"
+   ],
+   "via": [
+    "live (curl)",
+    "web archive"
+   ],
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "53% of mobile site visits are abandoned",
+     "repeater_words": "53% of mobile website visitors will leave"
+    },
+    {
+     "kind": "certainty",
+     "source_words": "are abandoned",
+     "repeater_words": "will leave"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 17.7,
+   "case": "mobile-speed-repeater",
+   "expected_buckets": [
+    "changed",
+    "unseen"
+   ],
+   "bucket_ok": true,
+   "change_ok": true
+  },
+  {
+   "id": "20261202-162319-918e",
+   "verdict": "Reached the original",
+   "key": "original",
+   "bucket": "match",
+   "pages": [
+    "blog.google"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 4.3,
+   "case": "mobile-speed-original",
+   "expected_buckets": [
+    "match"
+   ],
+   "bucket_ok": true
+  },
+  {
+   "id": "20261202-162319-f7e4",
+   "verdict": "Evidence stops: no source given on page 1",
+   "key": "no_source",
+   "bucket": "nowhere",
+   "pages": [
+    "startupgenome.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 9.7,
+   "case": "startups-fail",
+   "expected_buckets": [
+    "nowhere"
+   ],
+   "bucket_ok": true
+  },
+  {
+   "id": "20261202-162319-c7d2",
+   "verdict": "Evidence stops: no source given on page 1",
+   "key": "no_source",
+   "bucket": "nowhere",
+   "pages": [
+    "pipeline.zoominfo.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 4.3,
+   "case": "sales-follow-up",
+   "expected_buckets": [
+    "nowhere"
+   ],
+   "bucket_ok": true
+  },
+  {
+   "id": "20261202-162324-158e",
+   "verdict": "Evidence stops: no source given on page 1",
+   "key": "no_source",
+   "bucket": "nowhere",
+   "pages": [
+    "hbr.org"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 4.4,
+   "case": "acquisition-cost",
+   "expected_buckets": [
+    "nowhere"
+   ],
+   "bucket_ok": true
+  },
+  {
+   "id": "20261202-162324-7b8b",
+   "verdict": "Reached the original",
+   "key": "original",
+   "bucket": "match",
+   "pages": [
+    "baymard.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 4.3,
+   "case": "cart-abandonment",
+   "expected_buckets": [
+    "match"
+   ],
+   "bucket_ok": true
+  },
+  {
+   "id": "20261202-162328-1d95",
+   "verdict": "Reached the original",
+   "key": "original",
+   "bucket": "match",
+   "pages": [
+    "ibm.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 4.0,
+   "case": "breach-cost",
+   "expected_buckets": [
+    "match"
+   ],
+   "bucket_ok": true
+  }
+ ],
+ "handchecked_meta": {
+  "secs": 18,
+  "models": {
+   "provider": "anthropic",
+   "ask": "claude-sonnet-5-5",
+   "read": "claude-haiku-5-5"
+  },
+  "run_at": "2026-12-02 16:23 IST"
+ }
+}

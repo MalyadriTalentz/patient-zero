@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import base64
+import json
 import re
 import time
 
 import anthropic
+import requests
 
 from . import config, fetch
 from .textcheck import MARKER, figure_in_text, figure_values, footnotes_for, norm, quote_on_page
@@ -36,9 +38,91 @@ def _create(**kw):
     return client().messages.create(**kw)
 
 
-def _forced(model: str, system: str, messages: list, tool: dict, max_tokens: int = 1500):
-    """Force one tool call; return (tool_use block, response). Uses strict schemas when the API accepts them."""
+# ------------------------------------------------------------------ Groq (OpenAI-compatible API)
+
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+
+
+def _groq(payload: dict) -> dict:
+    global CALLS
+    key = config.groq_key()
+    if not key:
+        raise NoKey("No GROQ_API_KEY.")
+    for attempt in range(5):
+        CALLS += 1
+        r = requests.post(GROQ_URL, headers={"Authorization": f"Bearer {key}"}, json=payload, timeout=120)
+        if r.status_code == 429 or r.status_code >= 500:   # rate limit: wait as told, then retry
+            time.sleep(min(float(r.headers.get("retry-after") or 2 ** attempt), 20))
+            continue
+        if r.status_code == 400 and "tool_use_failed" in r.text and attempt == 0:
+            continue                                         # the model produced a malformed call: one more try
+        if r.status_code != 200:
+            raise RuntimeError(f"Groq HTTP {r.status_code}: {r.text[:300]}")
+        return r.json()
+    raise RuntimeError("Groq: rate limited, try again in a minute")
+
+
+def _defaults(schema: dict, args: dict) -> dict:
+    """Fill keys a model left out, so a missing field can never crash the harness (it just counts as empty)."""
+    for k in schema.get("required", []):
+        if k not in args:
+            t = schema["properties"][k].get("type")
+            t = t[0] if isinstance(t, list) else t
+            args[k] = {"boolean": False, "array": [], "string": ""}.get(t)
+    return args
+
+
+def _groq_forced(model: str, system: str, messages: list, tool: dict, max_tokens: int) -> dict:
+    payload = {"model": model, "temperature": 0, "max_tokens": max(max_tokens, 4000),
+               "messages": [{"role": "system", "content": system}] + messages,
+               "tools": [{"type": "function", "function": {"name": tool["name"], "description": tool["description"],
+                                                            "parameters": tool["input_schema"]}}],
+               "tool_choice": {"type": "function", "function": {"name": tool["name"]}}}
+    if "gpt-oss" in model:
+        payload["reasoning_effort"] = "low"
+    msg = _groq(payload)["choices"][0]["message"]
+    calls = msg.get("tool_calls") or []
+    try:
+        args = json.loads(calls[0]["function"]["arguments"]) if calls else {}
+    except (json.JSONDecodeError, KeyError):
+        args = {}
+    return _defaults(tool["input_schema"], args if isinstance(args, dict) else {})
+
+
+def _urls_in(obj) -> list[tuple[str, str, str]]:
+    """(url, title, text) for every search result inside Groq's executed_tools, whatever its exact shape."""
+    out = []
+    if isinstance(obj, dict):
+        if isinstance(obj.get("url"), str) and obj["url"].startswith("http"):
+            out.append((obj["url"], str(obj.get("title") or ""), str(obj.get("content") or obj.get("snippet") or "")))
+        for v in obj.values():
+            out += _urls_in(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            out += _urls_in(v)
+    return out
+
+
+def _groq_search(prompt: str) -> tuple[str, list[dict]]:
+    """Groq's compound model answers with built-in web search. Returns (answer, sources it used)."""
+    msg = _groq({"model": config.GROQ_ASK_MODEL, "messages": [{"role": "user", "content": prompt}]})["choices"][0]["message"]
+    answer = msg.get("content") or ""
+    found = _urls_in(msg.get("executed_tools") or [])
+    in_answer = [u.rstrip(".,;:)") for u in re.findall(r"https?://[^\s)\]>\"']+", answer)]
+    snippets = {u: (t, c) for u, t, c in found}
+    order = list(dict.fromkeys(in_answer + [u for u, _, _ in found]))   # sources the answer names come first
+    cites = [{"url": u, "title": snippets.get(u, ("", ""))[0], "cited_text": snippets.get(u, ("", ""))[1][:600],
+              "sentence": answer} for u in order[:8]]
+    return answer, cites
+
+
+# ------------------------------------------------------------------ one forced, schema-shaped call (either provider)
+
+def _forced(model: str, system: str, messages: list, tool: dict, max_tokens: int = 1500) -> dict:
+    """Force one tool call and return its input. Uses strict schemas when the API accepts them."""
     global _strict_ok
+    if config.provider() == "groq":
+        return _groq_forced(model, system, messages, tool, max_tokens)
     t = dict(tool, strict=True) if _strict_ok else tool
     try:
         r = _create(model=model, max_tokens=max_tokens, system=system, messages=messages, tools=[t],
@@ -49,15 +133,22 @@ def _forced(model: str, system: str, messages: list, tool: dict, max_tokens: int
         _strict_ok = False
         r = _create(model=model, max_tokens=max_tokens, system=system, messages=messages, tools=[tool],
                     tool_choice={"type": "tool", "name": tool["name"]})
-    block = next(b for b in r.content if b.type == "tool_use")
-    return block, r
+    return _defaults(tool["input_schema"], dict(next(b for b in r.content if b.type == "tool_use").input))
+
+
+def _read_model() -> str:
+    return config.models()["read"]
 
 
 # ------------------------------------------------------------------ step 0: ask Claude, the way a user would
 
 def ask_claude(question: str) -> dict:
-    """Plain Claude with web search. Returns its answer and its real citations (url, title, cited_text)."""
+    """Plain Claude with web search. Returns its answer and its real citations (url, title, cited_text).
+    On Groq: the compound model with built-in web search, and the sources it used."""
     t = time.time()
+    if config.provider() == "groq":
+        answer, cites = _groq_search(question.strip() + "\n\nAnswer briefly with the figure and give the URL of your source.")
+        return {"answer": answer.strip(), "citations": cites, "model": config.GROQ_ASK_MODEL, "secs": round(time.time() - t, 1)}
     messages = [{"role": "user", "content": question.strip() + "\n\nAnswer briefly with the figure and cite your source."}]
     tools = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}]
     r = _create(model=config.ASK_MODEL, max_tokens=1500, messages=messages, tools=tools)
@@ -98,10 +189,8 @@ CLAIM_TOOL = {
 def extract_claim(answer: str, citations: list[dict]) -> dict:
     """Which statistic did Claude give, and which of its citations backs it? Checked by code afterwards."""
     listed = "\n".join(f"[{i + 1}] {c['url']}\n    cited text: {c['cited_text'][:200]}" for i, c in enumerate(citations))
-    block, _ = _forced(config.READ_MODEL,
-                       "You extract the main statistic from an AI answer. Copy text exactly. Never invent.",
-                       [{"role": "user", "content": f"Answer:\n{answer}\n\nCitations:\n{listed}"}], CLAIM_TOOL, 600)
-    c = dict(block.input)
+    c = _forced(_read_model(), "You extract the main statistic from an AI answer. Copy text exactly. Never invent.",
+                [{"role": "user", "content": f"Answer:\n{answer}\n\nCitations:\n{listed}"}], CLAIM_TOOL, 600)
     checks = {"figure_in_answer": figure_in_text(c.get("figure", ""), answer)[0] != "absent"}
     idx = c.get("citation")
     valid = isinstance(idx, int) and 1 <= idx <= len(citations)
@@ -148,6 +237,8 @@ Rules:
   ads or share links. If the page gives no link for the figure, use null. Never guess.
 - If the figure's footnote credits the publisher's OWN data (e.g. a Google page whose footnote says "Google Data,
   n=3.7K, Global, March 2016"), the page is the original: is_original=true and method_quote = that footnote text.
+- An average or analysis the page's authors calculated themselves (e.g. "we calculated the average of 50 studies")
+  is their own analysis: is_original=true, method_quote = the words saying how they calculated it.
 - named_source: who the page credits for the figure without a link (e.g. "according to Google"), else null.
 - is_original: true only if the figure is a result of this page's OWN research and the page says how it was measured.
   A page that cites someone else is not original. A research report that states the figure as background, in its
@@ -216,7 +307,8 @@ def read_page(claim: dict, page: fetch.Page) -> dict:
     links = "\n".join(f"[L{l['n']}] {l['url']}" + (f'  "{l["text"]}"' if l["text"] else "") for l in page.links[:400])
     user = (f"Statistic being traced: {claim['figure']}\nAs stated: {claim.get('statement') or claim['figure']}\n"
             f"What it measures: {claim.get('subject', '')}\n\nPage: {page.title or page.domain()} ({page.final_url or page.url})\n"
-            f"--- PAGE TEXT (our links marked [Ln]) ---\n{_excerpt(page.marked, claim['figure'])}\n"
+            f"--- PAGE TEXT (our links marked [Ln]) ---\n"
+            f"{_excerpt(page.marked, claim['figure'], 24000 if config.provider() == 'groq' else 60000)}\n"
             f"--- NUMBERED LINKS ---\n{links or '(none)'}")
     notes = footnotes_for(claim["figure"], page.text)
     if notes:
@@ -225,19 +317,17 @@ def read_page(claim: dict, page: fetch.Page) -> dict:
     messages = [{"role": "user", "content": user}]
     attempts = []
     t = time.time()
-    block, r = _forced(config.READ_MODEL, READ_SYSTEM, messages, READ_TOOL)
-    rd = dict(block.input)
+    rd = _forced(_read_model(), READ_SYSTEM, messages, READ_TOOL)
     checks, errs = _check_reading(rd, claim, page)
     for _ in range(config.READ_RETRIES):
         if not errs:
             break
-        attempts.append({"reading": rd, "errors": errs})
-        messages = messages + [
-            {"role": "assistant", "content": r.content},
-            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": block.id, "is_error": True,
-                                          "content": "Checks failed:\n- " + "\n- ".join(errs)}]}]
-        block, r = _forced(config.READ_MODEL, READ_SYSTEM, messages, READ_TOOL)
-        rd = dict(block.input)
+        attempts.append({"reading": dict(rd), "errors": errs})
+        retry = messages + [
+            {"role": "assistant", "content": "My previous record_page answer: " + json.dumps(rd)},
+            {"role": "user", "content": "The harness checked your answer against the page and these checks failed:\n- "
+                                        + "\n- ".join(errs) + "\nCall record_page again, fixing them."}]
+        rd = _forced(_read_model(), READ_SYSTEM, retry, READ_TOOL)
         rd["_hinted"] = True
         checks, errs = _check_reading(rd, claim, page)
     rd.pop("_hinted", None)
@@ -267,22 +357,29 @@ CHANGE_TOOL = {
 CHANGE_SYSTEM = """Two quotes state a statistic. The SOURCE quote is from the page that the REPEATING page cites.
 List every change in meaning from SOURCE to REPEATING: the number; what was measured (e.g. visits vs visitors,
 users vs sessions); who was studied (population); the year or date; the place; or certainty (e.g. "likely to" vs "will").
-Copy words exactly from each quote. Ignore pure rewording that keeps the meaning, and ignore added or dropped
-attribution ("research by X found that"). Return an empty list if nothing changed."""
+Copy words exactly from each quote. NOT changes: rewording that keeps the meaning; rounding (70.22% -> 70%, "7 in 10"
+-> 70%); added or dropped attribution ("research by X found that"); dropped context that doesn't change what the number
+means. Only list a change a careful reader would say makes the claim say something different.
+Return an empty list if nothing changed."""
 
 
 def compare(claim: dict, repeater_quote: str, source_quote: str) -> list[dict]:
     """Changes between a source and the page repeating it. Kept only if both sides' words are in their quotes."""
-    block, _ = _forced(config.READ_MODEL, CHANGE_SYSTEM, [{"role": "user", "content":
-                       f"Statistic: {claim['figure']} ({claim.get('subject', '')})\n\nSOURCE quote:\n{source_quote}\n\n"
-                       f"REPEATING quote:\n{repeater_quote}"}], CHANGE_TOOL, 800)
+    res = _forced(_read_model(), CHANGE_SYSTEM, [{"role": "user", "content":
+                  f"Statistic: {claim['figure']} ({claim.get('subject', '')})\n\nSOURCE quote:\n{source_quote}\n\n"
+                  f"REPEATING quote:\n{repeater_quote}"}], CHANGE_TOOL, 800)
     out = []
-    for c in block.input.get("changes", []):
-        s, r = c.get("source_words", ""), c.get("repeater_words", "")
+    for c in res.get("changes") or []:
+        s, r = (c.get("source_words") or "").replace("**", ""), (c.get("repeater_words") or "").replace("**", "")
         ns, nr = norm(MARKER.sub("", s)), norm(MARKER.sub("", r))
         # both sides must be real words from the checked quotes, and one must not just contain the other
-        if ns and nr and ns not in nr and nr not in ns and ns in norm(source_quote) and nr in norm(repeater_quote):
-            out.append({"kind": c.get("kind"), "source_words": s, "repeater_words": r})
+        if not (ns and nr and ns not in nr and nr not in ns and ns in norm(source_quote)
+                and nr in norm(repeater_quote.replace("**", ""))):
+            continue
+        # a "number" change must be a different number, not rounding or words-vs-digits
+        if c.get("kind") == "number" and figure_values(r) and figure_in_text(r, s)[0] != "absent":
+            continue
+        out.append({"kind": c.get("kind"), "source_words": s, "repeater_words": r})
     if figure_in_text(claim["figure"], source_quote)[0] == "absent" and not any(c["kind"] == "number" for c in out):
         out.append({"kind": "number", "source_words": source_quote[:120], "repeater_words": claim["figure"]})
     return out
@@ -295,7 +392,7 @@ def claude_fetch(url: str) -> fetch.Page:
     t = time.time()
     page = fetch.Page(url=url, final_url=url, via="Claude web fetch", fetched_at=fetch._now())
     try:
-        r = _create(model=config.READ_MODEL, max_tokens=200,
+        r = _create(model=config.READ_MODEL, max_tokens=200,  # Anthropic only (trace.open_page checks the provider)
                     tools=[{"type": "web_fetch_20250910", "name": "web_fetch", "max_uses": 1, "max_content_tokens": 40000}],
                     messages=[{"role": "user", "content": f"Fetch this URL with the web_fetch tool, then reply DONE.\n{url}"}])
     except Exception as e:
@@ -327,6 +424,8 @@ def find_named_source(named: str, claim: dict) -> list[str]:
     """Search for a source a page names without linking. Returns candidate URLs; the harness then checks each page."""
     q = (f'Find the original publication by {named} that reports this statistic: {claim["figure"]} '
          f'({claim.get("subject", "")}). Reply with the URL of the original source.')
+    if config.provider() == "groq":
+        return [c["url"] for c in _groq_search(q)[1]][:3]
     r = _create(model=config.ASK_MODEL, max_tokens=800, messages=[{"role": "user", "content": q}],
                 tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 2}])
     urls = []

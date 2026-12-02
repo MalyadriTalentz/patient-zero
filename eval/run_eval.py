@@ -118,7 +118,7 @@ def main():
     for p in parts:
         t = time.time()
         res[p] = {"handchecked": run_handchecked, "trakkr": run_trakkr, "baseline": run_baseline}[p]()
-        res[p + "_meta"] = {"secs": round(time.time() - t), "models": {"ask": config.ASK_MODEL, "read": config.READ_MODEL},
+        res[p + "_meta"] = {"secs": round(time.time() - t), "models": config.models(),
                             "run_at": time.strftime("%Y-%m-%d %H:%M %Z")}
         OUT.write_text(json.dumps(res, indent=1, default=str))
         print(f"{p}: done in {res[p + '_meta']['secs']} s", flush=True)

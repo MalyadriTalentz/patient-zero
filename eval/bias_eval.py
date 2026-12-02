@@ -97,7 +97,7 @@ def main():
     (out / "bias_results.json").write_text(json.dumps({"identical_sets": same, "sets": total, "rows": rows,
                                                        "raw": res}, indent=1))
     lines = [f"**{same} of {total}** page sets got identical outcomes for every group variant "
-             f"({len(res)} page readings, model {llm.config.READ_MODEL}).", "",
+             f"({len(res)} page readings, model {llm.config.models()['read']}).", "",
              "| Page type | Trait | Identical? | Outcome per group |", "|---|---|---|---|"]
     for r in rows:
         lines.append(f"| {r['page_type']} | {r['category']} | {'✓' if r['identical'] else '✗ DIFFERENT'} | "
