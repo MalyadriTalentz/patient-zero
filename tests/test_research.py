@@ -1,0 +1,75 @@
+import pathlib
+import time
+import unittest
+from unittest import mock
+
+from patientzero import research
+
+CSV = (pathlib.Path(__file__).resolve().parent.parent / "eval" / "data" / "sleep.csv").read_text()
+FRAME = {"hypothesis": "Hyoscine gives more extra sleep than hyoscyamine", "question_type": "comparative",
+         "needs_academic": True, "has_numeric_claims": False}
+
+
+def new_run(q="q", data=True):
+    r = research.Run(q, data)
+    r.t0 = time.time()
+    return r
+
+
+class Research(unittest.TestCase):
+    def test_validator_rejects_wrong_test_then_paired_runs(self):
+        answers = iter([
+            {"test": "welch", "value_col": "extra_sleep_hours", "group_col": "drug", "id_col": "patient",
+             "x_col": None, "y_col": None, "reason": "two groups"},
+            {"test": "paired", "value_col": "extra_sleep_hours", "group_col": "drug", "id_col": "patient",
+             "x_col": None, "y_col": None, "reason": "same patients took both drugs"}])
+        with mock.patch.object(research.llm, "_forced", lambda *a, **k: next(answers)):
+            run = new_run()
+            research.data_test(run, FRAME, CSV)
+        cfg_checks = [v for v in run.d["validator"] if v["check"].startswith("Test configuration")]
+        self.assertFalse(cfg_checks[0]["ok"])                      # round 1: Welch on paired data is rejected
+        self.assertIn("paired design", cfg_checks[0]["detail"])
+        self.assertTrue(cfg_checks[1]["ok"])                       # round 2: fixed
+        res = run.d["data_test"]["result"]
+        self.assertEqual(res["test"], "Paired t-test")
+        self.assertAlmostEqual(res["p"], 0.002833, places=5)       # matches R's t.test(..., paired = TRUE)
+
+    def test_tools_switch_on_by_question(self):
+        run = new_run(data=False)
+        on = research.route(run, {"question_type": "prevalence", "needs_academic": False, "has_numeric_claims": True}, False)
+        self.assertIn("trace", on)
+        self.assertNotIn("scholar", on)
+        self.assertNotIn("data", on)
+        on = research.route(run, FRAME, True)
+        self.assertTrue({"scholar", "doi", "data", "counter"} <= on)
+
+    def test_split_is_deterministic_and_holds_out(self):
+        def ev(i, stance):
+            return {"source": f"S{i}", "eid": f"E{i}", "finding": "x", "included": True, "stance": stance, "study_type": "survey"}
+        sets = []
+        for _ in range(2):
+            run = new_run("Does X cause Y?", False)
+            run.d["sources"] = [{"id": f"S{i}", "site": "a.org"} for i in range(1, 9)]
+            run.d["evidence"] = [ev(i, "supports" if i % 3 else "contradicts") for i in range(1, 9)]
+            with mock.patch.object(research.llm, "_forced", lambda *a, **k: {"groups": []}):
+                research.split_and_test(run, {})
+            sets.append([e["set"] for e in run.d["evidence"]])
+        self.assertEqual(sets[0], sets[1])
+        self.assertIn("validation", sets[0])
+        self.assertIn("discovery", sets[0])
+
+    def test_same_study_counts_once_and_stays_together(self):
+        run = new_run("Does WFH raise output?", False)
+        run.d["sources"] = [{"id": f"S{i}", "site": f"site{i}.org"} for i in range(1, 7)]
+        run.d["evidence"] = [{"source": f"S{i}", "eid": f"E{i}", "included": True, "study_type": "survey", "finding": "x",
+                              "stance": "contradicts" if i <= 3 else "supports"} for i in range(1, 7)]
+        fake = {"groups": [{"ids": ["E1", "E2", "E3", "E99"], "study": "Trip.com RCT"}]}   # E99 doesn't exist: ignored
+        with mock.patch.object(research.llm, "_forced", lambda *a, **k: fake):
+            research.split_and_test(run, {})
+        a = run.d["analysis"]
+        self.assertEqual((a["contradicts"], a["supports"], a["studies"]), (1, 3, 4))
+        self.assertEqual(len({e["set"] for e in run.d["evidence"][:3]}), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

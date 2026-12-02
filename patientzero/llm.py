@@ -132,16 +132,29 @@ def _groq_search(prompt: str) -> tuple[str, list[dict]]:
 
 # ------------------------------------------------------------------ one forced, schema-shaped call (either provider)
 
+_no_force: set = set()
+
+
 def _forced(model: str, system: str, messages: list, tool: dict, max_tokens: int = 1500) -> dict:
     """Force one tool call and return its input. Uses strict schemas when the API accepts them."""
     global _strict_ok
     if config.provider() == "groq":
         return _groq_forced(model, system, messages, tool, max_tokens)
     t = dict(tool, strict=True) if _strict_ok else tool
+    if model in _no_force:  # some models reject forced tool_choice: ask for the tool in words, then require it
+        r = _create(model=model, max_tokens=max_tokens, system=system + f"\n\nAnswer ONLY by calling the {tool['name']} tool.",
+                    messages=messages, tools=[t], tool_choice={"type": "auto"})
+        b = next((b for b in r.content if b.type == "tool_use"), None)
+        if not b:
+            raise RuntimeError(f"{model} did not call {tool['name']}")
+        return _defaults(tool["input_schema"], dict(b.input))
     try:
         r = _create(model=model, max_tokens=max_tokens, system=system, messages=messages, tools=[t],
                     tool_choice={"type": "tool", "name": tool["name"]})
     except anthropic.BadRequestError as e:
+        if "tool_choice" in str(e) and "not supported" in str(e):
+            _no_force.add(model)
+            return _forced(model, system, messages, tool, max_tokens)
         if not _strict_ok or "strict" not in str(e).lower() and "schema" not in str(e).lower():
             raise
         _strict_ok = False

@@ -8,10 +8,11 @@ from urllib.parse import urlparse
 
 import streamlit as st
 
-from patientzero import config, trace
+import research_ui as rui
+from patientzero import config, research, trace
 from patientzero.textcheck import figure_values
 
-st.set_page_config(page_title="Patient Zero: where did that number come from?", page_icon="◼", layout="wide")
+st.set_page_config(page_title="Patient Zero: a research agent that checks itself", page_icon="◼", layout="wide")
 
 LIVE_PER_SESSION = 3
 LIVE_PER_HOUR = 30
@@ -520,18 +521,96 @@ def engine_note() -> str:
             f'Code checks everything they say.</div>')
 
 
+# ------------------------------------------------------------------ research agent
+
+def render_research(r: dict):
+    st.markdown(rui.CSS + rui.head_html(r) + rui.tools_html(r), unsafe_allow_html=True)
+    t = st.tabs(["Answer", "Evidence", "Two agents", "Method & bias", "Export"])
+    with t[0]:
+        st.markdown(rui.answer_html(r) + rui.data_html(r) + "<br>" + rui.evidence_map(r), unsafe_allow_html=True)
+    with t[1]:
+        st.markdown(rui.frame_html(r.get("frame")) + rui.evidence_html(r), unsafe_allow_html=True)
+    with t[2]:
+        st.markdown(f'<div class="rx-cols">{rui.pipeline_html(r)}{rui.feed_html(r, 500)}</div>', unsafe_allow_html=True)
+    with t[3]:
+        st.markdown('<div class="rx-k">Bias audit</div>' + rui.bias_html(r), unsafe_allow_html=True)
+        st.markdown(rui.methods_md(r))
+    with t[4]:
+        c1, c2 = st.columns(2)
+        c1.download_button("Report (Markdown)", rui.to_markdown(r), f"research-{r['id']}.md", width="stretch", key=f"md{r['id']}")
+        c2.download_button("Full run (JSON)", json.dumps(r, indent=1, default=str), f"research-{r['id']}.json",
+                           width="stretch", key=f"js{r['id']}")
+        st.caption("The JSON holds every query, source, quote, check, retry and model used, so the run can be audited and re-run.")
+
+
+def saved_research() -> dict:
+    out = {}
+    for f in sorted(config.DEMO.glob("research-*.json")) if config.DEMO.exists() else []:
+        r = json.loads(f.read_text())
+        out[r.get("short") or r["question"][:40]] = r
+    return out
+
+
+SAMPLE_Q = "Does hyoscine produce more extra sleep than hyoscyamine?"
+
+
+def research_tab():
+    saved = saved_research()
+    if saved:
+        pick = st.pills("Finished research runs, replayed instantly", list(saved), default=list(saved)[0], key="rcase")
+    ex = {"Remote work & productivity": "Does working from home make employees more productive?",
+          "Social media & teen mood": "Does heavy social media use cause depression in teenagers?",
+          "4-day work week": "Does a four-day work week reduce burnout without lowering output?",
+          "Sleep drug trial (with data)": SAMPLE_Q}
+    cols = st.columns(len(ex))
+    for i, (lbl, q) in enumerate(ex.items()):
+        if cols[i].button(lbl, key=f"rx{i}", width="stretch"):
+            st.session_state.rq = q
+            st.session_state.use_sample = q == SAMPLE_Q
+    q = st.text_input("Your research question", key="rq", placeholder="Does X cause Y? Is claim Z true? How common is W?")
+    up = st.file_uploader("Your data (optional, CSV): the agent configures a test, the validator checks the design", type=["csv"])
+    csv_text = up.getvalue().decode("utf-8", "replace")[:200_000] if up else None
+    if not csv_text and st.session_state.get("use_sample") and q == SAMPLE_Q:
+        csv_text = (config.ROOT / "eval" / "data" / "sleep.csv").read_text()
+        st.caption("Using sample data: Student's 1908 sleep trial, 10 patients who each took both drugs (`eval/data/sleep.csv`).")
+    ok, why = live_allowed()
+    if "anthropic" not in config.available():
+        ok, why = False, "The research agent needs the Claude key on the server. Replay a finished run above."
+    go = st.button("Research it live  →", type="primary", disabled=not ok or not q, key="go_research")
+    if not ok:
+        st.caption(why)
+    if go:
+        st.session_state.live_runs = st.session_state.get("live_runs", 0) + 1
+        hourly_counter()["n"] += 1
+        ph = st.empty()
+        r = None
+        try:
+            for ev in research.research(q, csv_text):
+                r = ev["run"]
+                ph.markdown(rui.live_html(r, ev["msg"]), unsafe_allow_html=True)
+        except Exception as e:
+            st.error(f"Stopped: {type(e).__name__}: {str(e)[:300]}")
+        if r and r.get("done"):
+            ph.empty()
+            render_research(r)
+        return
+    if saved:
+        render_research(saved[pick or list(saved)[0]])
+
+
 # ------------------------------------------------------------------ page
 
 st.markdown(f"""
 <div class="pz-top"><span class="pz-logo">◼ Patient Zero</span><span>RTY Buildathon #2 · Team Mayhem · <a href="{REPO}" target="_blank">GitHub</a></span></div>
-<div class="pz-h1">Where did that number <em>come from?</em></div>
-<div class="pz-lede">Your AI cites the last page that repeated a statistic. Patient Zero follows the citations back, page by page,
-and shows where the evidence stops. A model reads; <b>code checks every quote and link</b>.</div>
+<div class="pz-h1">Research that <em>checks itself.</em></div>
+<div class="pz-lede">Ask a research question. A <b>researcher agent</b> frames hypotheses, searches both sides, quotes every source,
+traces statistics to their origin, holds out a validation set and tests its own conclusion. A <b>validator agent</b> runs in
+parallel, checks every step, and sends it back until it passes. Code, not the model, does the checking.</div>
 <div class="pz-strip">
-<span><b>40%</b>of AI-cited stats trace to a study that agrees</span>
-<span><b>8%</b>to a study that says something else</span>
-<span><b>51%</b>can't be checked, or lead nowhere</span>
-<a href="https://trakkr.ai/trakkr-research/zombie-stats" target="_blank">Trakkr · 1,285 stats ↗</a>
+<span><b>13</b>research tools, switched on per question</span>
+<span><b>2</b>agents: one researches, one validates</span>
+<span><b>0</b>quotes kept that aren't on the source</span>
+<a href="{REPO}/blob/main/eval/results.md" target="_blank">fact-check engine: 7/7 hand-checked ↗</a>
 </div>
 """, unsafe_allow_html=True)
 
@@ -545,9 +624,12 @@ def engine_pick(key: str):
                                                default=config.available()[0]) or config.available()[0])
 
 
-tabs = st.tabs(["Case files", "Ask an AI", "Check a citation", "Evaluation", "How it works"])
+tabs = st.tabs(["Research agent", "Statistic traces", "Ask an AI", "Check a citation", "Evaluation", "How it works"])
 
 with tabs[0]:
+    research_tab()
+
+with tabs[1]:
     trails = saved_trails()
     if not trails:
         st.info("No case files yet.")
@@ -560,7 +642,7 @@ with tabs[0]:
             st.markdown(f'<div class="pz-case">{E(t["title"])}</div>', unsafe_allow_html=True)
         render_trail(t)
 
-with tabs[1]:
+with tabs[2]:
     EX = {"Startups that fail": "What percentage of startups fail?",
           "Slow mobile pages": "What percentage of mobile site visitors leave if a page takes over 3 seconds to load?",
           "New vs. kept customers": "How much more does it cost to win a new customer than to keep one?",
@@ -582,7 +664,7 @@ with tabs[1]:
     if go:
         run_live(trace.ask(q))
 
-with tabs[2]:
+with tabs[3]:
     EXC = {"Marketing Dive · 53%": ("53% of mobile website visitors will leave if a webpage doesn't load within three seconds",
                                     "https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/"),
            "Startup Genome · 90%": ("More than 90% of startups fail",
@@ -605,10 +687,10 @@ with tabs[2]:
     if go:
         run_live(trace.check_citation(claim, url))
 
-with tabs[3]:
+with tabs[4]:
     eval_tab()
 
-with tabs[4]:
+with tabs[5]:
     st.markdown("""
 <div class="pz-k" style="margin:6px 0 10px">The loop</div>
 <div class="pz-flow">

@@ -1,0 +1,767 @@
+"""Research agent. A researcher runs the research process; a separate validator agent checks every stage in parallel
+and sends fixes back until the stage passes (or the fix budget runs out, which is flagged in the report).
+
+Stages: frame (hypotheses, definitions, falsification, search plan) -> route tools -> search for AND against ->
+read every source and quote it (checked by code) -> trace numeric claims to their origin (Patient Zero) ->
+hold out a validation set -> test the hypothesis (sign test; user data if given) -> synthesize from the discovery set
+-> test the conclusion on the held-out set -> peer review -> grade certainty -> audit bias -> report.
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import hashlib
+import io
+import json
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlparse
+
+from . import config, fetch, llm, scholar, stats, trace
+from .textcheck import figure_in_text, first_figure, quote_on_page
+
+FIX_ROUNDS = 2
+READ_BUDGET = 75   # seconds for the whole reading stage
+STUDY_RANK = {"meta-analysis or systematic review": 5, "randomised experiment": 4, "observational study": 3,
+              "survey": 2, "qualitative study": 2, "modelling or simulation": 2, "official statistics": 3,
+              "expert opinion, news or blog": 1, "other": 1}
+TOOLS = [
+    ("frame", "Frame hypotheses", "Turn the question into H1/H0, definitions and what would refute it"),
+    ("web_search", "Web search", "Find sources on the open web"),
+    ("scholar", "Scholarly search", "Find peer-reviewed papers (OpenAlex): DOIs, years, citation counts"),
+    ("counter", "Counter-evidence search", "Search for evidence AGAINST the hypothesis (anti-confirmation bias)"),
+    ("read", "Read and quote", "Open every source; every quote checked against the page by code"),
+    ("trace", "Trace statistics", "Follow numeric claims back to their origin (Patient Zero)"),
+    ("doi", "Verify citations", "Check every DOI exists and matches its title (Crossref)"),
+    ("holdout", "Hold-out validation set", "Keep some evidence unseen, then test the conclusion on it"),
+    ("signtest", "Hypothesis test on evidence", "Exact sign test: is the direction of evidence more than chance?"),
+    ("data", "Analyse your data", "Configure and run a statistical test on an uploaded CSV"),
+    ("review", "Peer review", "A validator agent reviews the conclusion like reviewer 2"),
+    ("grade", "Grade certainty", "GRADE-style certainty from study designs, consistency and validation"),
+    ("bias", "Bias audit", "Source diversity, balance, recency, commercial sources, framing"),
+]
+
+
+# ------------------------------------------------------------------ run state, shared by the two agents
+
+class Run:
+    def __init__(self, question: str, has_data: bool):
+        self.lock = threading.Lock()
+        self.d = {"id": dt.datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4], "question": question,
+                  "started": dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds"),
+                  "models": {"lead": config.ASK_MODEL, "reader": config.READ_MODEL, "validator": config.ASK_MODEL},
+                  "has_data": has_data, "tools": [], "stages": [], "validator": [], "sources": [], "evidence": [],
+                  "frame": None, "analysis": {}, "data_test": None, "synthesis": None, "grade": None, "bias": [],
+                  "report": None, "log": [], "done": False}
+
+    def stage(self, key, title, status="running", detail=""):
+        with self.lock:
+            for s in self.d["stages"]:
+                if s["key"] == key:
+                    s.update(status=status, detail=detail or s["detail"], t=round(time.time() - self.t0, 1))
+                    return
+            self.d["stages"].append({"key": key, "title": title, "status": status, "detail": detail, "rounds": 0,
+                                     "t": round(time.time() - self.t0, 1)})
+
+    def bump(self, key):
+        with self.lock:
+            for s in self.d["stages"]:
+                if s["key"] == key:
+                    s["rounds"] += 1
+
+    def check(self, stage, name, ok, detail="", severity="major", fix=""):
+        with self.lock:
+            self.d["validator"].append({"stage": stage, "check": name, "ok": ok, "detail": detail,
+                                        "severity": "ok" if ok else severity, "fix": fix,
+                                        "t": round(time.time() - self.t0, 1)})
+
+    def log(self, what, **kw):
+        with self.lock:
+            self.d["log"].append({"t": round(time.time() - self.t0, 1), "what": what, **kw})
+
+
+def _snap(run, msg):
+    with run.lock:
+        return {"kind": "status", "msg": msg, "run": json.loads(json.dumps(run.d, default=str))}
+
+
+def _wait(run, futs, msg):
+    """Yield live snapshots while background work (researcher or validator) runs."""
+    while not all(f.done() for f in futs):
+        yield _snap(run, msg)
+        time.sleep(0.6)
+
+
+# ------------------------------------------------------------------ 1. frame
+
+FRAME_TOOL = {"name": "frame_research", "description": "Frame the research question for rigorous testing.",
+              "input_schema": {"type": "object", "additionalProperties": False, "required": [
+                  "research_question", "question_type", "hypothesis", "null_hypothesis", "definitions", "population",
+                  "outcome", "falsification", "queries_for", "queries_against", "scholarly_queries", "needs_academic",
+                  "has_numeric_claims", "recency_years"],
+                  "properties": {
+                      "research_question": {"type": "string", "description": "Precise, neutral, answerable version of the question."},
+                      "question_type": {"type": "string", "enum": ["causal", "comparative", "prevalence", "correlational", "claim-check", "exploratory"]},
+                      "hypothesis": {"type": "string", "description": "H1: a specific, testable claim."},
+                      "null_hypothesis": {"type": "string", "description": "H0: the claim that there is no effect / the claim is false."},
+                      "definitions": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                                      "required": ["term", "definition"], "properties": {"term": {"type": "string"}, "definition": {"type": "string"}}}},
+                      "population": {"type": "string"}, "outcome": {"type": "string", "description": "What is measured, and how."},
+                      "falsification": {"type": "string", "description": "What evidence would refute H1."},
+                      "queries_for": {"type": "array", "items": {"type": "string"}, "description": "2-3 neutral web queries."},
+                      "queries_against": {"type": "array", "items": {"type": "string"}, "description": "2-3 queries that would find evidence AGAINST H1."},
+                      "scholarly_queries": {"type": "array", "items": {"type": "string"}, "description": "2 short keyword queries for a paper database."},
+                      "needs_academic": {"type": "boolean"}, "has_numeric_claims": {"type": "boolean"},
+                      "recency_years": {"type": ["integer", "null"], "description": "Only if the topic changes fast, else null."}}}}
+
+FRAME_SYS = """You are the lead researcher. Frame the user's question so it can be tested without bias:
+neutral wording (no loaded or leading terms), a falsifiable H1 and its H0, operational definitions for key terms,
+the population and the measured outcome, and what evidence would refute H1. Plan searches that look for evidence on
+BOTH sides. Keep every field short."""
+
+
+def _frame_checks(run, f) -> list[str]:
+    errs = []
+    if not f.get("falsification"):
+        errs.append("No falsification criterion: say what evidence would refute H1.")
+    if len(f.get("queries_against") or []) < 2:
+        errs.append("Fewer than 2 counter-evidence queries: add searches that could find evidence against H1.")
+    if not f.get("definitions"):
+        errs.append("Key terms are not defined.")
+    if f.get("hypothesis", "").strip().lower() == f.get("null_hypothesis", "").strip().lower():
+        errs.append("H0 must be the negation of H1.")
+    run.check("frame", "Falsifiable, with H0", not any("falsif" in e or "H0" in e for e in errs),
+              "H1 can be refuted and H0 is its negation" if not errs else "; ".join(errs))
+    run.check("frame", "Searches both sides", len(f.get("queries_against") or []) >= 2,
+              f'{len(f.get("queries_against") or [])} counter-evidence queries planned')
+    return errs
+
+
+REVIEW_FRAME = {"name": "review_frame", "description": "Review a research framing.",
+                "input_schema": {"type": "object", "additionalProperties": False, "required": ["leading_language", "testable", "issues"],
+                                 "properties": {"leading_language": {"type": "boolean", "description": "Does the question or H1 use loaded, leading or one-sided wording?"},
+                                                "testable": {"type": "boolean"},
+                                                "issues": {"type": "array", "items": {"type": "string"}, "description": "Concrete fixes, max 3."}}}}
+
+
+def frame(run, question):
+    run.stage("frame", "Frame the question")
+    fb = ""
+    f = None
+    for rnd in range(FIX_ROUNDS + 1):
+        f = llm._forced(config.ASK_MODEL, FRAME_SYS, [{"role": "user", "content": question + fb}], FRAME_TOOL, 1500)
+        errs = _frame_checks(run, f)
+        rv = llm._forced(config.READ_MODEL, "You are an independent methods reviewer. Be strict but brief.",
+                         [{"role": "user", "content": "User question: " + question + "\n\nFraming:\n" + json.dumps(f)}], REVIEW_FRAME, 600)
+        run.check("frame", "Neutral wording", not rv.get("leading_language"),
+                  "no loaded or leading terms" if not rv.get("leading_language") else "; ".join(rv.get("issues") or [])[:300])
+        run.check("frame", "Testable", bool(rv.get("testable")), "H1 can be tested with evidence" if rv.get("testable") else "; ".join(rv.get("issues") or [])[:300])
+        if rv.get("leading_language"):
+            errs.append("Remove loaded or leading wording: " + "; ".join(rv.get("issues") or []))
+        if not rv.get("testable"):
+            errs.append("Make H1 testable: " + "; ".join(rv.get("issues") or []))
+        if not errs:
+            break
+        run.bump("frame")
+        fb = "\n\nA validator rejected your previous framing:\n- " + "\n- ".join(errs) + "\nFix these."
+    run.d["frame"] = f
+    run.stage("frame", "Frame the question", "done" if not errs else "flagged", f.get("hypothesis", ""))
+    return f
+
+
+def route(run, f, has_data):
+    """Which tools does THIS question need? Decided by code from the framing, with a reason for each."""
+    on = {"frame": "always", "read": "always: every source is opened and quoted", "review": "always",
+          "grade": "always", "bias": "always", "counter": "always: searching only for support is confirmation bias",
+          "web_search": "always", "holdout": "needs 4+ sources: decided after search",
+          "signtest": "needs evidence with a direction: decided after reading"}
+    if f.get("needs_academic") or f.get("question_type") in ("causal", "comparative", "correlational"):
+        on["scholar"] = f'{f.get("question_type")} question: peer-reviewed studies needed'
+        on["doi"] = "scholarly sources have DOIs to verify"
+    if f.get("has_numeric_claims") or f.get("question_type") in ("prevalence", "claim-check"):
+        on["trace"] = "numbers will be cited: trace them to their origin"
+    if has_data:
+        on["data"] = "you uploaded a dataset"
+    run.d["tools"] = [{"key": k, "name": n, "what": w, "on": k in on, "why": on.get(k, "not needed for this question")}
+                      for k, n, w in TOOLS]
+    return set(on)
+
+
+# ------------------------------------------------------------------ 2. search
+
+def _web(query_list, stance):
+    q = "; ".join(query_list[:3])
+    msgs = [{"role": "user", "content": f"Research these searches: {q}\nSummarise in 4-6 bullets what the best sources "
+                                          "say, citing each. Prefer primary research, official statistics and reputable outlets."}]
+    r = llm._create(model=config.ASK_MODEL, max_tokens=1200, messages=msgs,
+                    tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}])
+    out = []
+    for b in r.content:
+        if b.type == "text":
+            for c in b.citations or []:
+                if c.type == "web_search_result_location":
+                    out.append({"kind": "web", "url": c.url, "title": c.title or "", "snippet": c.cited_text or "",
+                                "found_by": stance})
+    return out
+
+
+def search(run, f, tools, pool):
+    run.stage("search", "Search for and against")
+    futs = [pool.submit(_web, f["queries_for"], "for"), pool.submit(_web, f["queries_against"], "against")]
+    if "scholar" in tools:
+        since = dt.date.today().year - f["recency_years"] if f.get("recency_years") else None
+        futs += [pool.submit(scholar.openalex_search, q, 4, since) for q in f["scholarly_queries"][:2]]
+    yield from _wait(run, futs, "Searching the web and paper databases, for and against…")
+    seen, srcs = set(), []
+    for fu in futs:
+        try:
+            res = fu.result()
+        except Exception as e:
+            run.log("search error", error=str(e)[:200])
+            continue
+        for s in res:
+            s.setdefault("kind", "paper")
+            s.setdefault("found_by", "scholar")
+            k = (s.get("doi") or s["url"]).lower().rstrip("/")
+            if k and k in seen:
+                for x in srcs:   # found by both the supporting and the counter search
+                    if (x.get("doi") or x["url"]).lower().rstrip("/") == k and x["found_by"] != s["found_by"]:
+                        x["found_by"] = "both"
+            elif k:
+                seen.add(k)
+                srcs.append(s)
+    w_for = [s for s in srcs if s["kind"] == "web" and s["found_by"] != "against"]
+    w_ag = [s for s in srcs if s["kind"] == "web" and s["found_by"] == "against"]
+    web = [x for pair in zip(w_for, w_ag) for x in pair] + w_for[len(w_ag):] + w_ag[len(w_for):]
+    web = web[:8]   # interleaved, so the cap can't silently drop one side
+    papers = [s for s in srcs if s["kind"] == "paper"][:6]
+    srcs = web + papers
+    for i, s in enumerate(srcs, 1):
+        s["id"] = f"S{i}"
+        s["site"] = urlparse(s["url"]).netloc.removeprefix("www.")
+    run.d["sources"] = srcs
+    against = sum(1 for s in srcs if s["found_by"] in ("against", "both"))
+    run.check("search", "Counter-evidence searched", against > 0, f"{against} sources came from counter-evidence searches")
+    run.check("search", "Enough sources", len(srcs) >= 5, f"{len(srcs)} sources ({len(papers)} papers, {len(web)} web)")
+    run.log("searched", queries_for=f["queries_for"], queries_against=f["queries_against"],
+            scholarly=f.get("scholarly_queries"), n=len(srcs))
+    run.stage("search", "Search for and against", "done", f"{len(srcs)} sources · {len(papers)} papers · {against} from counter-searches")
+
+
+# ------------------------------------------------------------------ 3. read every source, quote it, check the quote
+
+EVID_TOOL = {"name": "record_evidence", "description": "Record what this source says about the hypothesis.",
+             "input_schema": {"type": "object", "additionalProperties": False, "required": [
+                 "relevant", "stance", "finding", "quote", "study_type", "sample_size", "year", "numeric_claim", "limitations"],
+                 "properties": {
+                     "relevant": {"type": "boolean"},
+                     "stance": {"type": "string", "enum": ["supports", "contradicts", "mixed", "neutral"], "description": "Toward H1."},
+                     "finding": {"type": "string", "description": "The source's finding in one sentence, your words."},
+                     "quote": {"type": "string", "description": "Exact sentence from the text that shows the finding, copied character for character."},
+                     "study_type": {"type": "string", "enum": list(STUDY_RANK)},
+                     "sample_size": {"type": ["integer", "null"], "description": "Only if stated in the text."},
+                     "year": {"type": ["integer", "null"]},
+                     "numeric_claim": {"type": ["string", "null"], "description": "A key statistic the source states (e.g. '13% more productive'), or null."},
+                     "limitations": {"type": "string", "description": "Main limitation, if stated or obvious (e.g. self-reported, small sample)."}}}}
+
+
+def read_one(run, s, f):
+    """Fetch (web) or use the abstract (papers), extract evidence with a quote, check the quote; retry once."""
+    if s["kind"] == "paper":
+        text = f'{s["title"]}. {s.get("abstract", "")}'
+        via = "abstract (OpenAlex)"
+    else:
+        p = fetch.load(s["url"]) or fetch.fetch_live(s["url"])
+        if p.ok:
+            fetch.save(p)
+        text = p.text if p.ok else ""
+        via = p.via if p.ok else f"could not open ({p.error})"
+        s["published"] = p.published
+        if not s.get("title"):
+            s["title"] = p.title
+    s["via"] = via
+    if len(text) < 200:
+        return {"source": s["id"], "included": False, "why": "could not read the source", "checks": {}}
+    user = (f"H1: {f['hypothesis']}\nPopulation: {f['population']}\nOutcome: {f['outcome']}\n\nSOURCE ({s['site']}):\n"
+            + text[:14000])
+    sys_ = ("Extract evidence for a systematic review. Copy the quote EXACTLY from the source text. "
+            "Judge stance toward H1 only from what the source shows. If irrelevant, set relevant=false.")
+    msgs = [{"role": "user", "content": user}]
+    e = llm._forced(config.READ_MODEL, sys_, msgs, EVID_TOOL, 900)
+    ok, how = quote_on_page(e.get("quote", ""), text)
+    retried = False
+    if e.get("relevant") and not ok:
+        retried = True
+        msgs += [{"role": "assistant", "content": json.dumps(e)},
+                 {"role": "user", "content": f"Your quote is not in the source word for word: \"{e.get('quote', '')[:200]}\". "
+                                             "Copy one exact sentence from the source text."}]
+        e = llm._forced(config.READ_MODEL, sys_, msgs, EVID_TOOL, 900)
+        ok, how = quote_on_page(e.get("quote", ""), text)
+    n_ok = None
+    if e.get("sample_size"):
+        n_ok = figure_in_text(str(e["sample_size"]), text)[0] != "absent"
+    e.update(source=s["id"], checks={"quote_on_source": ok, "sample_size_in_text": n_ok}, retried=retried,
+             included=bool(e.get("relevant") and ok), why="" if ok else "quote not found in the source")
+    if not e.get("relevant"):
+        e["why"] = "not relevant to H1"
+    if n_ok is False:
+        e["sample_size"] = None  # a number the source doesn't state is dropped
+    return e
+
+
+def validate_source(run, s, e, f):
+    """Validator agent, running in parallel with the reader: code checks on each piece of evidence."""
+    sid = s["id"]
+    if not e.get("checks"):
+        run.check("evidence", f"{sid} readable", False, f"{s['site']}: {e.get('why') or 'could not be read'}", "minor", "not used")
+        return
+    run.check("evidence", f"{sid} quote on source", e["checks"]["quote_on_source"],
+              f"{s['site']}: " + ("quote verified word for word" + (" after a retry" if e.get("retried") else "")
+                                  if e["checks"]["quote_on_source"] else "quote not found: evidence excluded"),
+              "major", "" if e["checks"]["quote_on_source"] else "excluded from synthesis")
+    if e.get("included") and e.get("study_type") == "expert opinion, news or blog" and f.get("question_type") in ("causal", "comparative"):
+        run.check("evidence", f"{sid} design strength", False, f"{s['site']}: news/blog evidence for a causal question",
+                  "minor", "down-weighted in grading")
+    yr = e.get("year") or s.get("year")
+    if f.get("recency_years") and yr and yr < dt.date.today().year - f["recency_years"]:
+        run.check("evidence", f"{sid} recency", False, f"{s['site']}: {yr} is older than the {f['recency_years']}-year window",
+                  "minor", "flagged as dated")
+    if s.get("doi"):
+        v = scholar.verify_doi(s["doi"], s["title"])
+        s["doi_check"] = v
+        if v.get("exists") is None:   # Crossref unreachable: say so, don't call a real paper fake
+            run.check("citations", f"{sid} DOI verified", False, f"{v.get('doi')}: Crossref unreachable ({v.get('error')})",
+                      "minor", "kept, marked unverified")
+            return
+        okd = bool(v.get("exists")) and v.get("title_match") is not False
+        run.check("citations", f"{sid} DOI verified", okd,
+                  f"{v.get('doi')}: " + ("exists in Crossref, title matches" if okd else
+                                         "does not exist in Crossref" if not v.get("exists") else "title doesn't match the DOI"),
+                  "major", "" if okd else "citation excluded")
+        if not okd:
+            e["included"] = False
+            e["why"] = "DOI does not exist or doesn't match the title"
+
+
+def read_all(run, f, tools, pool, vpool):
+    run.stage("read", "Read and quote every source")
+    srcs = run.d["sources"]
+    futs = {pool.submit(read_one, run, s, f): s for s in srcs}
+    vfuts, done, t_read = [], set(), time.time()
+    while len(done) < len(futs):
+        late = time.time() - t_read > READ_BUDGET
+        for fu, s in futs.items():
+            if fu not in done and late and not fu.done():   # a source that won't load doesn't hold up the research
+                done.add(fu)
+                fu.cancel()
+                e = {"source": s["id"], "included": False, "why": f"too slow to load (>{READ_BUDGET}s)", "checks": {}}
+                with run.lock:
+                    run.d["evidence"].append(e)
+                vfuts.append(vpool.submit(validate_source, run, s, e, f))
+            elif fu.done() and fu not in done:
+                done.add(fu)
+                try:
+                    e = fu.result()
+                except Exception as ex:
+                    e = {"source": s["id"], "included": False, "why": f"error: {type(ex).__name__}", "checks": {}}
+                with run.lock:
+                    run.d["evidence"].append(e)
+                vfuts.append(vpool.submit(validate_source, run, s, e, f))   # the validator starts immediately
+        yield _snap(run, f"Reading sources ({len(done)}/{len(futs)}) while the validator checks each one…")
+        time.sleep(0.5)
+    yield from _wait(run, vfuts, "Validator finishing citation checks…")
+    order = {s["id"]: i for i, s in enumerate(srcs)}
+    run.d["evidence"].sort(key=lambda e: order.get(e["source"], 99))
+    inc = [e for e in run.d["evidence"] if e.get("included")]
+    for i, e in enumerate(inc, 1):
+        e["eid"] = f"E{i}"
+    run.stage("read", "Read and quote every source", "done",
+              f"{len(inc)} of {len(srcs)} sources kept · every kept quote verified on the source")
+
+
+# ------------------------------------------------------------------ 4. trace numeric claims (Patient Zero)
+
+def trace_claims(run, f, pool):
+    run.stage("trace", "Trace statistics to their origin")
+    srcs = {s["id"]: s for s in run.d["sources"]}
+    cands = [e for e in run.d["evidence"] if e.get("included") and e.get("numeric_claim")
+             and srcs[e["source"]]["kind"] == "web" and first_figure(e["numeric_claim"])][:2]
+
+    def one(e):
+        s = srcs[e["source"]]
+        t = None
+        for ev in trace.check_citation(e["quote"], s["url"], first_figure(e["numeric_claim"]), max_pages=3, budget=70):
+            t = ev["trail"]
+        return e, t
+    futs = [pool.submit(one, e) for e in cands]
+    yield from _wait(run, futs, "Tracing cited statistics back to their origin…")
+    for fu in futs:
+        try:
+            e, t = fu.result()
+        except Exception as ex:
+            run.log("trace error", error=str(ex)[:200])
+            continue
+        v = t["verdict"]
+        e["trace"] = {"verdict": v["label"], "bucket": v["bucket"], "pages": [(s["page"] or {}).get("domain") for s in t["steps"]],
+                      "trail_id": t["id"]}
+        good = v["bucket"] == "match" or v["key"] == "original"
+        run.check("trace", f"{e['source']} statistic traced", good,
+                  f"“{e['numeric_claim'][:60]}”: {v['label']}", "major" if v["bucket"] in ("nowhere", "changed") else "minor",
+                  "" if good else "down-weighted: the number's origin could not be confirmed")
+        if not good:
+            e["weight_note"] = "statistic not traced to an original"
+    run.stage("trace", "Trace statistics to their origin", "done", f"{len(cands)} statistics traced")
+
+
+# ------------------------------------------------------------------ 5. hold-out split, sign test, data test
+
+def _one_per_study(ev):
+    seen, out = set(), []
+    for e in ev:
+        k = e.get("study", e.get("eid") or e["source"])
+        if k not in seen:
+            seen.add(k)
+            out.append(e)
+    return out
+
+
+def _dir(ev):
+    s = sum(1 for e in ev if e["stance"] == "supports")
+    c = sum(1 for e in ev if e["stance"] == "contradicts")
+    n = len(ev)
+    return s, c, ((s - c) / n if n else 0.0)
+
+
+DUP_TOOL = {"name": "group_studies", "description": "Group evidence items that report the SAME underlying study or dataset.",
+            "input_schema": {"type": "object", "additionalProperties": False, "required": ["groups"],
+                             "properties": {"groups": {"type": "array", "description": "Only groups of 2+ items; omit unique items.",
+                                                       "items": {"type": "object", "additionalProperties": False, "required": ["ids", "study"],
+                                                                 "properties": {"ids": {"type": "array", "items": {"type": "string"}},
+                                                                                "study": {"type": "string"}}}}}}}
+
+
+def dedupe_studies(run, inc, srcs):
+    """Several articles about one trial are one piece of evidence, not several. A model groups them; code checks the ids."""
+    if len(inc) < 2:
+        return
+    table = "\n".join(f"{e['eid']}: {srcs[e['source']]['site']}: {e['finding']}" for e in inc)
+    try:
+        g = llm._forced(config.READ_MODEL, "Identify evidence items that report the same underlying study, trial or dataset "
+                        "(e.g. a paper and news articles about it). Different studies by the same authors are NOT the same.",
+                        [{"role": "user", "content": table}], DUP_TOOL, 600)
+    except Exception as ex:
+        run.log("dedupe error", error=str(ex)[:200])
+        return
+    ids = {e["eid"] for e in inc}
+    taken = set()
+    for grp in g.get("groups", []):
+        members = [i for i in grp["ids"] if i in ids and i not in taken]   # unknown or repeated ids are ignored
+        if len(members) < 2:
+            continue
+        taken.update(members)
+        for e in inc:
+            if e["eid"] in members:
+                e["study"] = members[0]
+        run.check("analysis", "Independent studies", False, f"{', '.join(members)} report the same study ({grp['study'][:70]})",
+                  "minor", "counted once; kept on the same side of the hold-out split")
+
+
+def split_and_test(run, f):
+    run.stage("analysis", "Hold out a validation set; test the hypothesis")
+    inc = [e for e in run.d["evidence"] if e.get("included")]
+    dedupe_studies(run, inc, {s["id"]: s for s in run.d["sources"]})
+    for e in inc:   # deterministic split by study: same question + study -> same set (reproducible, no leakage)
+        h = int(hashlib.sha1((run.d["question"] + e.get("study", e["source"])).encode()).hexdigest(), 16)
+        e["set"] = "validation" if h % 10 < 3 else "discovery"
+    if len(inc) >= 4 and not any(e["set"] == "validation" for e in inc):
+        inc[-1]["set"] = "validation"
+    if len(inc) >= 4 and not any(e["set"] == "discovery" for e in inc):
+        inc[0]["set"] = "discovery"
+    disc = [e for e in inc if e["set"] == "discovery"]
+    val = [e for e in inc if e["set"] == "validation"]
+    s, c, _ = _dir(_one_per_study(inc))
+    p = stats.binom_two_sided(s, s + c) if s + c else 1.0
+    w_s = sum(STUDY_RANK.get(e["study_type"], 1) for e in inc if e["stance"] == "supports")
+    w_c = sum(STUDY_RANK.get(e["study_type"], 1) for e in inc if e["stance"] == "contradicts")
+    run.d["analysis"] = {"supports": s, "contradicts": c, "studies": len(_one_per_study(inc)),
+                         "mixed": sum(1 for e in _one_per_study(inc) if e["stance"] in ("mixed", "neutral")),
+                         "sign_test_p": p, "weighted_supports": w_s, "weighted_contradicts": w_c,
+                         "discovery": len(disc), "validation": len(val)}
+    run.check("analysis", "Validation set held out", len(val) > 0 or len(inc) < 4,
+              f"{len(disc)} discovery · {len(val)} held out, unseen by the synthesis")
+    run.check("analysis", "Sign test", True, f"{s} studies support vs {c} contradict (each study counted once) · "
+              f"exact two-sided p = {p:.3g}", "ok")
+    run.stage("analysis", "Hold out a validation set; test the hypothesis", "done",
+              f"{s} for · {c} against · sign test p = {p:.3g} · {len(val)} held out")
+
+
+CONF_TOOL = {"name": "configure_test", "description": "Configure the statistical test for this dataset and hypothesis.",
+             "input_schema": {"type": "object", "additionalProperties": False,
+                              "required": ["test", "value_col", "group_col", "id_col", "x_col", "y_col", "reason"],
+                              "properties": {"test": {"type": "string", "enum": ["welch", "paired", "pearson"]},
+                                             "value_col": {"type": ["string", "null"]}, "group_col": {"type": ["string", "null"]},
+                                             "id_col": {"type": ["string", "null"]}, "x_col": {"type": ["string", "null"]},
+                                             "y_col": {"type": ["string", "null"]}, "reason": {"type": "string"}}}}
+
+
+def _num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def data_test(run, f, csv_text):
+    """The model configures the test; code checks the configuration, runs it, and the validator checks the design."""
+    run.stage("data", "Analyse your data")
+    rows = list(csv.DictReader(io.StringIO(csv_text)))
+    cols = list(rows[0].keys()) if rows else []
+    head = "\n".join(",".join(str(r[c]) for c in cols) for r in rows[:8])
+    fb = ""
+    res = cfg = None
+    for rnd in range(FIX_ROUNDS + 1):
+        cfg = llm._forced(config.ASK_MODEL, "Choose the right statistical test for the hypothesis and dataset.",
+                          [{"role": "user", "content": f"H1: {f['hypothesis']}\nColumns: {cols}\nFirst rows:\n{head}{fb}"}], CONF_TOOL, 500)
+        problems = []
+        for k in ("value_col", "group_col", "id_col", "x_col", "y_col"):
+            if cfg.get(k) and cfg[k] not in cols:
+                problems.append(f"column {cfg[k]!r} does not exist")
+        if not problems and cfg["test"] in ("welch", "paired"):
+            groups = sorted({r[cfg["group_col"]] for r in rows}) if cfg.get("group_col") else []
+            if len(groups) != 2:
+                problems.append(f"need exactly 2 groups in {cfg.get('group_col')}, found {len(groups)}")
+            else:
+                a = [(r.get(cfg.get("id_col") or "", ""), _num(r[cfg["value_col"]])) for r in rows if r[cfg["group_col"]] == groups[0]]
+                b = [(r.get(cfg.get("id_col") or "", ""), _num(r[cfg["value_col"]])) for r in rows if r[cfg["group_col"]] == groups[1]]
+                a, b = [x for x in a if x[1] is not None], [x for x in b if x[1] is not None]  # blank or text cells are skipped
+                ids_a, ids_b = [i for i, _ in a if i], [i for i, _ in b if i]
+                repeated = bool(ids_a) and sorted(ids_a) == sorted(ids_b)
+                if cfg["test"] == "welch" and repeated:
+                    problems.append(f"each {cfg['id_col']} appears in both groups: a paired design. Use the paired test.")
+                if cfg["test"] == "paired" and not repeated:
+                    problems.append("paired test needs the same ids in both groups")
+                if not problems:
+                    if cfg["test"] == "paired":
+                        da, db = dict(a), dict(b)
+                        keys = sorted(da, key=str)
+                        res = stats.paired_t([da[k] for k in keys], [db[k] for k in keys])
+                    else:
+                        res = stats.welch_t([v for _, v in a], [v for _, v in b])
+                    res["groups"] = groups
+        elif not problems:
+            xy = [(_num(r[cfg["x_col"]]), _num(r[cfg["y_col"]])) for r in rows]
+            x, y = zip(*[(a, b) for a, b in xy if a is not None and b is not None])
+            res = stats.pearson(x, y)
+        run.check("data", f"Test configuration (round {rnd + 1})", not problems,
+                  f"{cfg['test']}: {cfg.get('reason', '')[:120]}" if not problems else "; ".join(problems),
+                  "blocker", "" if not problems else "sent back to the researcher")
+        if not problems:
+            break
+        run.bump("data")
+        res = None
+        fb = "\n\nThe validator rejected your configuration:\n- " + "\n- ".join(problems)
+    if res:
+        small = min(res["n"]) < 10
+        run.check("data", "Sample size", not small, f"n = {res['n']}" + (": small sample, low power" if small else ""), "minor")
+        run.check("data", "Effect size reported", True, f"d = {res.get('effect_d', res.get('r', 0)):.2f}", "ok")
+    run.d["data_test"] = {"config": cfg, "result": res}
+    run.stage("data", "Analyse your data", "done" if res else "flagged",
+              (f"{res['test']}: p = {res['p']:.3g}" if res else "could not configure a valid test"))
+
+
+# ------------------------------------------------------------------ 6. synthesize (discovery set), validate, review, fix
+
+SYN_TOOL = {"name": "synthesize", "description": "Write the conclusion from the evidence table.",
+            "input_schema": {"type": "object", "additionalProperties": False,
+                             "required": ["verdict", "answer", "claims", "limitations", "would_change_mind"],
+                             "properties": {
+                                 "verdict": {"type": "string", "enum": ["supported", "refuted", "mixed", "insufficient"], "description": "Verdict on H1."},
+                                 "answer": {"type": "string", "description": "2-3 sentence answer, calibrated to the evidence."},
+                                 "claims": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["text", "evidence"],
+                                            "properties": {"text": {"type": "string"}, "evidence": {"type": "array", "items": {"type": "string"}, "description": "Evidence ids like E2."}}}},
+                                 "limitations": {"type": "array", "items": {"type": "string"}},
+                                 "would_change_mind": {"type": "string"}}}}
+
+REVIEW_TOOL = {"name": "peer_review", "description": "Review the conclusion like a strict, fair peer reviewer.",
+               "input_schema": {"type": "object", "additionalProperties": False, "required": ["issues"],
+                                "properties": {"issues": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                                               "required": ["severity", "problem", "fix"],
+                                               "properties": {"severity": {"type": "string", "enum": ["blocker", "major", "minor"]},
+                                                              "problem": {"type": "string"}, "fix": {"type": "string"}}}}}}}
+
+REVIEW_SYS = """You are the validator agent: an independent, strict, fair peer reviewer. Check the conclusion against the
+evidence table ONLY. Flag: claims not supported by the cited evidence; causal language from non-experimental evidence;
+ignoring contradicting evidence; generalising beyond the population; overconfidence vs the evidence quality; missing
+limitations; one-sided or biased framing. Blocker = the conclusion is wrong or misleading. Return no issues if it is sound."""
+
+
+def _table(ev, srcs):
+    return "\n".join(f"{e['eid']} [{e['stance']}] {e['study_type']}, n={e.get('sample_size')}, {e.get('year') or srcs[e['source']].get('year')}, "
+                     f"{srcs[e['source']]['site']}: {e['finding']} (quote: \"{e['quote'][:200]}\")"
+                     + (f" [statistic trace: {e['trace']['verdict']}]" if e.get("trace") else "") for e in ev)
+
+
+def synthesize(run, f, pool, vpool):
+    run.stage("synthesis", "Synthesize from the discovery set")
+    srcs = {s["id"]: s for s in run.d["sources"]}
+    inc = [e for e in run.d["evidence"] if e.get("included")]
+    disc = [e for e in inc if e.get("set") == "discovery"] or inc
+    ids = {e["eid"] for e in disc}
+    a = run.d["analysis"]
+    dt_ = run.d.get("data_test") or {}
+    extra = ""
+    if dt_.get("result"):
+        r = dt_["result"]
+        extra = f"\nUser's data: {r['test']}, p = {r['p']:.4g}, effect = {r.get('effect_d', r.get('r', 0)):.2f}, n = {r['n']}"
+    base = (f"Question: {f['research_question']}\nH1: {f['hypothesis']}\nH0: {f['null_hypothesis']}\nPopulation: {f['population']}\n"
+            f"Sign test on all included evidence: {a['supports']} for, {a['contradicts']} against, p = {a['sign_test_p']:.3g}{extra}\n\n"
+            f"EVIDENCE (discovery set; cite ids):\n{_table(disc, srcs)}")
+    fb, syn, issues = "", None, []
+    for rnd in range(FIX_ROUNDS + 1):
+        syn = llm._forced(config.ASK_MODEL, "You are the lead researcher. Conclude only what the evidence supports. "
+                          "Every claim must cite evidence ids from the table.", [{"role": "user", "content": base + fb}], SYN_TOOL, 1500)
+        # code check: every claim cites real, included, discovery-set evidence
+        bad = [c["text"][:80] for c in syn.get("claims", []) if not c.get("evidence") or not set(c["evidence"]) <= ids]
+        run.check("synthesis", f"Every claim cited (round {rnd + 1})", not bad,
+                  "all claims cite verified evidence" if not bad else f"{len(bad)} claim(s) cite nothing or unknown ids: {bad[0]}",
+                  "blocker", "" if not bad else "sent back to the researcher")
+        fut = vpool.submit(llm._forced, config.ASK_MODEL, REVIEW_SYS,
+                           [{"role": "user", "content": base + "\n\nCONCLUSION TO REVIEW:\n" + json.dumps(syn)}], REVIEW_TOOL, 1200)
+        yield from _wait(run, [fut], f"Validator agent peer-reviewing the conclusion (round {rnd + 1})…")
+        issues = [i for i in (fut.result().get("issues") or [])]
+        serious = [i for i in issues if i["severity"] in ("blocker", "major")]
+        for i in issues:
+            run.check("review", f"Peer review (round {rnd + 1})", False, i["problem"][:220], i["severity"],
+                      "sent back to the researcher" if i["severity"] != "minor" else "noted as a limitation")
+        if not issues:
+            run.check("review", f"Peer review (round {rnd + 1})", True, "no issues: conclusion matches the evidence", "ok")
+        if not bad and not serious:
+            break
+        run.bump("synthesis")
+        fb = ("\n\nThe validator rejected your previous conclusion. Fix every point:\n- "
+              + "\n- ".join([f"Claim cites no valid evidence: {b}" for b in bad] + [f"{i['problem']} -> {i['fix']}" for i in serious]))
+    syn["unresolved"] = [i for i in issues if i["severity"] in ("blocker", "major")] if (bad or issues) else []
+    syn["minor"] = [i["problem"] for i in issues if i["severity"] == "minor"]
+    run.d["synthesis"] = syn
+    run.stage("synthesis", "Synthesize from the discovery set", "done" if not syn["unresolved"] else "flagged",
+              f"H1 {syn['verdict']}")
+
+    # test the conclusion on the held-out validation set
+    val = [e for e in inc if e.get("set") == "validation"]
+    if val:
+        _, _, dv = _dir(_one_per_study(val))
+        _, _, dd = _dir(_one_per_study(disc))
+        want = {"supported": 1, "refuted": -1}.get(syn["verdict"], 0)
+        agree = (want == 0 and abs(dv) < .5) or (want != 0 and dv * want > 0)
+        run.d["analysis"]["validation_agrees"] = agree
+        run.d["analysis"]["direction_discovery"], run.d["analysis"]["direction_validation"] = round(dd, 2), round(dv, 2)
+        run.check("validation", "Conclusion holds on held-out evidence", agree,
+                  f"held-out evidence direction {dv:+.2f} vs verdict '{syn['verdict']}'", "major",
+                  "" if agree else "certainty downgraded: conclusion not robust")
+
+
+# ------------------------------------------------------------------ 7. grade, bias audit, report
+
+def grade(run, f):
+    srcs = {s["id"]: s for s in run.d["sources"]}
+    inc = [e for e in run.d["evidence"] if e.get("included")]
+    syn, a = run.d["synthesis"], run.d["analysis"]
+    best = max([STUDY_RANK.get(e["study_type"], 1) for e in inc] or [0])
+    level = 4 if best >= 4 else 3 if best == 3 else 2 if best == 2 else 1
+    why = [f"best design: {max(inc, key=lambda e: STUDY_RANK.get(e['study_type'], 1))['study_type']}" if inc else "no usable evidence"]
+    if syn["verdict"] in ("supported", "refuted") and a["sign_test_p"] > 0.05:
+        level -= 1; why.append("direction of evidence not significant (sign test)")
+    if a.get("validation_agrees") is False:
+        level -= 1; why.append("held-out evidence disagrees")
+    if any(e.get("weight_note") for e in inc):
+        level -= 1; why.append("a key statistic couldn't be traced to its origin")
+    if syn.get("unresolved"):
+        level -= 1; why.append("peer-review issues unresolved")
+    if len(inc) < 4:
+        level -= 1; why.append("fewer than 4 usable sources")
+    level = max(1, min(4, level))
+    run.d["grade"] = {"level": level, "label": {4: "High", 3: "Moderate", 2: "Low", 1: "Very low"}[level], "why": why}
+    run.check("grade", "Certainty graded", True, f"{run.d['grade']['label']}: " + "; ".join(why), "ok")
+
+
+def bias_audit(run, f):
+    srcs = run.d["sources"]
+    inc = [e for e in run.d["evidence"] if e.get("included")]
+    by = {s["id"]: s for s in srcs}
+    doms = {by[e["source"]]["site"] for e in inc}
+    papers = sum(1 for e in inc if by[e["source"]]["kind"] == "paper")
+    commercial = sum(1 for e in inc if any(k in by[e["source"]]["site"] for k in (".io", "blog", "hubspot", "medium.com")))
+    a = run.d["analysis"]
+    checks = [
+        ("Source diversity", len(doms) >= 4, f"{len(doms)} different sites among kept evidence"),
+        ("Peer-reviewed share", papers >= 2 or f.get("question_type") not in ("causal", "comparative", "correlational"),
+         f"{papers} of {len(inc)} kept sources are papers"),
+        ("Both sides searched", any(s["found_by"] in ("against", "both") for s in srcs),
+         f'{sum(1 for s in srcs if s["found_by"] in ("against", "both"))} sources came from counter-evidence searches'),
+        ("Contradicting evidence considered", a["contradicts"] == 0 or any(
+            any(x in (c.get("evidence") or []) for x in [e["eid"] for e in inc if e["stance"] == "contradicts"])
+            for c in run.d["synthesis"].get("claims", [])), f"{a['contradicts']} contradicting source(s)"),
+        ("Commercial sources", commercial <= len(inc) / 2, f"{commercial} of {len(inc)} look like vendor or blog pages"),
+        ("Neutral framing", all(v["ok"] for v in run.d["validator"] if v["check"] == "Neutral wording"),
+         "question wording checked for loaded terms"),
+    ]
+    run.d["bias"] = [{"check": c, "ok": ok, "detail": d} for c, ok, d in checks]
+    for c, ok, d in checks:
+        run.check("bias", c, ok, d, "minor")
+
+
+def report(run, f):
+    srcs = {s["id"]: s for s in run.d["sources"]}
+    inc = [e for e in run.d["evidence"] if e.get("included")]
+    refs = []
+    for e in inc:
+        s = srcs[e["source"]]
+        refs.append({"eid": e["eid"], "ref": scholar.apa({**s, "year": s.get("year") or e.get("year")}), "url": s["url"],
+                     "verified": e["checks"]["quote_on_source"] and (not s.get("doi") or bool((s.get("doi_check") or {}).get("exists")))})
+    run.d["report"] = {"references": refs, "validator_passed": sum(1 for v in run.d["validator"] if v["ok"]),
+                       "validator_flagged": sum(1 for v in run.d["validator"] if not v["ok"]),
+                       "fix_rounds": sum(s["rounds"] for s in run.d["stages"])}
+
+
+# ------------------------------------------------------------------ the loop
+
+def research(question: str, csv_text: str | None = None):
+    """Generator: yields {"kind": "status"|"done", "msg", "run"} snapshots as both agents work."""
+    if "anthropic" not in config.available():
+        raise RuntimeError("The research agent needs an Anthropic key (it uses Claude web search and structured citations).")
+    config.ENGINE.set("anthropic")
+    run = Run(question.strip(), bool(csv_text))
+    run.t0 = time.time()
+    pool, vpool = ThreadPoolExecutor(8), ThreadPoolExecutor(6)
+    try:
+        yield _snap(run, "Framing the question…")
+        fut = pool.submit(frame, run, question.strip())
+        yield from _wait(run, [fut], "Framing: hypotheses, definitions, falsification, search plan… (validator checking)")
+        f = fut.result()
+        tools = route(run, f, bool(csv_text))
+        yield _snap(run, "Tools chosen for this question")
+        dfut = pool.submit(data_test, run, f, csv_text) if csv_text else None   # runs in parallel with the search
+        yield from search(run, f, tools, pool)
+        yield from read_all(run, f, tools, pool, vpool)
+        if "trace" in tools:
+            yield from trace_claims(run, f, pool)
+        if dfut:
+            yield from _wait(run, [dfut], "Finishing the data analysis…")
+            dfut.result()
+        split_and_test(run, f)
+        yield _snap(run, "Synthesizing from the discovery set…")
+        yield from synthesize(run, f, pool, vpool)
+        grade(run, f)
+        bias_audit(run, f)
+        report(run, f)
+        run.d["secs"] = round(time.time() - run.t0, 1)
+        run.d["model_calls"] = llm.CALLS
+        run.d["done"] = True
+        config.RUNS.mkdir(parents=True, exist_ok=True)
+        (config.RUNS / f"research-{run.d['id']}.json").write_text(json.dumps(run.d, indent=1, default=str))
+        yield {"kind": "done", "msg": "Done", "run": json.loads(json.dumps(run.d, default=str))}
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+        vpool.shutdown(wait=False, cancel_futures=True)
