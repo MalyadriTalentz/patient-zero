@@ -44,10 +44,10 @@ Fix loops are capped at two rounds on purpose: an agent that "loops until perfec
 
 | Question | Verdict on H1 · certainty | Sources → kept | Validator checks (✓ / flagged) | Fix rounds | What the validator caught | Time |
 |---|---|---|---|---|---|---|
-| Does working from home make employees more productive? | **Refuted** · Moderate | 14 → 10 | 41 / 5 | 0 | 1 source blocked or unreadable (not used); same study reported twice (counted once) | 69 s |
-| Does heavy social media use cause depression in teenagers? | **Mixed** · Low | 14 → 10 | 37 / 9 | 0 | 4 sources blocked or unreadable (not used); a statistic that couldn't be traced; same study reported twice (counted once) | 75 s |
-| Do standing desks reduce lower back pain in office workers? | **Insufficient** · Low | 14 → 6 | 35 / 12 | 0 | 5 sources blocked or unreadable (not used); same study reported twice (counted once); peer-review issue (minor) | 60 s |
-| Does hyoscine produce more extra sleep than hyoscyamine? (+ CSV) | **Insufficient** · Very low | 14 → 1 | 38 / 11 | 0 | 3 sources blocked or unreadable (not used); peer-review issue (minor) | 63 s |
+| Does working from home make employees more productive? | **Refuted** · Low | 14 → 10 | 39 / 9 | 0 | 2 sources blocked or unreadable (not used); quote not on the source (dropped); a statistic that couldn't be traced; same study reported twice (counted once) | 104 s |
+| Does heavy social media use cause depression in teenagers? | **Mixed** · Low | 14 → 8 | 41 / 9 | 0 | 4 sources blocked or unreadable (not used); quote not on the source (dropped); a statistic that changed on the way | 72 s |
+| Do standing desks reduce lower back pain in office workers? | **Mixed** · Low | 14 → 10 | 39 / 9 | 0 | 3 sources blocked or unreadable (not used); quote not on the source (dropped); same study reported twice (counted once) | 85 s |
+| Does hyoscine produce more extra sleep than hyoscyamine? (+ CSV) | **Insufficient** · Very low | 14 → 0 | 34 / 9 | 0 | 6 sources blocked or unreadable (not used) | 63 s |
 
 Every run's JSON (queries, sources, quotes, checks, retries, models) is in `demo/`; Markdown reports export from the app.
 
@@ -59,19 +59,44 @@ Every run's JSON (queries, sources, quotes, checks, retries, models) is in `demo
 | Check | Planted faults caught | False alarms on clean controls |
 |---|---|---|
 | Code checks: invented quote, citation id that doesn't exist, invented number in a claim, DOI that doesn't exist | **10 of 10** | 0 of 3 |
-| Peer-review agent: verdict flipped, causal overclaim, "every study agrees" | **9 of 9** | 0 of 3 (the real conclusions pass) |
+| Peer-review agent (Groq gpt-oss-120b in 11 of 12 reviews, Claude Opus in 1): verdict flipped, causal overclaim, "every study agrees" | **9 of 9** | 0 of 3 (the real conclusions pass) |
 
 The planted faults are deliberately blatant; subtle errors will be caught less often.
 
-## Known limits (from our own audit against Cochrane / GRADE / PRISMA practice)
+## Stability: the whole research repeated three times
 
-- **Vote counting, not meta-analysis.** The sign test uses direction only. The Cochrane Handbook (ch. 12) treats this as a fallback because it ignores effect size and study size. We label it that way and don't pool effect sizes.
-- **Verdicts can change between runs.** Three runs of the remote-work question gave *refuted*, *mixed*, *refuted*: web search returns different sources each time. The JSON makes each run auditable, not repeatable.
-- **Mostly abstracts.** Papers are read from abstracts (labelled on each card); certainty drops a level when every source is abstract-only.
-- **Tiny hold-out.** With about 10 studies the held-out set is 1 to 3; with fewer than 2 we report "not testable" rather than "holds".
-- **Same model family writes and reviews** (Claude Sonnet writes and reviews; Haiku reads; a blind Sonnet re-read checks Haiku's stances). A different-family reviewer would be more independent.
-- **Certainty is GRADE-style, not GRADE.** No per-study risk-of-bias tool (RoB 2), no confidence intervals, no publication-bias test. Study design is labelled by a model from the text.
+Turn on "Stability check" and the agent repeats the entire research independently (new searches, new readings) and compares verdicts. The first run is always the one shown; disagreement lowers certainty by one level.
+
+| Question | Verdicts (run 1 · 2 · 3) | Same verdict | Share of sources in common with run 1 |
+|---|---|---|---|
+| Does working from home make employees more productive? | refuted · refuted · refuted | 3 of 3 | 0.17, 0.17 |
+| Does heavy social media use cause depression in teenagers? | mixed · mixed · mixed | 3 of 3 | 0.4, 0.27 |
+| Do standing desks reduce lower back pain in office workers? | mixed · insufficient · insufficient | 1 of 3 | 0.17, 0.12 |
+
+Independent runs share only a minority of their sources, so agreement between them is real evidence of a stable conclusion, and disagreement is real evidence of a fragile one.
+
+## What was added after auditing ourselves against Cochrane / GRADE / PRISMA practice
+
+| Standard practice | What the agent does now |
+|---|---|
+| Support, not just existence, of a citation | A second model re-reads every quote blind; opposite readings count for neither side. Numbers in summaries and claims must be in the source (code). |
+| Independent review | The peer reviewer is a different model family (an open model on Groq), or a different Claude model if Groq is unavailable. Never the model that wrote the conclusion. |
+| Meta-analysis over vote counting (Cochrane ch. 12) | Effect sizes with 95% intervals are extracted, each number checked in the source, then pooled with a DerSimonian-Laird random-effects model (I², leave-one-out) only when 2+ independent studies share a measure and outcome. Otherwise the report says "not possible" and falls back to a labelled vote count. |
+| Risk of bias per study (RoB 2 / ROBINS-I) | A seven-item checklist per study (randomised, control group, blinding, attrition, pre-registration, objective outcome, conflict of interest); the model reads the answers, code scores them. Shown on each evidence card and used in grading. |
+| Full text, not abstracts | Open-access full text is fetched when the index lists one and the document really is that paper; each card says "full text", "full page" or "abstract only". |
+| Retractions | Papers flagged retracted in OpenAlex are excluded. |
+| PRISMA flow | Every report shows identified → unreadable → not relevant → failed a check → included → independent studies. |
+| Reproducibility | The stability check above. |
+
+## Known limits
+
+- **Pooling is rare in practice.** In our four showcase runs no two independent studies stated comparable effect sizes with intervals, so each report says meta-analysis was not possible and uses the vote count. The pooling code is unit-tested against a hand calculation, not yet exercised on a live question.
+- **Risk-of-bias answers come from a model's reading of the text**, often an abstract. Published evaluations find LLM risk-of-bias judgments are often wrong, so treat them as a prompt to check, not a rating.
+- **Certainty is GRADE-style, not GRADE**: no publication-bias test, and study design is labelled by a model.
+- **Tiny hold-out.** With about 10 studies the held-out set is 1 to 3; with fewer than 2 we report "not testable".
+- **Search is web + OpenAlex only**; no PubMed-class database query, so coverage is not systematic.
 - **Retractions** are checked through OpenAlex's flag only.
+- **The planted faults in the validator test are blatant**; subtle errors will be caught less often.
 
 ---
 
@@ -223,10 +248,12 @@ export ANTHROPIC_API_KEY=sk-ant-...      # live runs on Claude (saved case files
 streamlit run app.py                     # web app
 python eval/run_research.py "Does working from home make employees more productive?"          # research agent (needs the Claude key)
 python eval/run_research.py "Does hyoscine produce more extra sleep than hyoscyamine?" eval/data/sleep.csv   # with your data
+PZ_REPLICAS=3 python eval/run_research.py "Do standing desks reduce lower back pain in office workers?"   # with the stability check
+python eval/validator_eval.py            # plant faults, count what the validator catches
 python cli.py check "53% of mobile website visitors will leave if a webpage doesn't load within three seconds" \
   https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/
 python cli.py ask "What percentage of startups fail?"
-python -m unittest discover -s tests -t .   # 38 tests: stats matched to R, validator loop, hold-out split, text checks, verdicts
+python -m unittest discover -s tests -t .   # 43 tests: stats matched to R, validator loop, hold-out split, text checks, verdicts
 python eval/run_eval.py                  # evaluation
 python eval/bias_eval.py                 # bias test
 ```

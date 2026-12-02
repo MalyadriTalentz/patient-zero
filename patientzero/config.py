@@ -10,6 +10,7 @@ DEMO = ROOT / "demo"     # committed trails for the hosted demo
 
 ASK_MODEL = os.getenv("PZ_ASK_MODEL", "claude-sonnet-5-5")    # step 0 (web search) and named-source search
 READ_MODEL = os.getenv("PZ_READ_MODEL", "claude-haiku-5-5")   # per-page reading, change comparison, claim extraction
+REVIEW_MODEL = "claude-opus-5-5"   # Claude reviewer when Groq is unavailable: never the model that wrote the conclusion
 GROQ_ASK_MODEL = os.getenv("PZ_GROQ_ASK_MODEL", "openai/gpt-oss-120b")    # Groq: answers with built-in browser search
 GROQ_READ_MODEL = os.getenv("PZ_GROQ_READ_MODEL", "openai/gpt-oss-20b")   # Groq: page reading (its own rate-limit bucket)
 

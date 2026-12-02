@@ -78,3 +78,48 @@ def binom_two_sided(k, n, p0=0.5):
         return 1.0
     pk = [math.comb(n, i) * p0 ** i * (1 - p0) ** (n - i) for i in range(n + 1)]
     return min(1.0, sum(q for q in pk if q <= pk[k] * (1 + 1e-7)))
+
+
+RATIO = ("odds ratio", "risk ratio", "hazard ratio")   # pooled on the log scale
+
+
+def random_effects(effects, ses):
+    """DerSimonian-Laird random-effects pool. Returns pooled estimate, 95% CI, tau^2, Q and I^2 (%)."""
+    k = len(effects)
+    w = [1 / s ** 2 for s in ses]
+    fixed = sum(wi * y for wi, y in zip(w, effects)) / sum(w)
+    q = sum(wi * (y - fixed) ** 2 for wi, y in zip(w, effects))
+    c = sum(w) - sum(wi ** 2 for wi in w) / sum(w)
+    tau2 = max(0.0, (q - (k - 1)) / c) if c > 0 else 0.0
+    ws = [1 / (s ** 2 + tau2) for s in ses]
+    est = sum(wi * y for wi, y in zip(ws, effects)) / sum(ws)
+    se = math.sqrt(1 / sum(ws))
+    return {"k": k, "estimate": est, "se": se, "ci": [est - 1.96 * se, est + 1.96 * se], "tau2": tau2, "q": q,
+            "i2": max(0.0, (q - (k - 1)) / q) * 100 if q > 0 else 0.0}
+
+
+def pool(metric, rows):
+    """rows: [{"id", "value", "lo", "hi"}] on the metric's own scale. Ratios pool on the log scale, correlations on
+    Fisher's z; standard errors come from each study's 95% CI. Includes leave-one-out estimates."""
+    if metric in RATIO:
+        fwd, back = math.log, math.exp
+    elif metric == "correlation":
+        fwd, back = math.atanh, math.tanh
+    else:
+        fwd = back = lambda x: x
+    ys = [fwd(r["value"]) for r in rows]
+    ses = [(fwd(r["hi"]) - fwd(r["lo"])) / 3.92 for r in rows]
+    res = random_effects(ys, ses)
+    null = 1.0 if metric in RATIO else 0.0
+    out = {"metric": metric, "k": res["k"], "estimate": back(res["estimate"]), "ci": [back(res["ci"][0]), back(res["ci"][1])],
+           "i2": res["i2"], "tau2": res["tau2"], "null": null, "ids": [r["id"] for r in rows]}
+    out["excludes_null"] = not (out["ci"][0] <= null <= out["ci"][1])
+    if len(rows) >= 3:
+        loo = []
+        for i, r in enumerate(rows):
+            x = random_effects(ys[:i] + ys[i + 1:], ses[:i] + ses[i + 1:])
+            lo, hi = back(x["ci"][0]), back(x["ci"][1])
+            loo.append({"without": r["id"], "estimate": back(x["estimate"]), "ci": [lo, hi], "excludes_null": not (lo <= null <= hi)})
+        out["leave_one_out"] = loo
+        out["robust"] = all(x["excludes_null"] == out["excludes_null"] for x in loo)
+    return out

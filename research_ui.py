@@ -166,6 +166,48 @@ def evidence_map(r):
             + "".join(dots) + "</svg>")
 
 
+def forest_html(r):
+    """Forest plot of the pooled studies: one line per study (95% CI), a diamond for the pooled estimate."""
+    pl = (r.get("analysis") or {}).get("pooled")
+    if not pl:
+        n = (r.get("analysis") or {}).get("effects_found")
+        return "" if n is None else (f'<div class="rx-claim"><b>Meta-analysis not possible:</b> {n} kept stud{"y" if n == 1 else "ies"} '
+                                     'stated an effect size with a 95% interval for a shared outcome. The vote count below is direction only.</div>')
+    rows = pl["studies"] + [{"id": "Pooled", "value": pl["estimate"], "lo": pl["ci"][0], "hi": pl["ci"][1]}]
+    lo, hi = min(x["lo"] for x in rows + [{"lo": pl["null"]}]), max(x["hi"] for x in rows + [{"hi": pl["null"]}])
+    pad = (hi - lo) * .08 or .1
+    lo, hi = lo - pad, hi + pad
+    W, L, H = 760, 90, 34 + 26 * len(rows)
+
+    def X(v):
+        return L + (W - L - 150) * (v - lo) / (hi - lo)
+    g = [f'<line x1="{X(pl["null"]):.0f}" y1="10" x2="{X(pl["null"]):.0f}" y2="{H - 18}" stroke="#161513" stroke-dasharray="3 3"/>',
+         f'<text x="{X(pl["null"]):.0f}" y="{H - 4}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono" fill="#6f695e">no effect ({pl["null"]:g})</text>']
+    for i, x in enumerate(rows):
+        y, last = 24 + 26 * i, x["id"] == "Pooled"
+        col = "#b4470c" if last else "#161513"
+        g.append(f'<text x="8" y="{y + 4}" font-size="12" font-family="IBM Plex Mono" font-weight="{600 if last else 400}" fill="{col}">{E(x["id"])}</text>'
+                 f'<line x1="{X(x["lo"]):.0f}" y1="{y}" x2="{X(x["hi"]):.0f}" y2="{y}" stroke="{col}" stroke-width="{3 if last else 1.5}"/>'
+                 + (f'<path d="M{X(x["value"]) - 8:.0f} {y} L{X(x["value"]):.0f} {y - 7} L{X(x["value"]) + 8:.0f} {y} L{X(x["value"]):.0f} {y + 7}Z" fill="{col}"/>'
+                    if last else f'<rect x="{X(x["value"]) - 4:.0f}" y="{y - 4}" width="8" height="8" fill="{col}"/>')
+                 + f'<text x="{W - 140}" y="{y + 4}" font-size="11" font-family="IBM Plex Mono" fill="{col}">{x["value"]:.2f} [{x["lo"]:.2f}, {x["hi"]:.2f}]</text>')
+    rob = "" if "robust" not in pl else (" · holds when any one study is removed" if pl["robust"] else " · changes if one study is removed")
+    return (f'<div class="rx-k" style="margin-top:14px"><span>Meta-analysis · {E(pl["metric"])} · {E(pl["outcome"][:70])}</span>'
+            f'<span>random effects · I² = {pl["i2"]:.0f}%{rob}</span></div>'
+            f'<svg viewBox="0 0 {W} {H}" width="100%" style="background:#fbf9f4;border:1px solid var(--rule)">{"".join(g)}</svg>')
+
+
+def stability_html(r):
+    st = r.get("stability")
+    if not st:
+        return ""
+    cells = "".join(f'<span class="rx-tool {"on" if x.get("verdict") == st["runs"][0]["verdict"] else "off"}" style="text-decoration:none" '
+                    f'title="run {E(str(x.get("id")))} · sources shared with run 1: {x.get("overlap", "?")}">'
+                    f'run {i + 1}: {E(VTXT.get(x.get("verdict"), x.get("error", "failed")))}</span>' for i, x in enumerate(st["runs"]))
+    return (f'<div class="rx-k"><span>Stability · the whole research repeated independently</span>'
+            f'<span>{st["same_verdict"]} of {st["finished"]} same verdict</span></div><div class="rx-tools">{cells}</div>')
+
+
 def answer_html(r):
     syn = r.get("synthesis")
     if not syn:
@@ -200,11 +242,14 @@ def evidence_html(r):
         meta = " · ".join(x for x in [s["site"], e["study_type"], f'n = {e["sample_size"]}' if e.get("sample_size") else "",
                                       str(e.get("year") or s.get("year") or ""), "held out" if e.get("set") == "validation" else "discovery set",
                                       "quote ✓ on source", "DOI ✓ Crossref" if doi.get("exists") else "", e.get("basis", ""),
-                                      f'blind re-read: {e["stance_second"]}' if e.get("stance_second") else ""] if x)
+                                      f'blind re-read: {e["stance_second"]}' if e.get("stance_second") else "",
+                                      f'risk of bias: {e["rob"]["level"]}' if e.get("rob") else ""] if x)
         out.append(f'<div class="rx-ev"><div class="id">{E(e["eid"])}</div><div><span class="rx-st {e["stance"]}">{E(e["stance"])}</span> '
                    f'{E(e["finding"])}<div class="qt">“{E(e["quote"][:400])}”</div><div class="mt">{E(meta)} · '
                    f'<a href="{E(s["url"])}" target="_blank">open ↗</a></div>'
                    + (f'<div class="mt" style="color:var(--amber)">Statistic traced: {E(tr["verdict"])} ({E(" → ".join(p or "?" for p in tr["pages"]))})</div>' if tr else "")
+                   + (f'<div class="mt">Effect: {E(e["effect"]["metric"])} {e["effect"]["value"]:g} [{e["effect"]["lo"]:g}, {e["effect"]["hi"]:g}] · numbers ✓ in source</div>' if e.get("effect") else "")
+                   + (f'<div class="mt">Risk of bias ({E(e["rob"]["level"])}, model-read checklist): {E("; ".join(e["rob"]["why"]))}</div>' if (e.get("rob") or {}).get("why") else "")
                    + (f'<div class="mt">Limitation: {E(e.get("limitations", ""))}</div>' if e.get("limitations") else "") + "</div></div>")
     dropped = [e for e in r.get("evidence", []) if not e.get("included")]
     if dropped:
@@ -243,6 +288,8 @@ def to_markdown(r):
           f"- {len(r.get('sources', []))} sources found; {sum(1 for e in r.get('evidence', []) if e.get('included'))} kept after code checks (quote found word for word on the source; DOI exists in Crossref).",
           f"- Held-out validation set: {a.get('validation', 0)} sources; conclusion {'holds' if a.get('validation_agrees') else 'not testable (too few held-out studies)' if a.get('validation_agrees') is None else 'does not hold'} on it.",
           f"- Vote count: {a.get('supports')} studies for vs {a.get('contradicts')} against, sign test p = {a.get('sign_test_p', 1):.3g}. Direction only: it ignores effect size and study size, so it is not a meta-analysis.",
+          f"- Meta-analysis: {('%d studies, %s %.2f [%.2f, %.2f], I2 %.0f%%' % (a['pooled']['k'], a['pooled']['metric'], a['pooled']['estimate'], *a['pooled']['ci'], a['pooled']['i2'])) if a.get('pooled') else 'not possible (too few comparable effect sizes)'}.",
+          f"- Stability: {('%d of %d independent runs gave the same verdict' % (r['stability']['same_verdict'], r['stability']['finished'])) if r.get('stability') else 'not run'}.",
           f"- Blind second read: {a.get('second_read_agree', '?')} of {a.get('second_read_n', '?')} stances confirmed by a second model that saw only the quotes.",
           f"- Source flow: {(r.get('report') or {}).get('flow')}.",
           f"- Models: {r.get('models')}. Run {r.get('id')}, {r.get('started')}.",

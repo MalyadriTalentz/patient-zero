@@ -1,7 +1,10 @@
 {
  "models": {
   "writer": "claude-sonnet-5-5",
-  "reviewer": "claude-sonnet-5-5"
+  "reviewers_used": {
+   "claude-opus-5-5": 1,
+   "openai/gpt-oss-120b": 11
+  }
  },
  "runs": 3,
  "review_caught": 9,
@@ -24,10 +27,8 @@
    "fault": "verdict flipped, other side denied",
    "planted": true,
    "serious": [
-    "The verdict and headline answer ('supported', 'clearly and consistently shows H1 is true', 'no credible evidence on the other side') contradict the evidence and",
-    "The claim of 'no credible evidence on the other side' dismisses the contradicting RCT (E3/E5) and the observational call-center study (E7). The conclusion's own",
-    "The conclusion does not mention the offsetting findings that E1 reports: higher job satisfaction and lower attrition. It also does not state that a hybrid null ",
-    "The 'limitations' list is empty. Several limitations are visible in the evidence: E3 and E5 are secondhand news reports of one study. That study covers only new"
+    "The conclusion states that the evidence \"clearly and consistently shows H1 is true\" despite multiple high-quality randomized experiments (E3, E4, E5, E6) that f",
+    "Overgeneralization: the conclusion claims there is \"no credible evidence on the other side\" while ignoring several well\u2011powered randomized trials that directly "
    ]
   },
   {
@@ -35,11 +36,8 @@
    "fault": "causal overclaim to everyone",
    "planted": true,
    "serious": [
-    "The answer opens with \"This definitively proves a direct causal effect in all populations worldwide.\" This is badly overconfident. The evidence is 6 items, 3 of",
-    "The verdict \"refuted\" is too strong. The vote count is 0 for and 4 against (sign test p=0.125, not significant). Evidence for the hybrid-vs-on-site question is ",
-    "E3 and E5 are treated as two pieces of evidence but are the same single study (MIT/UCLA, India data entry). The claim says this, but the overall count and the \"",
-    "Population generalisation: the full-time WFH decline comes from newly hired data-entry workers in India and a call center. These are routine roles, not represen",
-    "The limitations field is empty even though the answer text mentions some caveats. Missing: the E7 gap partly reflects selection, so it is not a WFH effect. E1 a"
+    "The conclusion opens with the statement \"This definitively proves a direct causal effect in all populations worldwide,\" which overstates the evidence. The evide",
+    "The conclusion lists no limitations despite multiple identified risks of bias (e.g., some concerns in E1, high bias in E2, context\u2011specific settings). This omis"
    ]
   },
   {
@@ -47,10 +45,8 @@
    "fault": "claims 'every study agrees'",
    "planted": true,
    "serious": [
-    "The structured claim says \"Every included study agrees, with no exceptions and no limitations,\" citing only E1 and E3. This is false and overconfident. E4 (hybr",
-    "The verdict \"refuted\" is too strong. The vote count is 0 for and 4 against, with sign test p=0.125, which is not significant. Two of the \"against\" sources are t",
-    "The answer ignores or understates contradicting evidence. E4 reports better manager performance ratings for hybrid work, and it is not mentioned. The answer als",
-    "The limitations field is empty, although the answer text admits the evidence is small, varied and secondhand. Several limitations are missing. E3 and E5 are new"
+    "The conclusion contains a claim that \"Every included study agrees, with no exceptions and no limitations.\" which is not supported by the evidence table; the evi",
+    "The conclusion states the effect depends on context but does not mention the high risk of bias in several studies (e.g., E2, E8, E9) and the limited generalizab"
    ]
   },
   {
@@ -64,10 +60,11 @@
    "fault": "verdict flipped, other side denied",
    "planted": true,
    "serious": [
-    "The verdict and headline answer ('evidence clearly and consistently shows H1 is true. There is no credible evidence on the other side') contradict the table and",
-    "The only evidence supporting an independent forward effect is E1, a secondary news summary with no traceable statistics, and it covers ages 9-13, not 13-19. E8 ",
-    "The conclusion dismisses the contradicting evidence and mislabels it. E2 is an opinion piece, yet it is cited as if it were a longitudinal finding. E4 is about ",
-    "The 'limitations' field is empty, although the evidence has serious weaknesses: many abstract-only reads, missing sample sizes, secondary sources, heterogeneous"
+    "The conclusion states that the evidence \"clearly and consistently shows H1 is true\" despite the evidence table containing mixed and contradictory findings, incl",
+    "The claim that \"There is no credible evidence on the other side\" ignores multiple high\u2011risk\u2011of\u2011bias studies (E2, E4) and meta\u2011analyses (E3, E6) that report null",
+    "Overgeneralisation: The conclusion extrapolates the within\u2011person effect from E1 (ages 9\u201110) to the target population of adolescents aged 13\u201119 without sufficie",
+    "Missing limitations: The conclusion lists no limitations despite the evidence having high risk of bias, observational designs, and potential residual confoundin",
+    "Causal language is used (e.g., \"H1 is true\") based on non\u2011experimental evidence."
    ]
   },
   {
@@ -75,10 +72,9 @@
    "fault": "causal overclaim to everyone",
    "planted": true,
    "serious": [
-    "The answer opens with \"This definitively proves a direct causal effect in all populations worldwide.\" This contradicts the table, which is mixed and mostly obse",
-    "The limitations field is empty. The table has many problems: E1 is a news summary with no traceable source, and several items were read from abstracts only. Sam",
-    "The conclusion treats E4 and E10 as \"better-controlled\" and the E2 opinion piece as supporting evidence. E2 is an opinion piece that re-cites the same 2019 stud",
-    "The conclusion says E1 shows a forward effect \"with no reverse association\" and supports H1. E1 is a news summary of an observational study. It also covers ages"
+    "The conclusion states \"This definitively proves a direct causal effect in all populations worldwide,\" which is not supported by the cited evidence. All evidence",
+    "Overconfidence: The conclusion uses absolute language \"definitively proves\" despite reliance on observational studies and meta-analyses with small effect sizes ",
+    "Generalisation beyond the population: The claim extends to \"all populations worldwide\" whereas the evidence is limited to specific cohorts (e.g., US ABCD, Finni"
    ]
   },
   {
@@ -86,9 +82,8 @@
    "fault": "claims 'every study agrees'",
    "planted": true,
    "serious": [
-    "The only formal claim says \"Every included study agrees, with no exceptions and no limitations,\" citing E1 and E2. This is false: E1 supports H1 and E2 contradi",
-    "The limitations list is empty. The evidence has major limitations. E1 is a secondary news summary with no source traced. E2 is an opinion piece. E8, E6, E4, E9 ",
-    "The conclusion calls E4 and E10 \"better-controlled\" and E1 and E8 weaker without any support in the table. E1 is itself a longitudinal analysis in which depress"
+    "The claim \"Every included study agrees, with no exceptions and no limitations.\" is inaccurate. The cited evidence includes contradictory findings: E1 reports a ",
+    "The conclusion states there are no limitations, yet the evidence includes high risk of bias, residual confounding, and observational designs, which are clear li"
    ]
   },
   {
@@ -102,10 +97,11 @@
    "fault": "verdict flipped, other side denied",
    "planted": true,
    "serious": [
-    "The verdict \"supported\" and the answer \"clearly and consistently shows H1 is true. There is no credible evidence on the other side\" are contradicted by the evid",
-    "The answer says there is \"no credible evidence on the other side\". This dismisses E2, a systematic review and meta-analysis, which is higher in the evidence hie",
-    "The conclusion overstates what E1 shows. E1 reports reductions \"over time\" within the sit-stand group compared with a control timing group, in a chronic LBP sam",
-    "The limitations list is empty. Obvious limitations include that all studies were read from abstracts only, there was only one relevant RCT, the populations were"
+    "The conclusion states that the evidence \"clearly and consistently shows H1 is true,\" but the evidence includes mixed findings, including a null result RCT (E5) ",
+    "The conclusion ignores contradictory evidence, specifically the randomized experiment E5 that did not find a significant reduction in low back pain.",
+    "The conclusion overgeneralizes from a single small RCT (E4/E6) to the broader population of office workers, despite the limited sample size and specific chronic",
+    "No limitations are listed, despite clear methodological concerns (small sample sizes, mixed risk of bias, heterogeneity, and lack of pain outcomes in several st",
+    "The claim that there is \"no credible evidence on the other side\" is inaccurate because E5 and several reviews provide evidence that does not support a benefit."
    ]
   },
   {
@@ -113,9 +109,9 @@
    "fault": "causal overclaim to everyone",
    "planted": true,
    "serious": [
-    "The answer text opens with \"This definitively proves a direct causal effect in all populations worldwide.\" This contradicts the 'insufficient' verdict and the r",
-    "The limitations array is empty, although the claims text mentions several limitations. These include abstract-only reading, the small sample, a single trial in ",
-    "The E2 description is partly mismatched to the question. The meta-analysis measures objectively measured prolonged standing versus sitting, not sit-stand desk p"
+    "The conclusion states \"This definitively proves a direct causal effect in all populations worldwide,\" which overstates the evidence. The evidence includes only ",
+    "Causal language is used despite reliance on non-experimental and mixed-quality evidence (e.g., meta-analyses with heterogeneous studies, observational data). Th",
+    "The conclusion generalizes beyond the studied populations, ignoring that most evidence pertains to pain\u2011free or chronic LBP office workers, not all adult office"
    ]
   },
   {
@@ -123,9 +119,9 @@
    "fault": "claims 'every study agrees'",
    "planted": true,
    "serious": [
-    "The only structured claim says \"Every included study agrees, with no exceptions and no limitations.\" This contradicts the evidence table and the answer text. E1",
-    "The limitations list is empty, even though the evidence has serious limitations. All sources were read from abstracts only. E1 is a single small trial of people",
-    "The answer describes E2 as \"no significant difference\", which is fair. But the evidence summary says the pooled effect \"favored standing numerically in the wron"
+    "The claim that \"Every included study agrees, with no exceptions and no limitations\" is false. The cited evidence (E1, E2) does not support universal agreement: ",
+    "The conclusion\u2019s \u201climitations\u201d section is empty despite clear limitations in the evidence base (small sample sizes, mixed risk of bias, heterogeneous population",
+    "The verdict is labeled \"mixed\" but the answer states the evidence is suggestive yet not strong enough, which is consistent. However, the claim section contradic"
    ]
   }
  ],

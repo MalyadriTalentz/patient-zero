@@ -130,6 +130,44 @@ class Research(unittest.TestCase):
             research.blind_stance(run, {"hypothesis": "h"})
         self.assertEqual([e["stance"] for e in run.d["evidence"]], ["mixed", "contradicts"])
 
+    def test_risk_of_bias_scoring(self):
+        rct = {"study_type": "randomised experiment", "rob_randomised": "yes", "rob_control_group": "yes", "rob_blinded": "yes",
+               "rob_attrition_reported": "yes", "rob_preregistered": "yes", "rob_objective_outcome": "yes",
+               "rob_conflict_of_interest": "no"}
+        self.assertEqual(research.risk_of_bias(rct)["level"], "low")
+        weak = dict(rct, rob_blinded="no", rob_preregistered="no", rob_objective_outcome="no")
+        self.assertEqual(research.risk_of_bias(weak)["level"], "high")
+        self.assertEqual(research.risk_of_bias(dict(rct, study_type="survey"))["level"], "some concerns")
+        self.assertEqual(research.risk_of_bias({"study_type": "expert opinion, news or blog"})["level"], "high")
+
+    def test_pooling_refuses_mixed_measures(self):
+        def ev(i, metric, v, lo, hi):
+            return {"eid": f"E{i}", "source": f"S{i}", "included": True, "finding": "f", "stance": "supports",
+                    "effect": {"metric": metric, "value": v, "lo": lo, "hi": hi, "outcome": "pain"}}
+        run = new_run("q", False)
+        run.d["evidence"] = [ev(1, "odds ratio", 2.0, 1.0, 4.0), ev(2, "correlation", 0.3, 0.1, 0.5), ev(3, "odds ratio", 2.0, 1.0, 4.0)]
+        groups = iter([{"groups": [{"ids": ["E1", "E2"], "outcome": "pain"}]},          # the model wrongly mixes OR and r
+                       {"groups": [{"ids": ["E1", "E3", "E9"], "outcome": "pain"}]}])   # E9 doesn't exist
+        with mock.patch.object(research.llm, "_forced", lambda *a, **k: next(groups)):
+            research.pool_effects(run, {"hypothesis": "h"})
+            self.assertIsNone(run.d["analysis"]["pooled"])
+            research.pool_effects(run, {"hypothesis": "h"})
+        self.assertEqual(run.d["analysis"]["pooled"]["ids"], ["E1", "E3"])
+        self.assertAlmostEqual(run.d["analysis"]["pooled"]["estimate"], 2.0)
+
+    def test_unstable_verdict_lowers_certainty(self):
+        def r(i, verdict):
+            return {"id": i, "synthesis": {"verdict": verdict}, "grade": {"level": 3, "label": "Moderate", "why": []},
+                    "sources": [{"url": "https://a.org/1"}], "validator": [], "report": {}}
+        main = r("a", "refuted")
+        research.add_stability(main, [r("b", "mixed"), r("c", "refuted")])
+        self.assertEqual((main["stability"]["same_verdict"], main["stability"]["finished"]), (2, 3))
+        self.assertEqual(main["grade"]["label"], "Low")
+        steady = r("a", "mixed")
+        research.add_stability(steady, [r("b", "mixed"), r("c", "mixed")])
+        self.assertTrue(steady["stability"]["stable"])
+        self.assertEqual(steady["grade"]["label"], "Moderate")
+
 
 if __name__ == "__main__":
     unittest.main()

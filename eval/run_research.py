@@ -1,5 +1,6 @@
 """Run the research agent end to end and print a summary. Usage: python eval/run_research.py "question" [data.csv]"""
 import json
+import os
 import pathlib
 import sys
 
@@ -9,7 +10,7 @@ from patientzero import research  # noqa: E402
 q = sys.argv[1]
 csv_text = pathlib.Path(sys.argv[2]).read_text() if len(sys.argv) > 2 else None
 last = ""
-for ev in research.research(q, csv_text):
+for ev in research.research(q, csv_text, int(os.getenv("PZ_REPLICAS", "1"))):
     if ev["msg"] != last:
         print(f'[{ev["run"]["stages"][-1]["t"] if ev["run"]["stages"] else 0:>6}s] {ev["msg"]}', flush=True)
         last = ev["msg"]

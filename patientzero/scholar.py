@@ -54,6 +54,9 @@ def lookup(url: str) -> dict | None:
     u = unquote(url)
     m = re.search(r"pubmed\.ncbi\.nlm\.nih\.gov/(\d+)", u) or re.search(r"ncbi\.nlm\.nih\.gov/pubmed/(\d+)", u)
     key = f"pmid:{m.group(1)}" if m else None
+    pmc = re.search(r"(PMC\d+)", u)
+    if not key and pmc:
+        key = f"pmcid:{pmc.group(1)}"
     if not key:
         d = re.search(r"(10\.\d{4,9}/[^\s?&#]+)", u)
         key = f"doi:{d.group(1).rstrip('.')}" if d else None

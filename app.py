@@ -527,7 +527,7 @@ def render_research(r: dict):
     st.markdown(rui.CSS + rui.head_html(r) + rui.tools_html(r), unsafe_allow_html=True)
     t = st.tabs(["Answer", "Evidence", "Two agents", "Method & bias", "Export"])
     with t[0]:
-        st.markdown(rui.answer_html(r) + rui.data_html(r), unsafe_allow_html=True)
+        st.markdown(rui.stability_html(r) + rui.answer_html(r) + rui.data_html(r) + rui.forest_html(r), unsafe_allow_html=True)
         data_chart(r)
         st.markdown(rui.evidence_map(r), unsafe_allow_html=True)
     with t[1]:
@@ -597,7 +597,9 @@ def research_tab():
     ok, why = live_allowed()
     if "anthropic" not in config.available():
         ok, why = False, "The research agent needs the Claude key on the server. Replay a finished run above."
-    go = st.button("Research it live  →", type="primary", disabled=not ok or not q, key="go_research")
+    c1, c2 = st.columns([1, 2])
+    stable = c2.toggle("Stability check: repeat the whole research 3 times and compare verdicts (about 3× the cost)", key="stable")
+    go = c1.button("Research it live  →", type="primary", disabled=not ok or not q, key="go_research", width="stretch")
     if not ok:
         st.caption(why)
     if go:
@@ -606,7 +608,7 @@ def research_tab():
         ph = st.empty()
         r = None
         try:
-            for ev in research.research(q, csv_text):
+            for ev in research.research(q, csv_text, 3 if stable else 1):
                 r = ev["run"]
                 ph.markdown(rui.live_html(r, ev["msg"]), unsafe_allow_html=True)
         except Exception as e:

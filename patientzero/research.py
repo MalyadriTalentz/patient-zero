@@ -25,7 +25,7 @@ from . import config, fetch, llm, scholar, stats, trace
 from .textcheck import figure_in_text, first_figure, numbers_in, quote_on_page
 
 FIX_ROUNDS = 2
-READ_BUDGET = 75   # seconds for the whole reading stage
+READ_BUDGET = 110   # seconds for the whole reading stage
 STUDY_RANK = {"meta-analysis or systematic review": 5, "randomised experiment": 4, "observational study": 3,
               "survey": 2, "qualitative study": 2, "modelling or simulation": 2, "official statistics": 3,
               "expert opinion, news or blog": 1, "other": 1}
@@ -38,11 +38,11 @@ TOOLS = [
     ("trace", "Trace statistics", "Follow numeric claims back to their origin (Patient Zero)"),
     ("doi", "Verify citations", "Every DOI exists and matches its title (Crossref); retracted papers excluded"),
     ("holdout", "Hold-out validation set", "Keep some evidence unseen, then test the conclusion on it"),
-    ("signtest", "Vote count + sign test", "Is the direction of evidence more than chance? (direction only)"),
+    ("signtest", "Meta-analysis + vote count", "Pools effect sizes that share a measure and outcome (random effects, I², leave-one-out); vote count otherwise"),
     ("data", "Analyse your data", "Configure and run a statistical test on an uploaded CSV"),
-    ("review", "Peer review", "A validator agent reviews the conclusion like reviewer 2"),
+    ("review", "Independent peer review", "A different model family (Groq open model, else another Claude model) reviews the conclusion"),
     ("grade", "Grade certainty", "GRADE-style certainty from study designs, consistency and validation"),
-    ("bias", "Bias audit", "Source diversity, balance, recency, commercial sources, framing"),
+    ("bias", "Bias audit + risk of bias", "Per-study risk-of-bias checklist; source diversity, balance, commercial sources, framing"),
 ]
 
 
@@ -53,7 +53,7 @@ class Run:
         self.lock = threading.Lock()
         self.d = {"id": dt.datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4], "question": question,
                   "started": dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds"),
-                  "models": {"lead": config.ASK_MODEL, "reader": config.READ_MODEL, "validator": config.ASK_MODEL},
+                  "models": {"lead": config.ASK_MODEL, "reader": config.READ_MODEL, "blind_reader": config.ASK_MODEL, "reviewer": None},
                   "has_data": has_data, "tools": [], "stages": [], "validator": [], "sources": [], "evidence": [],
                   "frame": None, "analysis": {}, "data_test": None, "synthesis": None, "grade": None, "bias": [],
                   "report": None, "log": [], "done": False}
@@ -266,6 +266,8 @@ def search(run, f, tools, pool):
 
 # ------------------------------------------------------------------ 3. read every source, quote it, check the quote
 
+EFFECTS = ["standardised mean difference", "mean difference", "odds ratio", "risk ratio", "hazard ratio", "correlation"]
+YN = {"type": "string", "enum": ["yes", "no", "not stated"]}
 EVID_TOOL = {"name": "record_evidence", "description": "Record what this source says about the hypothesis.",
              "input_schema": {"type": "object", "additionalProperties": False, "required": [
                  "relevant", "stance", "finding", "quote", "study_type", "sample_size", "year", "numeric_claim", "limitations"],
@@ -278,7 +280,60 @@ EVID_TOOL = {"name": "record_evidence", "description": "Record what this source 
                      "sample_size": {"type": ["integer", "null"], "description": "Only if stated in the text."},
                      "year": {"type": ["integer", "null"]},
                      "numeric_claim": {"type": ["string", "null"], "description": "A key statistic the source states (e.g. '13% more productive'), or null."},
-                     "limitations": {"type": "string", "description": "Main limitation, if stated or obvious (e.g. self-reported, small sample)."}}}}
+                     "limitations": {"type": "string", "description": "Main limitation, if stated or obvious (e.g. self-reported, small sample)."},
+                     "effect_metric": {"type": "string", "enum": EFFECTS + ["none"], "description": "Only if the text states an effect size WITH a 95% confidence interval for the main outcome; else none."},
+                     "effect_value": {"type": ["number", "null"]}, "effect_ci_low": {"type": ["number", "null"]},
+                     "effect_ci_high": {"type": ["number", "null"]},
+                     "effect_outcome": {"type": "string", "description": "What the effect measures and the comparison, e.g. 'depressive symptoms, per extra hour of use'. Empty if none."},
+                     "rob_randomised": YN, "rob_control_group": YN, "rob_blinded": YN, "rob_attrition_reported": YN,
+                     "rob_preregistered": YN, "rob_objective_outcome": YN, "rob_conflict_of_interest": YN}}}
+EVID_TOOL["input_schema"]["required"] += ["effect_metric", "effect_value", "effect_ci_low", "effect_ci_high", "effect_outcome",
+                                          "rob_randomised", "rob_control_group", "rob_blinded", "rob_attrition_reported",
+                                          "rob_preregistered", "rob_objective_outcome", "rob_conflict_of_interest"]
+
+
+def _focus(t: str, cap: int = 24000) -> str:
+    """A long paper doesn't fit: keep the opening, the results and the discussion/conclusion."""
+    if len(t) <= cap:
+        return t
+    low = t.lower()
+    r = max(low.rfind("\nresults", 0, int(len(t) * .8)), 0) or len(t) // 3
+    d = max(low.rfind("\ndiscussion"), low.rfind("\nconclusion"))
+    d = d if d > r else int(len(t) * .7)
+    return t[:8000] + "\n[...]\n" + t[r:r + 10000] + "\n[...]\n" + t[d:d + 6000]
+
+
+def risk_of_bias(e: dict) -> dict:
+    """A short, transparent checklist (in the spirit of RoB 2 / ROBINS-I, not a substitute). Answers come from the
+    model's reading of the text; the scoring is code."""
+    a = {k[4:]: e.get(k, "not stated") for k in e if k.startswith("rob_")}
+    design = e.get("study_type")
+    if design == "expert opinion, news or blog":
+        return {"level": "high", "why": ["not a study"], "answers": a}
+    probs = [k.replace("_", " ") + ": no" for k in ("control_group", "blinded", "attrition_reported", "preregistered", "objective_outcome")
+             if a.get(k) == "no"]
+    if a.get("conflict_of_interest") == "yes":
+        probs.append("conflict of interest declared")
+    if design not in ("randomised experiment", "meta-analysis or systematic review"):
+        probs.append("not randomised: confounding possible")
+    unknown = sum(1 for v in a.values() if v == "not stated")
+    level = "high" if len(probs) >= 3 else "some concerns" if probs or unknown >= 4 else "low"
+    return {"level": level, "why": probs or ([f"{unknown} items not stated"] if unknown >= 4 else []), "answers": a}
+
+
+def _full_text(s, text, via, basis):
+    """Open-access full text if the index lists one and it is really this paper; otherwise stay on the abstract."""
+    if not s.get("oa_url"):
+        return text, via, basis
+    try:
+        p = fetch.load(s["oa_url"]) or fetch.fetch_live(s["oa_url"])
+    except Exception:
+        return text, via, basis
+    words = [w for w in re.findall(r"[a-z]{5,}", (s.get("title") or "").lower())][:6]
+    if p.ok and len(p.text) > 4000 and words and sum(w in p.text.lower() for w in words) >= max(2, len(words) - 1):
+        fetch.save(p)
+        return f'{s["title"]}. {s.get("abstract", "")}\n\n{_focus(p.text)}', f"open-access full text ({p.kind})", "full text"
+    return text, via, basis
 
 
 def read_one(run, s, f):
@@ -287,6 +342,7 @@ def read_one(run, s, f):
         text = f'{s["title"]}. {s.get("abstract", "")}'
         via = "abstract (OpenAlex)"
         basis = "abstract only"
+        text, via, basis = _full_text(s, text, via, basis)
     else:
         basis = "full page"
         p = fetch.load(s["url"]) or fetch.fetch_live(s["url"])
@@ -304,12 +360,13 @@ def read_one(run, s, f):
                 via = f"abstract via OpenAlex (page: {p.error or 'no text'})"
                 basis = "abstract only"
                 s["retracted"] = w.get("retracted")
+                text, via, basis = _full_text({**w, "id": s["id"]}, text, via, basis)
                 s.update({k: w[k] for k in ("title", "year", "doi", "authors", "venue")}, kind_note="abstract only")
     s["via"] = via
     if len(text) < 200:
         return {"source": s["id"], "included": False, "why": "could not read the source", "checks": {}}
     user = (f"H1: {f['hypothesis']}\nPopulation: {f['population']}\nOutcome: {f['outcome']}\n\nSOURCE ({s['site']}):\n"
-            + text[:14000])
+            + text[:30000])
     sys_ = ("Extract evidence for a systematic review. Copy the quote EXACTLY from the source text. "
             "Judge stance toward H1 only from what the source shows. If irrelevant, set relevant=false.")
     msgs = [{"role": "user", "content": user}]
@@ -333,6 +390,17 @@ def read_one(run, s, f):
     if n_ok is False:
         e["sample_size"] = None  # a number the source doesn't state is dropped
     e["basis"] = basis
+    e["rob"] = risk_of_bias(e)
+    eff = None
+    if e.get("effect_metric") in EFFECTS and None not in (e.get("effect_value"), e.get("effect_ci_low"), e.get("effect_ci_high")):
+        v, lo, hi = e["effect_value"], e["effect_ci_low"], e["effect_ci_high"]
+        stated = all(figure_in_text(f"{abs(x):g}", text)[0] != "absent" for x in (v, lo, hi))
+        sane = lo <= v <= hi and lo < hi and (e["effect_metric"] not in stats.RATIO or lo > 0) and \
+            (e["effect_metric"] != "correlation" or (-1 < lo and hi < 1))
+        e["checks"]["effect_in_source"] = stated and sane
+        if stated and sane:   # an effect size is used only if all three numbers are in the source
+            eff = {"metric": e["effect_metric"], "value": v, "lo": lo, "hi": hi, "outcome": e.get("effect_outcome", "")}
+    e["effect"] = eff
     if e.get("numeric_claim") and figure_in_text(e["numeric_claim"], text)[0] == "absent":
         e["numeric_claim"] = None
     lost = unsupported_numbers(e.get("finding", ""), text)
@@ -370,6 +438,9 @@ def validate_source(run, s, e, f):
     if e["checks"].get("finding_numbers_in_source") is False:
         run.check("evidence", f"{sid} numbers in summary", False, f"{s['site']}: the summary stated a number the source doesn't",
                   "major", "summary replaced by the verified quote")
+    if e["checks"].get("effect_in_source") is False:
+        run.check("evidence", f"{sid} effect size", False, f"{s['site']}: effect size or its interval isn't in the source as stated",
+                  "major", "effect size not used")
     if s.get("retracted"):
         run.check("citations", f"{sid} retraction", False, f"{s['site']}: marked RETRACTED in OpenAlex", "blocker", "excluded")
         e["included"] = False
@@ -589,8 +660,68 @@ def split_and_test(run, f):
     run.check("analysis", "Sign test (vote count)", True, f"{s} studies support vs {c} contradict (each study counted once) · "
               f"exact two-sided p = {p:.3g} · direction only: ignores effect size and study size", "ok")
     run.d["analysis"].update(run.d.pop("analysis_pre", {}))
+    lead = (s > c) - (s < c)   # does dropping any single study change which side leads?
+    fragile = any(((s - (st == "supports")) > (c - (st == "contradicts"))) - ((s - (st == "supports")) < (c - (st == "contradicts"))) != lead
+                  for st in ([e["stance"] for e in _one_per_study(inc)] if s + c else []))
+    run.d["analysis"]["vote_fragile"] = fragile
+    if s + c:
+        run.check("analysis", "Vote count sensitivity", not fragile, "the leading side stays ahead when any one study is removed"
+                  if not fragile else "removing one study changes which side leads", "minor")
     run.stage("analysis", "Hold out a validation set; test the hypothesis", "done",
               f"{s} for · {c} against · sign test p = {p:.3g} · {len(val)} held out")
+
+
+POOL_TOOL = {"name": "group_effects", "description": "Group effect sizes that can be pooled.",
+             "input_schema": {"type": "object", "additionalProperties": False, "required": ["groups"],
+                              "properties": {"groups": {"type": "array", "items": {
+                                  "type": "object", "additionalProperties": False, "required": ["ids", "outcome"],
+                                  "properties": {"ids": {"type": "array", "items": {"type": "string"}}, "outcome": {"type": "string"}}}}}}}
+
+
+def pool_effects(run, f):
+    """Meta-analysis where it is honest: only effect sizes verified in the source, same measure, same outcome, one per
+    study. A model proposes which effects share an outcome; code checks the rest and does the arithmetic."""
+    inc = _one_per_study([e for e in run.d["evidence"] if e.get("included") and e.get("effect")])
+    a = run.d["analysis"]
+    a["effects_found"] = len(inc)
+    if len(inc) < 2:
+        a["pooled"] = None
+        run.check("analysis", "Meta-analysis", False, f"{len(inc)} study states an effect size with a 95% CI: nothing to pool",
+                  "minor", "vote count only")
+        return
+    table = "\n".join(f"{e['eid']}: {e['effect']['metric']} = {e['effect']['value']} [{e['effect']['lo']}, {e['effect']['hi']}] "
+                      f"for: {e['effect']['outcome']} ({e['finding'][:140]})" for e in inc)
+    try:
+        g = llm._forced(config.ASK_MODEL, "Group effect sizes ONLY if they use the same measure, the same kind of outcome and "
+                        "the same comparison, in the same direction, so that averaging them is meaningful. When in doubt, don't group.",
+                        [{"role": "user", "content": f"H1: {f['hypothesis']}\n\n{table}"}], POOL_TOOL, 600)
+    except Exception as ex:
+        run.log("pool error", error=str(ex)[:200])
+        g = {"groups": []}
+    by = {e["eid"]: e for e in inc}
+    best = None
+    for grp in g.get("groups", []):
+        ids = [i for i in dict.fromkeys(grp.get("ids", [])) if i in by]
+        metrics = {by[i]["effect"]["metric"] for i in ids}
+        if len(ids) < 2 or len(metrics) != 1:   # code refuses mixed measures, whatever the model says
+            continue
+        res = stats.pool(metrics.pop(), [{"id": i, **{k: by[i]["effect"][k] for k in ("value", "lo", "hi")}} for i in ids])
+        res["outcome"] = grp.get("outcome", "")
+        res["studies"] = [{"id": i, **by[i]["effect"]} for i in ids]
+        if not best or res["k"] > best["k"]:
+            best = res
+    a["pooled"] = best
+    if not best:
+        run.check("analysis", "Meta-analysis", False, f"{len(inc)} effect sizes found, but they measure different things: not pooled",
+                  "minor", "vote count only")
+        return
+    run.check("analysis", "Meta-analysis", True, f"{best['k']} studies pooled ({best['metric']}, random effects): "
+              f"{best['estimate']:.2f} [{best['ci'][0]:.2f}, {best['ci'][1]:.2f}], I² = {best['i2']:.0f}%", "ok")
+    if "robust" in best:
+        run.check("analysis", "Leave-one-out sensitivity", best["robust"],
+                  "the pooled result holds when any one study is removed" if best["robust"] else
+                  "removing one study changes whether the pooled interval includes no effect", "major",
+                  "" if best["robust"] else "certainty downgraded")
 
 
 CONF_TOOL = {"name": "configure_test", "description": "Configure the statistical test for this dataset and hypothesis.",
@@ -696,9 +827,26 @@ ignoring contradicting evidence; generalising beyond the population; overconfide
 limitations; one-sided or biased framing. Blocker = the conclusion is wrong or misleading. Return no issues if it is sound."""
 
 
+def peer_review(content: str) -> tuple[dict, str]:
+    """The reviewer must not be the model that wrote the conclusion. First choice: an open model on Groq (a different
+    model family). If Groq is missing or rate-limited: a different Claude model. Returns (review, reviewer name)."""
+    if config.groq_key():
+        try:
+            config.ENGINE.set("groq")   # this worker thread's context only
+            return llm._forced(config.GROQ_ASK_MODEL, REVIEW_SYS, [{"role": "user", "content": content}], REVIEW_TOOL, 1200), \
+                config.GROQ_ASK_MODEL
+        except Exception:
+            pass
+        finally:
+            config.ENGINE.set("anthropic")
+    return llm._forced(config.REVIEW_MODEL, REVIEW_SYS, [{"role": "user", "content": content}], REVIEW_TOOL, 1200), config.REVIEW_MODEL
+
+
 def _table(ev, srcs):
     return "\n".join(f"{e['eid']} [{e['stance']}] {e['study_type']}, n={e.get('sample_size')}, {e.get('year') or srcs[e['source']].get('year')}, "
-                     f"{srcs[e['source']]['site']}, read from {e.get('basis', 'page')}: {e['finding']} (quote: \"{e['quote'][:300]}\")"
+                     f"{srcs[e['source']]['site']}, read from {e.get('basis', 'page')}, risk of bias {(e.get('rob') or {}).get('level', '?')}"
+                     + (f", effect {e['effect']['metric']} {e['effect']['value']} [{e['effect']['lo']}, {e['effect']['hi']}]" if e.get("effect") else "")
+                     + f": {e['finding']} (quote: \"{e['quote'][:300]}\")"
                      + (f" [statistic trace: {e['trace']['verdict']}]" if e.get("trace") else "") for e in ev)
 
 
@@ -720,6 +868,10 @@ def synthesize(run, f, pool, vpool):
         ids = ids | {"D1"}
     head = (f"Question: {f['research_question']}\nH1: {f['hypothesis']}\nH0: {f['null_hypothesis']}\nPopulation: {f['population']}\n"
             f"Vote count on all included evidence: {a['supports']} for, {a['contradicts']} against, sign test p = {a['sign_test_p']:.3g}")
+    pl = a.get("pooled")
+    if pl:
+        head += (f"\nMeta-analysis (random effects, {pl['k']} studies: {', '.join(pl['ids'])}; {pl['metric']} for {pl['outcome']}): "
+                 f"{pl['estimate']:.2f} [95% CI {pl['ci'][0]:.2f}, {pl['ci'][1]:.2f}], I2 = {pl['i2']:.0f}%; no effect = {pl['null']:g}")
     base = f"{head}{extra}\n\nEVIDENCE (discovery set; cite ids):\n{_table(disc, srcs)}"
     fb, syn, issues = "", None, []
     for rnd in range(FIX_ROUNDS + 1):
@@ -727,7 +879,7 @@ def synthesize(run, f, pool, vpool):
                           "Every claim must cite evidence ids from the table.", [{"role": "user", "content": base + fb}], SYN_TOOL, 1500)
         # code check: every claim cites real, included, discovery-set evidence
         bad = [c["text"][:80] for c in syn.get("claims", []) if not c.get("evidence") or not set(c["evidence"]) <= ids]
-        rows = {e["eid"]: f'{e["finding"]} {e["quote"]} {e.get("numeric_claim") or ""} {e.get("sample_size") or ""}' for e in disc}
+        rows = {e["eid"]: f'{e["finding"]} {e["quote"]} {e.get("numeric_claim") or ""} {e.get("sample_size") or ""} {e.get("effect") or ""}' for e in disc}
         rows["D1"] = extra
         loose_nums = [(c["text"][:70], n) for c in syn.get("claims", []) if set(c.get("evidence") or []) <= ids
                       for n in [unsupported_numbers(c["text"], " ".join(rows.get(i, "") for i in c["evidence"]) + " " + head)] if n]
@@ -739,16 +891,17 @@ def synthesize(run, f, pool, vpool):
         run.check("synthesis", f"Every claim cited (round {rnd + 1})", not bad,
                   "all claims cite verified evidence" if not bad else f"{len(bad)} claim(s) cite nothing or unknown ids: {bad[0]}",
                   "blocker", "" if not bad else "sent back to the researcher")
-        fut = _submit(vpool, llm._forced, config.ASK_MODEL, REVIEW_SYS,
-                           [{"role": "user", "content": base + "\n\nCONCLUSION TO REVIEW:\n" + json.dumps(syn)}], REVIEW_TOOL, 1200)
-        yield from _wait(run, [fut], f"Validator agent peer-reviewing the conclusion (round {rnd + 1})…")
-        issues = [i for i in (fut.result().get("issues") or [])]
+        fut = _submit(vpool, peer_review, base + "\n\nCONCLUSION TO REVIEW:\n" + json.dumps(syn))
+        yield from _wait(run, [fut], f"Validator agent (a different model) peer-reviewing the conclusion (round {rnd + 1})…")
+        rv, who = fut.result()
+        run.d["models"]["reviewer"] = who
+        issues = [i for i in (rv.get("issues") or []) if i.get("problem")]
         serious = [i for i in issues if i["severity"] in ("blocker", "major")]
         for i in issues:
             run.check("review", f"Peer review (round {rnd + 1})", False, i["problem"][:220], i["severity"],
                       "sent back to the researcher" if i["severity"] != "minor" else "noted as a limitation")
         if not issues:
-            run.check("review", f"Peer review (round {rnd + 1})", True, "no issues: conclusion matches the evidence", "ok")
+            run.check("review", f"Peer review (round {rnd + 1})", True, f"no issues: conclusion matches the evidence (reviewer: {who})", "ok")
         if not bad and not serious:
             break
         run.bump("synthesis")
@@ -797,7 +950,8 @@ def grade(run, f):
         why.append(f"your data: {res['test']}, p = {res['p']:.2g}")
         if min(res["n"]) < 30:
             level -= 1; why.append(f"your data is small (n = {min(res['n'])})")
-    if syn["verdict"] in ("supported", "refuted") and a["sign_test_p"] > 0.05 and not (res and res["p"] < 0.05):
+    if syn["verdict"] in ("supported", "refuted") and a["sign_test_p"] > 0.05 and not (res and res["p"] < 0.05) \
+            and not (a.get("pooled") or {}).get("excludes_null"):
         level -= 1; why.append("direction of evidence not significant (sign test)")
     if syn["verdict"] == "insufficient" and level > 2:   # the evidence doesn't answer the question
         level = 2; why.append("the evidence found doesn't directly answer the question")
@@ -805,6 +959,16 @@ def grade(run, f):
         level -= 1; why.append("studies disagree (inconsistency)")
     if a.get("validation_agrees") is False:
         level -= 1; why.append("held-out evidence disagrees")
+    top = [e for e in inc if STUDY_RANK.get(e["study_type"], 1) == best]
+    if top and all((e.get("rob") or {}).get("level") == "high" for e in top):
+        level -= 1; why.append("the strongest studies are at high risk of bias")
+    pl = a.get("pooled")
+    if pl:
+        why.append(f"meta-analysis of {pl['k']} studies: {pl['estimate']:.2f} [{pl['ci'][0]:.2f}, {pl['ci'][1]:.2f}], I² {pl['i2']:.0f}%")
+        if syn["verdict"] in ("supported", "refuted") and not pl["excludes_null"]:
+            level -= 1; why.append("pooled interval includes no effect (imprecision)")
+        if pl.get("robust") is False:
+            level -= 1; why.append("pooled result depends on a single study")
     if inc and all(e.get("basis") == "abstract only" for e in inc):
         level -= 1; why.append("every source was read from its abstract only")
     if any(e.get("weight_note") for e in inc):
@@ -865,12 +1029,79 @@ def report(run, f):
 
 # ------------------------------------------------------------------ the loop
 
-def research(question: str, csv_text: str | None = None):
-    """Generator: yields {"kind": "status"|"done", "msg", "run"} snapshots as both agents work."""
+def _last(gen):
+    ev = None
+    for ev in gen:
+        pass
+    return ev["run"]
+
+
+def research(question: str, csv_text: str | None = None, replicas: int = 1):
+    """Generator: yields {"kind": "status"|"done", "msg", "run"} snapshots as both agents work.
+
+    replicas > 1 = stability check: the whole research is repeated independently (new searches, new readings) and the
+    report says how often the verdict came out the same. The first run is always the one shown: no cherry-picking."""
     if "anthropic" not in config.available():
         raise RuntimeError("The research agent needs an Anthropic key (it uses Claude web search and structured citations).")
     config.ENGINE.set("anthropic")
     llm.client()   # build the client here: worker threads can't always read Streamlit secrets
+    if replicas <= 1:
+        yield from _once(question, csv_text)
+        return
+    with ThreadPoolExecutor(replicas - 1) as rpool:
+        futs = [_submit(rpool, _last, _once(question, csv_text)) for _ in range(replicas - 1)]
+        main = None
+        for ev in _once(question, csv_text):
+            main = ev["run"]
+            if ev["kind"] != "done":
+                yield ev
+        while not all(fu.done() for fu in futs):
+            yield {"kind": "status", "msg": f"Stability check: waiting for {sum(not fu.done() for fu in futs)} independent repeat run(s)…", "run": main}
+            time.sleep(1)
+        others = []
+        for fu in futs:
+            try:
+                others.append(fu.result())
+            except Exception as ex:
+                others.append({"id": None, "error": f"{type(ex).__name__}: {str(ex)[:120]}"})
+    add_stability(main, others)
+    (config.RUNS / f"research-{main['id']}.json").write_text(json.dumps(main, indent=1, default=str))
+    yield {"kind": "done", "msg": "Done", "run": main}
+
+
+def add_stability(main: dict, others: list[dict]) -> None:
+    """Compare independent repeats with the main run; disagreement lowers certainty. Pure code."""
+    def urls(r):
+        return {s["url"].lower().rstrip("/") for s in r.get("sources", [])}
+    runs = [{"id": main["id"], "verdict": main["synthesis"]["verdict"], "certainty": main["grade"]["label"], "overlap": 1.0}]
+    for o in others:
+        if not o.get("synthesis"):
+            runs.append({"id": o.get("id"), "verdict": None, "error": o.get("error", "did not finish")})
+            continue
+        u, m = urls(o), urls(main)
+        runs.append({"id": o["id"], "verdict": o["synthesis"]["verdict"], "certainty": o["grade"]["label"],
+                     "overlap": round(len(u & m) / max(1, len(u | m)), 2)})
+    done = [r for r in runs if r["verdict"]]
+    same = sum(1 for r in done if r["verdict"] == runs[0]["verdict"])
+    st = {"runs": runs, "same_verdict": same, "finished": len(done), "stable": same == len(done) and len(done) > 1}
+    main["stability"] = st
+    ok = st["stable"]
+    detail = (f"{same} of {len(done)} independent runs reached '{runs[0]['verdict']}'"
+              + ("" if ok else f" (others: {', '.join(r['verdict'] for r in done[1:])})"))
+    main["validator"].append({"stage": "stability", "check": "Same verdict on repeat runs", "ok": ok, "detail": detail,
+                              "severity": "ok" if ok else "major", "fix": "" if ok else "certainty downgraded", "t": main.get("secs", 0)})
+    g = main["grade"]
+    if len(done) > 1 and not ok:
+        g["level"] = max(1, g["level"] - 1)
+        g["label"] = {4: "High", 3: "Moderate", 2: "Low", 1: "Very low"}[g["level"]]
+        g["why"].append(f"verdict changed across {len(done)} independent runs")
+    elif ok:
+        g["why"].append(f"same verdict in {len(done)} independent runs")
+    main["report"]["validator_passed"] = sum(1 for v in main["validator"] if v["ok"])
+    main["report"]["validator_flagged"] = sum(1 for v in main["validator"] if not v["ok"])
+
+
+def _once(question: str, csv_text: str | None = None):
     run = Run(question.strip(), bool(csv_text))
     run.t0 = time.time()
     calls0 = llm.CALLS
@@ -894,6 +1125,7 @@ def research(question: str, csv_text: str | None = None):
         yield from _wait(run, [bfut], "Validator: a second model re-reads every quote blind…")
         bfut.result()
         split_and_test(run, f)
+        pool_effects(run, f)
         yield _snap(run, "Synthesizing from the discovery set…")
         yield from synthesize(run, f, pool, vpool)
         grade(run, f)

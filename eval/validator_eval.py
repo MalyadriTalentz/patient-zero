@@ -38,9 +38,13 @@ def corruptions(syn, disc):
 
 
 def review(base, syn):
-    r = llm._forced(config.ASK_MODEL, research.REVIEW_SYS, [{"role": "user", "content": base + "\n\nCONCLUSION TO REVIEW:\n" + json.dumps(
-        {k: syn[k] for k in ("verdict", "answer", "claims", "limitations", "would_change_mind")})}], research.REVIEW_TOOL, 1200)
+    r, who = research.peer_review(base + "\n\nCONCLUSION TO REVIEW:\n" + json.dumps(
+        {k: syn[k] for k in ("verdict", "answer", "claims", "limitations", "would_change_mind")}))
+    REVIEWERS.append(who)
     return [i for i in r.get("issues", []) if i["severity"] in ("blocker", "major")]
+
+
+REVIEWERS = []
 
 
 def main():
@@ -59,11 +63,11 @@ def main():
                  {"q": r["question"], "fault": "invented number 87.3%", "caught": bool(research.unsupported_numbers("The effect was 87.3%", rows))},
                  {"q": r["question"], "fault": "real number (control)", "caught": bool(research.unsupported_numbers(e["quote"], rows))}]
     code.append({"q": "-", "fault": "DOI that doesn't exist", "caught": scholar.verify_doi("10.9999/not-a-real-doi-2026", "x").get("exists") is False})
-    with ThreadPoolExecutor(6) as ex:
+    with ThreadPoolExecutor(2) as ex:
         res = list(ex.map(lambda j: {"q": j[0], "fault": j[1], "planted": j[4], "serious": [i["problem"][:160] for i in review(j[2], j[3])]}, jobs))
     planted = [x for x in res if x["planted"]]
     control = [x for x in res if not x["planted"]]
-    out = {"models": {"writer": config.ASK_MODEL, "reviewer": config.ASK_MODEL}, "runs": len(runs),
+    out = {"models": {"writer": config.ASK_MODEL, "reviewers_used": {w: REVIEWERS.count(w) for w in set(REVIEWERS)}}, "runs": len(runs),
            "review_caught": sum(1 for x in planted if x["serious"]), "review_planted": len(planted),
            "review_false_alarms": sum(1 for x in control if x["serious"]), "review_controls": len(control),
            "code_caught": sum(1 for x in code if x["caught"] and "control" not in x["fault"]),
