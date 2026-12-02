@@ -1,0 +1,2381 @@
+{
+ "id": "20261202-181217-368d",
+ "question": "Does heavy social media use cause depression in teenagers?",
+ "started": "2026-12-02T18:12:17+05:30",
+ "models": {
+  "lead": "claude-sonnet-5-5",
+  "reader": "claude-haiku-5-5",
+  "blind_reader": "claude-sonnet-5-5",
+  "reviewer": "openai/gpt-oss-120b + claude-opus-5-5"
+ },
+ "has_data": false,
+ "tools": [
+  {
+   "key": "frame",
+   "name": "Frame hypotheses",
+   "what": "Turn the question into H1/H0, definitions and what would refute it",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "web_search",
+   "name": "Web search",
+   "what": "Find sources on the open web",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "scholar",
+   "name": "Scholarly search",
+   "what": "Find peer-reviewed papers (OpenAlex): DOIs, years, citation counts",
+   "on": true,
+   "why": "causal question: peer-reviewed studies needed"
+  },
+  {
+   "key": "pubmed",
+   "name": "PubMed + PMC full text",
+   "what": "Biomedical literature via NCBI's API: indexed study designs, retraction flags, open full text",
+   "on": true,
+   "why": "health or life-science question: PubMed has the trials and reviews, with indexed study designs"
+  },
+  {
+   "key": "counter",
+   "name": "Counter-evidence search",
+   "what": "Search for evidence AGAINST the hypothesis (anti-confirmation bias)",
+   "on": true,
+   "why": "always: searching only for support is confirmation bias"
+  },
+  {
+   "key": "read",
+   "name": "Read, quote, re-read blind",
+   "what": "Every quote checked on the page by code; stance re-read blind by a second model",
+   "on": true,
+   "why": "always: every source is opened and quoted"
+  },
+  {
+   "key": "trace",
+   "name": "Trace statistics",
+   "what": "Follow numeric claims back to their origin (Patient Zero)",
+   "on": false,
+   "why": "not needed for this question"
+  },
+  {
+   "key": "doi",
+   "name": "Verify citations",
+   "what": "Every DOI exists and matches its title (Crossref); retracted papers excluded",
+   "on": true,
+   "why": "scholarly sources have DOIs to verify"
+  },
+  {
+   "key": "holdout",
+   "name": "Hold-out validation set",
+   "what": "Keep some evidence unseen, then test the conclusion on it",
+   "on": true,
+   "why": "needs 4+ sources: decided after search"
+  },
+  {
+   "key": "signtest",
+   "name": "Meta-analysis + vote count",
+   "what": "Pools effect sizes that share a measure and outcome (random effects, I\u00b2, leave-one-out); vote count otherwise",
+   "on": true,
+   "why": "needs evidence with a direction: decided after reading"
+  },
+  {
+   "key": "data",
+   "name": "Analyse your data",
+   "what": "Configure and run a statistical test on an uploaded CSV",
+   "on": false,
+   "why": "not needed for this question"
+  },
+  {
+   "key": "review",
+   "name": "Independent peer review",
+   "what": "Two reviewers that did not write it: an open model on Groq and a different Claude model",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "grade",
+   "name": "Grade certainty",
+   "what": "GRADE-style certainty from study designs, consistency and validation",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "bias",
+   "name": "Bias audit + risk of bias",
+   "what": "Per-study risk-of-bias checklist; source diversity, balance, commercial sources, framing",
+   "on": true,
+   "why": "always"
+  }
+ ],
+ "stages": [
+  {
+   "key": "frame",
+   "title": "Frame the question",
+   "status": "done",
+   "detail": "Higher daily social media use in teenagers predicts a later increase in depressive symptoms, independent of baseline depression and confounders.",
+   "rounds": 0,
+   "t": 11.4
+  },
+  {
+   "key": "search",
+   "title": "Search for and against",
+   "status": "done",
+   "detail": "16 sources \u00b7 8 papers \u00b7 4 from counter-searches",
+   "rounds": 0,
+   "t": 27.2
+  },
+  {
+   "key": "read",
+   "title": "Read and quote every source",
+   "status": "done",
+   "detail": "15 of 16 sources kept \u00b7 every kept quote verified on the source",
+   "rounds": 0,
+   "t": 43.5
+  },
+  {
+   "key": "analysis",
+   "title": "Hold out a validation set; test the hypothesis",
+   "status": "done",
+   "detail": "2 for \u00b7 5 against \u00b7 sign test p = 0.453 \u00b7 7 held out",
+   "rounds": 0,
+   "t": 53.2
+  },
+  {
+   "key": "synthesis",
+   "title": "Synthesize from the discovery set",
+   "status": "done",
+   "detail": "H1 mixed",
+   "rounds": 0,
+   "t": 77.0
+  }
+ ],
+ "validator": [
+  {
+   "stage": "frame",
+   "check": "Falsifiable, with H0",
+   "ok": true,
+   "detail": "H1 can be refuted and H0 is its negation",
+   "severity": "ok",
+   "fix": "",
+   "t": 8.6
+  },
+  {
+   "stage": "frame",
+   "check": "Searches both sides",
+   "ok": true,
+   "detail": "3 counter-evidence queries planned",
+   "severity": "ok",
+   "fix": "",
+   "t": 8.6
+  },
+  {
+   "stage": "frame",
+   "check": "Neutral wording",
+   "ok": true,
+   "detail": "no loaded or leading terms",
+   "severity": "ok",
+   "fix": "",
+   "t": 11.4
+  },
+  {
+   "stage": "frame",
+   "check": "Testable",
+   "ok": true,
+   "detail": "H1 can be tested with evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 11.4
+  },
+  {
+   "stage": "search",
+   "check": "Paper index",
+   "ok": false,
+   "detail": "OpenAlex unavailable (HTTP 429): used Crossref's search instead",
+   "severity": "minor",
+   "fix": "fallback index; fewer abstracts",
+   "t": 27.2
+  },
+  {
+   "stage": "search",
+   "check": "Counter-evidence searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches",
+   "severity": "ok",
+   "fix": "",
+   "t": 27.2
+  },
+  {
+   "stage": "search",
+   "check": "Enough sources",
+   "ok": true,
+   "detail": "16 sources (8 papers, 8 web)",
+   "severity": "ok",
+   "fix": "",
+   "t": 27.2
+  },
+  {
+   "stage": "evidence",
+   "check": "S2 quote on source",
+   "ok": true,
+   "detail": "sciencedaily.com: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 31.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S7 quote on source",
+   "ok": true,
+   "detail": "journals.sagepub.com: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 31.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S4 quote on source",
+   "ok": true,
+   "detail": "frontiersin.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 31.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S4 design strength",
+   "ok": false,
+   "detail": "frontiersin.org: news/blog evidence for a causal question",
+   "severity": "minor",
+   "fix": "down-weighted in grading",
+   "t": 31.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S5 quote on source",
+   "ok": true,
+   "detail": "publichealth.columbia.edu: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 32.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S8 quote on source",
+   "ok": true,
+   "detail": "neurosciencenews.com: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 32.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S3 quote on source",
+   "ok": true,
+   "detail": "abc.net.au: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 32.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S6 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 34.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S9 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 35.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S11 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 35.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S12 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 35.3
+  },
+  {
+   "stage": "citations",
+   "check": "S6 DOI verified",
+   "ok": true,
+   "detail": "10.1038/s41598-025-89762-y: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 35.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S1 quote on source",
+   "ok": true,
+   "detail": "pmc.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 35.8
+  },
+  {
+   "stage": "citations",
+   "check": "S12 DOI verified",
+   "ok": true,
+   "detail": "10.31234/osf.io/s7juz: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.2
+  },
+  {
+   "stage": "evidence",
+   "check": "S14 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.3
+  },
+  {
+   "stage": "citations",
+   "check": "S9 DOI verified",
+   "ok": true,
+   "detail": "10.1016/j.jad.2024.08.193: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.3
+  },
+  {
+   "stage": "citations",
+   "check": "S11 DOI verified",
+   "ok": true,
+   "detail": "10.1089/cyber.2023.0456: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S10 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.8
+  },
+  {
+   "stage": "citations",
+   "check": "S1 DOI verified",
+   "ok": true,
+   "detail": "10.1001/jamanetworkopen.2025.11704: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.9
+  },
+  {
+   "stage": "citations",
+   "check": "S14 DOI verified",
+   "ok": true,
+   "detail": "10.31219/osf.io/jukag: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 37.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S13 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 38.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S15 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 39.4
+  },
+  {
+   "stage": "citations",
+   "check": "S13 DOI verified",
+   "ok": true,
+   "detail": "10.1001/jamapediatrics.2024.2078: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 39.4
+  },
+  {
+   "stage": "citations",
+   "check": "S15 DOI verified",
+   "ok": true,
+   "detail": "10.1111/jcpp.13190: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 40.4
+  },
+  {
+   "stage": "citations",
+   "check": "S10 DOI verified",
+   "ok": true,
+   "detail": "10.25258/ijddt.16.62s.191: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 40.7
+  },
+  {
+   "stage": "evidence",
+   "check": "S16 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 42.4
+  },
+  {
+   "stage": "citations",
+   "check": "S16 DOI verified",
+   "ok": true,
+   "detail": "10.3390/ijerph19095164: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 43.4
+  },
+  {
+   "stage": "evidence",
+   "check": "E1 stance needs context",
+   "ok": false,
+   "detail": "reader said 'supports'; the quote alone reads as 'mixed'",
+   "severity": "minor",
+   "fix": "kept; shown on the evidence card",
+   "t": 50.9
+  },
+  {
+   "stage": "evidence",
+   "check": "E6 stance needs context",
+   "ok": false,
+   "detail": "reader said 'contradicts'; the quote alone reads as 'neutral'",
+   "severity": "minor",
+   "fix": "kept; shown on the evidence card",
+   "t": 50.9
+  },
+  {
+   "stage": "evidence",
+   "check": "E10 stance needs context",
+   "ok": false,
+   "detail": "reader said 'contradicts'; the quote alone reads as 'neutral'",
+   "severity": "minor",
+   "fix": "kept; shown on the evidence card",
+   "t": 50.9
+  },
+  {
+   "stage": "evidence",
+   "check": "Blind second read",
+   "ok": true,
+   "detail": "12 of 15 stances confirmed by a second model that saw only the quotes; 0 opposite",
+   "severity": "ok",
+   "fix": "",
+   "t": 50.9
+  },
+  {
+   "stage": "analysis",
+   "check": "Independent studies",
+   "ok": false,
+   "detail": "E1, E8 report the same study (ABCD Study 3-year cohort of children aged 9-10 (JAMA Network Open pape)",
+   "severity": "minor",
+   "fix": "counted once; kept on the same side of the hold-out split",
+   "t": 53.2
+  },
+  {
+   "stage": "analysis",
+   "check": "Independent studies",
+   "ok": false,
+   "detail": "E2, E7 report the same study (Ontario adolescent (grades 6-8, two-year) and undergraduate longitudin)",
+   "severity": "minor",
+   "fix": "counted once; kept on the same side of the hold-out split",
+   "t": 53.2
+  },
+  {
+   "stage": "analysis",
+   "check": "Independent studies",
+   "ok": false,
+   "detail": "E5, E14 report the same study (Monitoring the Future re-analysis of daily social media use and depres)",
+   "severity": "minor",
+   "fix": "counted once; kept on the same side of the hold-out split",
+   "t": 53.2
+  },
+  {
+   "stage": "analysis",
+   "check": "Validation set held out",
+   "ok": true,
+   "detail": "8 discovery \u00b7 7 held out, unseen by the synthesis",
+   "severity": "ok",
+   "fix": "",
+   "t": 53.2
+  },
+  {
+   "stage": "analysis",
+   "check": "Sign test (vote count)",
+   "ok": true,
+   "detail": "2 studies support vs 5 contradict (each study counted once) \u00b7 exact two-sided p = 0.453 \u00b7 direction only: ignores effect size and study size",
+   "severity": "ok",
+   "fix": "",
+   "t": 53.2
+  },
+  {
+   "stage": "analysis",
+   "check": "Vote count sensitivity",
+   "ok": true,
+   "detail": "the leading side stays ahead when any one study is removed",
+   "severity": "ok",
+   "fix": "",
+   "t": 53.2
+  },
+  {
+   "stage": "analysis",
+   "check": "Meta-analysis",
+   "ok": false,
+   "detail": "1 primary study states an effect size with a 95% CI: nothing to pool; 2 published meta-analysis estimate(s) shown as reported",
+   "severity": "minor",
+   "fix": "effect sizes shown as reported; vote count for direction",
+   "t": 53.2
+  },
+  {
+   "stage": "synthesis",
+   "check": "Numbers match cited evidence (round 1)",
+   "ok": true,
+   "detail": "every number in every claim is in the evidence it cites",
+   "severity": "ok",
+   "fix": "",
+   "t": 63.7
+  },
+  {
+   "stage": "synthesis",
+   "check": "Verdict matches the counts; limits stated (round 1)",
+   "ok": true,
+   "detail": "label agrees with the evidence counts and limitations are stated",
+   "severity": "ok",
+   "fix": "",
+   "t": 63.7
+  },
+  {
+   "stage": "synthesis",
+   "check": "Every claim cited (round 1)",
+   "ok": true,
+   "detail": "all claims cite verified evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 63.7
+  },
+  {
+   "stage": "review",
+   "check": "Peer review (round 1) \u00b7 claude-opus-5-5",
+   "ok": false,
+   "detail": "The conclusion repeats the header vote count (2 for, 5 against) without noting that it does not match the evidence table. The table has 3 supporting items (E1, E3, E8), 2 contradicting (E6, E10), 1 neutral (E12) and 2 mi",
+   "severity": "minor",
+   "fix": "noted as a limitation",
+   "t": 77.0
+  },
+  {
+   "stage": "review",
+   "check": "Peer review (round 1) \u00b7 claude-opus-5-5",
+   "ok": false,
+   "detail": "E3 says 'experts caution' that the findings are not proof of causation. It does not say the study authors themselves avoid causal claims.",
+   "severity": "minor",
+   "fix": "noted as a limitation",
+   "t": 77.0
+  },
+  {
+   "stage": "review",
+   "check": "Peer review (round 1) \u00b7 claude-opus-5-5",
+   "ok": false,
+   "detail": "The limitation says ABCD 'directly tests the lagged, baseline-adjusted effect.' E1 only states adjustment for stable between-person differences and covariates. It does not explicitly mention adjustment for baseline depre",
+   "severity": "minor",
+   "fix": "noted as a limitation",
+   "t": 77.0
+  },
+  {
+   "stage": "validation",
+   "check": "Conclusion holds on held-out evidence",
+   "ok": false,
+   "detail": "held-out evidence direction -0.60 vs verdict 'mixed'",
+   "severity": "major",
+   "fix": "certainty downgraded: conclusion not robust",
+   "t": 77.0
+  },
+  {
+   "stage": "grade",
+   "check": "Certainty graded",
+   "ok": true,
+   "detail": "Low: best design: meta-analysis or systematic review; studies disagree (inconsistency); held-out evidence disagrees",
+   "severity": "ok",
+   "fix": "",
+   "t": 77.0
+  },
+  {
+   "stage": "bias",
+   "check": "Source diversity",
+   "ok": true,
+   "detail": "9 different sites among kept evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 77.0
+  },
+  {
+   "stage": "bias",
+   "check": "Peer-reviewed share",
+   "ok": true,
+   "detail": "9 of 15 kept sources are papers",
+   "severity": "ok",
+   "fix": "",
+   "t": 77.0
+  },
+  {
+   "stage": "bias",
+   "check": "Both sides searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches",
+   "severity": "ok",
+   "fix": "",
+   "t": 77.0
+  },
+  {
+   "stage": "bias",
+   "check": "Contradicting evidence considered",
+   "ok": true,
+   "detail": "5 contradicting source(s)",
+   "severity": "ok",
+   "fix": "",
+   "t": 77.0
+  },
+  {
+   "stage": "bias",
+   "check": "Commercial sources",
+   "ok": true,
+   "detail": "0 of 15 look like vendor or blog pages",
+   "severity": "ok",
+   "fix": "",
+   "t": 77.0
+  },
+  {
+   "stage": "bias",
+   "check": "Neutral framing",
+   "ok": true,
+   "detail": "final framing passed the leading-wording check (earlier rounds may have been sent back)",
+   "severity": "ok",
+   "fix": "",
+   "t": 77.0
+  },
+  {
+   "stage": "stability",
+   "check": "Same verdict on repeat runs",
+   "ok": true,
+   "detail": "3 of 3 independent runs reached 'mixed'",
+   "severity": "ok",
+   "fix": "",
+   "t": 77.0
+  }
+ ],
+ "sources": [
+  {
+   "kind": "paper",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12096259/",
+   "title": "Social Media Use and Depressive Symptoms During Early Adolescence.",
+   "snippet": "# Social Media Use and Depressive Symptoms During Early Adolescence\n\nIn this cohort study of 11 876 children and adolescents, within-person increases ...",
+   "found_by": "for",
+   "id": "S1",
+   "site": "pmc.ncbi.nlm.nih.gov",
+   "round": 1,
+   "year": 2025,
+   "doi": "https://doi.org/10.1001/jamanetworkopen.2025.11704",
+   "pmid": "40397441",
+   "pmcid": "PMC12096259",
+   "venue": "JAMA network open",
+   "authors": [
+    "Jason M Nagata",
+    "Christopher D Otmar",
+    "Joan Shim"
+   ],
+   "oa_url": "",
+   "abstract": "In 2023, the US Surgeon General issued the Advisory on Social Media and Youth Mental Health, identifying critical research gaps that preclude evidence-based guidance given that most studies of social media and mental health have been cross-sectional rather than longitudinal and have focused on young adults or older adolescents rather than on younger adolescents. To evaluate longitudinal associations between social media use (time spent on social media) and depressive symptoms across 4 annual waves spanning a 3-year follow-up period from late childhood to early adolescence. In this prospective cohort study using data from the Adolescent Brain Cognitive Development Study across 21 study sites from October 2016 to October 2018, children aged 9 to 10 years at baseline were assessed across 4 waves (baseline, year 1, year 2, and year 3), with year-3 follow-up through 2022. Sample sizes varied across waves and measures due to attrition and missing data. Analyses retained all available data at each wave. Data were analyzed from January 2024 to March 2025. Self-reported time spent on social media at baseline to 3-year follow-up. Reciprocal associations between social media use and depressive symptoms (Child Behavior Checklist) at baseline and at 1, 2, and 3 years of follow-up were assessed using longitudinal, cross-lagged structural equation panel models. Covariates included sex, race and ethnicity, household income, and parental educational level. At baseline, the sample included 11 876 participants (mean [SD] age, 9.9 [0.6] years), of whom 6196 (52.2%) were male. After adjusting for stable between-person differences and covariates, within-person increases in social media use above the person-level mean were associated with elevated depressive symptoms from year 1 to year 2 (\u03b2, 0.07; 95% CI, 0.01-0.12; P = .01) and from year 2 to year 3 (\u03b2, 0.09; 95% CI, 0.04-0.14; P < .001), whereas depressive symptoms were not associated with subsequent social media use at any interval. The final random-intercept cross-lagged panel model demonstrated a good fit (comparative fit index, 0.977; Tucker-Lewis index, 0.968; root mean square error of approximation, 0.031 [90% CI, 0.029-0.033]). Between-person differences in social media use were not associated with depressive symptoms (\u03b2, -0.01; 95% CI, -0.04 to 0.02; P = .46) after accounting for demographic and family-level factors. In this cohort study of 11 876 children and adolescents, reporting higher than person-level mean social media use in years 1 and 2 after baseline was associated with greater depressive symptoms in the subsequent year. The findings suggest that clinicians should provide anticipatory guidance regarding social media use for young adolescents and their parents.",
+   "pub_types": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ],
+   "indexed_design": null,
+   "retracted": false,
+   "via": "PMC full text (NCBI API)",
+   "doi_check": {
+    "doi": "10.1001/jamanetworkopen.2025.11704",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Social Media Use and Depressive Symptoms During Early Adolescence",
+    "year": 2025,
+    "journal": "JAMA Network Open",
+    "retracted": false
+   }
+  },
+  {
+   "kind": "web",
+   "url": "https://www.sciencedaily.com/releases/2019/01/190130161658.htm",
+   "title": "Data show no evidence that teens' social media use predicts depression over time",
+   "snippet": "The results showed that social media use did not predict later depressive symptoms among adolescents or college undergraduates. Rather, greater depres...",
+   "found_by": "against",
+   "id": "S2",
+   "site": "sciencedaily.com",
+   "round": 1,
+   "published": "",
+   "via": "saved copy (live, fetched 2026-12-02 17:43)"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.abc.net.au/news/2026-06-12/social-media-usage-report-poor-wellbeing-in-teens/106786628",
+   "title": "High social media use linked to 'small' increase in depressive symptoms in teens - ABC News",
+   "snippet": "## 'Small' social media risk seen in early adolescence\nThe study found heavier social media use between the ages of 12 to 18 years old was associated ...",
+   "found_by": "for",
+   "id": "S3",
+   "site": "abc.net.au",
+   "round": 1,
+   "published": "2026-06-11",
+   "via": "live"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.frontiersin.org/journals/psychiatry/articles/10.3389/fpsyt.2021.641934/full",
+   "title": "Frontiers",
+   "snippet": "Examining the within-person effects of depressive symptoms on increased social media use over 6 years during early and late adolescence, Puukko et al....",
+   "found_by": "against",
+   "id": "S4",
+   "site": "frontiersin.org",
+   "round": 1,
+   "published": "",
+   "via": "saved copy (live, fetched 2026-12-02 17:43)"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.publichealth.columbia.edu/news/teens-social-media-use-does-not-raise-risk-depression-study",
+   "title": "Teens' Social Media Use Does Not Raise Risk for Depression: Study",
+   "snippet": "Daily social media use was not associated with depressive symptoms after accounting for the fact that the adolescents who frequently use social media ...",
+   "found_by": "for",
+   "id": "S5",
+   "site": "publichealth.columbia.edu",
+   "round": 1,
+   "published": "2020-08-11",
+   "via": "saved copy (saved copy (live, fetched 2026-12-02 17:21), fetched 2026-12-02 17:21)"
+  },
+  {
+   "kind": "paper",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/40159505/",
+   "title": "A harsher reality for adolescents with depression on social media.",
+   "snippet": "Depressed adolescents did not differ from their non-depressed peers in the frequency of posting and the time spent scrolling. However, they reported f...",
+   "found_by": "against",
+   "id": "S6",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "year": 2025,
+   "doi": "https://doi.org/10.1038/s41598-025-89762-y",
+   "pmid": "40159505",
+   "pmcid": "PMC11955549",
+   "venue": "Scientific reports",
+   "authors": [
+    "Loes H C Janssen",
+    "Patti M Valkenburg",
+    "Loes Keijsers"
+   ],
+   "oa_url": "",
+   "abstract": "Social media use is often highlighted as an important cause of the recent rise in depression among adolescents. However, this perspective overlooks a crucial reverse causality, namely that levels of depression might also shape adolescents' social media use. In a diary study among 479 adolescents (Mage = 15.98; 16.9% clinically depressed), we assessed their level of depression and then monitored their social media activities and experiences daily for 100 subsequent days. Depressed adolescents did not differ from their non-depressed peers in the frequency of posting and the time spent scrolling. However, they reported feeling twice as insecure after scrolling, nearly twice as rejected during online communication with friends, and significantly more preoccupied with feedback. Our findings underscore the need for further research into the mechanisms of how depressive symptoms influence adolescents' social media experiences, to inform the development of effective digital tools and therapeutic approaches to support adolescent mental health.",
+   "pub_types": [
+    "Journal Article"
+   ],
+   "indexed_design": null,
+   "retracted": false,
+   "via": "PMC full text (NCBI API)",
+   "doi_check": {
+    "doi": "10.1038/s41598-025-89762-y",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "A harsher reality for adolescents with depression on social media",
+    "year": 2025,
+    "journal": "Scientific Reports",
+    "retracted": false
+   }
+  },
+  {
+   "kind": "web",
+   "url": "https://journals.sagepub.com/doi/abs/10.1177/2167702618812727",
+   "title": "The Longitudinal Association Between Social-Media Use and Depressive Symptoms Among Adolescents and Young Adults: An Empirical Reply to Twenge et al. (2018) - Taylor Heffer, Marie Good, Owen Daly, Elliott MacDonell, Teena Willoughby, 2019",
+   "snippet": "Results indicate that among both samples, social-media use did not predict depressive symptoms over time for males or females. However, greater depres...",
+   "found_by": "for",
+   "id": "S7",
+   "site": "journals.sagepub.com",
+   "round": 1,
+   "published": "",
+   "via": "saved copy (Claude web fetch, fetched 2026-12-02 17:43)"
+  },
+  {
+   "kind": "web",
+   "url": "https://neurosciencenews.com/social-media-teen-depression-29115/",
+   "title": "More Social Media, More Depression: Study Links Cause and Effect - Neuroscience News",
+   "snippet": "Researchers tracked nearly 12,000 youth over three years and discovered that increased screen time predicted later depression, while depressive sympto...",
+   "found_by": "against",
+   "id": "S8",
+   "site": "neurosciencenews.com",
+   "round": 1,
+   "published": "2025-05-22",
+   "via": "live"
+  },
+  {
+   "title": "Social media use, mental health and sleep: A systematic review with meta-analyses.",
+   "year": 2024,
+   "doi": "https://doi.org/10.1016/j.jad.2024.08.193",
+   "pmid": "39242043",
+   "pmcid": "",
+   "venue": "Journal of affective disorders",
+   "authors": [
+    "Oli Ahmed",
+    "Erin I Walsh",
+    "Amy Dawel"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/39242043/",
+   "oa_url": "",
+   "abstract": "The literature investigating the relationship between social media use, mental health, and sleep has produced inconsistent findings. Younger people spend more time on social media than other age groups, and are more likely to be impacted by social media use. This systematic review with meta-analysis aimed to synthesise the evidence on the associations between social media use, mental health, and sleep of young individuals. Electronic databases PubMed, Scopus and PsycINFO were searched using an established methodology and pre-determined search terms for studies that reported the association between social media use, mental health, and sleep. The search yielded 6108 articles, of which 182 (n = 1,169,396) were eligible for the systematic review, and 98 (n = 102,683) could be included in the meta-analyses. The systematic review identified a high level of heterogeneity in the study results. Meta-analyses found small but significant positive associations between social media use, depression, and anxiety. In addition, problematic social media use was positively associated with depression, anxiety, and sleep problems, and negatively associated with wellbeing. Geographical location, anxiety measure type, study design, age, and gender were identified as potential moderators. Associations for specific social media platforms as well as some moderator effects were not examined due to an insufficient number of studies. This study provides important evidence of an association between social media use/ problematic social media use, mental health, and sleep. The findings support future longitudinal research to identify the directions and underlying mechanisms of the inter-relationship between these variables.",
+   "pub_types": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ],
+   "indexed_design": "meta-analysis or systematic review",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S9",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1016/j.jad.2024.08.193",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Social media use, mental health and sleep: A systematic review with meta-analyses",
+    "year": 2024,
+    "journal": "Journal of Affective Disorders",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Psychological Implications of Social Media Engagement: A Comprehensive Analysis of Depression, Anxiety, and SelfEsteem Among Youth",
+   "year": 2026,
+   "doi": "https://doi.org/10.25258/ijddt.16.62s.191",
+   "cites": 0,
+   "type": "journal-article",
+   "venue": "International Journal of Drug Delivery Technology",
+   "authors": [
+    "ELENITA C. TAN"
+   ],
+   "url": "https://doi.org/10.25258/ijddt.16.62s.191",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "The proliferation of digital technology and the rapid expansion of social media platforms have fundamentally altered the modalities of communication, information dissemination, and social interaction, particularly among adolescents and young adults (Anderson &amp; Jiang, 2018). Although these platforms facilitate enhanced connectivity, information access, and avenues for self-expression, a growing body of scholarly inquiry has raised critical concerns regarding their potential detrimental effects on psychological well-being (Twenge et al., 2018; Orben et al., 2019). This study investigates the psychological implications associated with social media engagement, specifically examining its relationship with depressive symptoms, anxiety levels, and self-esteem among youth. Employing a quantitative cross-sectional research design, this study assessed the interplay between social media usage patterns and mental health outcomes within a sample of individuals aged 15 to 24 years. Data were gathered utilizing standardized, validated instruments to measure the extent of social media engagement, severity of depressive symptoms, intensity of anxiety, and levels of self-esteem. Statistical procedures encompassing descriptive statistics, Pearson\u2019s correlation analysis, and multiple regression analysis were conducted to analyze the data and test the hypothesized relationships. The results demonstrated significant positive correlations between excessive social media engagement and elevated levels of depression and anxiety, indicating that greater involvement in online environments is associated with increased psychological distress (Woods &amp; Scott, 2016; Lin et al., 2016). Conversely, a significant negative relationship was established between social media engagement and self-esteem, wherein prolonged usage and frequent upward social comparison were found to correspond with diminished perceptions of self-worth and personal value (Vogel et al., 2014). These findings underscore the necessity for the development and implementation of evidence-based interventions, educational programs, and policy frameworks designed to foster responsible digital citizenship, mitigate psychological risks, and enhance the psychological resilience of young individuals in an increasingly digital society",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S10",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.25258/ijddt.16.62s.191",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Psychological Implications of Social Media Engagement: A Comprehensive Analysis of Depression, Anxiety, and SelfEsteem Among Youth",
+    "year": 2026,
+    "journal": "International Journal of Drug Delivery Technology",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Exploring the Relationship Between Social Media Use and Symptoms of Depression and Anxiety Among Children and Adolescents: A Systematic Narrative Review.",
+   "year": 2024,
+   "doi": "https://doi.org/10.1089/cyber.2023.0456",
+   "pmid": "39446668",
+   "pmcid": "",
+   "venue": "Cyberpsychology, behavior and social networking",
+   "authors": [
+    "Naila Saleem",
+    "Paul Young",
+    "Saman Yousuf"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/39446668/",
+   "oa_url": "",
+   "abstract": "Social media use is ubiquitous to the lives of children and adolescents. The body of research investigating its potential impact on mental health has risen exponentially. We systematically reviewed the present literature exploring potential linkages between social media use and symptoms of depression and anxiety in this vulnerable group. Using the Preferred Reporting Items for Systematic Reviews and Meta-analyses framework, articles were searched across Medline, EMBASE, CINAHL, and PsycINFO databases from inception to February 2024. Quantitative studies with social media as exposure and anxiety/depressive symptoms as outcomes in children and adolescents 5-18 years of age were included. Of the 4850 studies retrieved, 67 fulfilled the inclusion criteria. The most frequent measures of social media were \"time spent on social media\" and \"frequency of use.\" Depressive symptoms were the outcome of 61 studies, whereas anxiety was measured in 27 studies. Most studies were of fair quality (n = 53). A meta-analysis was not possible due to study heterogeneity. Our review shows that (1) problematic social media use is associated with depressive and anxiety symptoms among children and adolescents, (2) duration of social media use was more consistently linked with anxiety and depression in girls compared with boys, and (3) mediating and moderating mechanisms were sleep deprivation, social comparison, and feedback-seeking behaviors, exercise, social support, and type of social media use. Qualitative work and robust large-scale longitudinal observations using a person-specific approach are needed to further our understanding of the impact of social media use on depression and anxiety in children and adolescents.",
+   "pub_types": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "indexed_design": "meta-analysis or systematic review",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S11",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1089/cyber.2023.0456",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Exploring the Relationship Between Social Media Use and Symptoms of Depression and Anxiety Among Children and Adolescents: A Systematic Narrative Review",
+    "year": 2024,
+    "journal": "Cyberpsychology, Behavior, and Social Networking",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Lack of sample diversity in research on adolescent depression and social media use: a scoping review and meta-analysis",
+   "year": 2021,
+   "doi": "https://doi.org/10.31234/osf.io/s7juz",
+   "cites": 2,
+   "type": "posted-content",
+   "venue": "",
+   "authors": [
+    "Sakshi Ghai",
+    "Luisa Fassi",
+    "Faisal Awadh"
+   ],
+   "url": "https://doi.org/10.31234/osf.io/s7juz",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Research on whether social media use relates to adolescent depression is rapidly increasing. However, is it adequately representing the diversity of global adolescent populations? We conducted a pre-registered scoping review (research published between 2018-2020; 34 articles) to investigate the proportion of studies recruiting samples from the Global North vs. Global South and assess whether the association between social media and depression varies depending on the population being studied. Sample diversity was lacking between regions: 70% of studies examined Global North populations. The link between social media and depression was positive and significant in the Global North but null and non-significant in the Global South. There was also little evidence of diversity within regions in both sampling choices and reporting of participants\u2019 demographics. Given that most adolescents live in the Global South and sample diversity is crucial for the generalisability of research findings, urgent action is needed to address these oversights.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S12",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.31234/osf.io/s7juz",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Lack of sample diversity in research on adolescent depression and social media use: a scoping review and meta-analysis",
+    "year": 2021,
+    "journal": "",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Social Media Use and Internalizing Symptoms in Clinical and Community Adolescent Samples: A Systematic Review and Meta-Analysis.",
+   "year": 2024,
+   "doi": "https://doi.org/10.1001/jamapediatrics.2024.2078",
+   "pmid": "38913335",
+   "pmcid": "PMC11197453",
+   "venue": "JAMA pediatrics",
+   "authors": [
+    "Luisa Fassi",
+    "Kirsten Thomas",
+    "Douglas A Parry"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/38913335/",
+   "oa_url": "",
+   "abstract": "In response to widespread concerns about social media's influence on adolescent mental health, most research has studied adolescents from the general population, overlooking clinical groups. To synthesize, quantify, and compare evidence on the association between social media use and internalizing symptoms in adolescent clinical and community samples. Peer-reviewed publications from MEDLINE, Web of Science, PsycInfo, and Scopus (initially reviewed in May 2022 and updated in October 2023) and preprints from Europe PubMed Central (February 2023) published in English between 2007 and 2023. Two blinded reviewers initially identified 14 211 cross-sectional and longitudinal studies quantifying the association between social media use and internalizing symptoms, excluding experimental studies and randomized clinical trials. PRISMA and MOOSE guidelines were followed, pooling data using a random-effects model and robust variance estimation. The quality of evidence was assessed using the Quality of Survey Studies in Psychology Checklist. Articles were included if they reported at least 1 quantitative measure of social media use (time spent, active vs passive use, activity, content, user perception, and other) and internalizing symptoms (anxiety, depression, or both). The 143 studies reviewed included 1 094 890 adolescents and 886 effect sizes, 11% of which examined clinical samples. In these samples, a positive and significant meta-correlation was found between social media use and internalizing symptoms, both for time spent (n = 2893; r, 0.08; 95% CI, 0.01 to 0.15; P = .03; I2, 57.83) and user engagement (n = 859; r, 0.12; 95% CI, 0.09 to 0.15; P = .002; I2, 82.67). These associations mirrored those in community samples. The findings in this study highlight a lack of research on clinical populations, a critical gap considering public concerns about the increase in adolescent mental health symptoms at clinical levels. This paucity of evidence not only restricts the generalizability of existing research but also hinders our ability to evaluate and compare the link between social media use and mental health in clinical vs nonclinical populations.",
+   "pub_types": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ],
+   "indexed_design": "meta-analysis or systematic review",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S13",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1001/jamapediatrics.2024.2078",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Social Media Use and Internalizing Symptoms in Clinical and Community Adolescent Samples",
+    "year": 2024,
+    "journal": "JAMA Pediatrics",
+    "retracted": false
+   }
+  },
+  {
+   "title": "A meta-analysis examining emotional regulation skills in youth with depression.",
+   "year": 2024,
+   "doi": "https://doi.org/10.31219/osf.io/jukag",
+   "cites": 0,
+   "type": "posted-content",
+   "venue": "",
+   "authors": [
+    "Zoe Thompson",
+    "Jessica Ball",
+    "Joni Holmes"
+   ],
+   "url": "https://doi.org/10.31219/osf.io/jukag",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Introduction: The resources and skills a person has available to manage their emotional experiences \u2013 their emotional regulation skills \u2013 are related to their mental wellbeing. These skills can be classified as adaptive (helpful, e.g., acceptance) or maladaptive (unhelpful, e.g., avoidance). This meta-analytic review assessed the association between the use of adaptive and maladaptive emotional regulation skills, and symptoms of depression in adolescents. Unlike previous meta-analyses, we included studies spanning the full adolescent range from 10 to 25 years, and explored whether any associations were moderated by phase of adolescence (early, middle, or late). Methods: This meta-analytic review was pre-registered on PROSPERO (CRD42023460510). Three electronic databases were searched and systemically reviewed using pre-outlined inclusion/exclusion criteria e.g. adolescents aged between 10-25 years, and valid self-report measures of depression and six emotion regulation strategies, three adaptive (acceptance, reappraisal, problem-solving) and three maladaptive (rumination, suppression, avoidance).Results: Random effects meta-analyses were conducted. 44 studies (92 effect sizes) met the inclusion criteria for analysis. Effects were quantified for the full adolescent age range (10-25 years), and separately for early (10-14), mid (15-18) and late adolescence (19-25). There was a significant relationship between four emotion regulation strategies, one adaptive (reappraisal) and three maladaptive (suppression, rumination, and avoidance), and depression. These effects were not moderated by stage of adolescence (early, middle, or late). Conclusion: The use of maladaptive emotion relation strategies was linked to elevated symptoms of depression, with weaker evidence for an association between the use of adaptive strategies and reduced depressive symptoms. These results suggest adolescents using maladaptive strategies are likely to be at increased risk for mental health problems. We interpret these results in terms of the potential for teaching adaptive strategies to adolescents who frequently use maladaptive strategies to reduce symptoms of depression.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S14",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.31219/osf.io/jukag",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "A meta-analysis examining emotional regulation skills in youth with depression.",
+    "year": 2024,
+    "journal": "",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Annual Research Review: Adolescent mental health in the digital age: facts, fears, and future directions.",
+   "year": 2020,
+   "doi": "https://doi.org/10.1111/jcpp.13190",
+   "pmid": "31951670",
+   "pmcid": "PMC8221420",
+   "venue": "Journal of child psychology and psychiatry, and allied disciplines",
+   "authors": [
+    "Candice L Odgers",
+    "Michaeline R Jensen"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/31951670/",
+   "oa_url": "",
+   "abstract": "Adolescents are spending an increasing amount of their time online and connected to each other via digital technologies. Mobile device ownership and social media usage have reached unprecedented levels, and concerns have been raised that this constant connectivity is harming adolescents' mental health. This review synthesized data from three sources: (a) narrative reviews and meta-analyses conducted between 2014 and 2019, (b) large-scale preregistered cohort studies and (c) intensive longitudinal and ecological momentary assessment studies, to summarize what is known about linkages between digital technology usage and adolescent mental health, with a specific focus on depression and anxiety. The review highlights that most research to date has been correlational, focused on adults versus adolescents, and has generated a mix of often conflicting small positive, negative and null associations. The most recent and rigorous large-scale preregistered studies report small associations between the amount of daily digital technology usage and adolescents' well-being that do not offer a way of distinguishing cause from effect and, as estimated, are unlikely to be of clinical or practical significance. Implications for improving future research and for supporting adolescents' mental health in the digital age are discussed.",
+   "pub_types": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ],
+   "indexed_design": null,
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S15",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "PMC full text (NCBI API)",
+   "doi_check": {
+    "doi": "10.1111/jcpp.13190",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Annual Research Review: Adolescent mental health in the digital age: facts, fears, and future directions",
+    "year": 2020,
+    "journal": "Journal of Child Psychology and Psychiatry",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Time Spent on Social Media and Risk of Depression in Adolescents: A Dose-Response Meta-Analysis.",
+   "year": 2022,
+   "doi": "https://doi.org/10.3390/ijerph19095164",
+   "pmid": "35564559",
+   "pmcid": "PMC9103874",
+   "venue": "International journal of environmental research and public health",
+   "authors": [
+    "Mingli Liu",
+    "Kimberly E Kamper-DeMarco",
+    "Jie Zhang"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/35564559/",
+   "oa_url": "",
+   "abstract": "Adolescent depression is a worldwide public health concern and has contributed to significant socioeconomic burden. Investigating the association between time spent on social media (TSSM) and depression may provide guidance toward the prevention and intervention of adolescent depression. However, related literature reported mixed findings in terms of the relationship between TSSM and depression in adolescents. Hence, we conducted a comprehensive dose\u2212response meta-analysis to clarify this issue. We conducted a systematic title/abstract and topic search of the relative terms in Web of Science, PubMed, PsycINFO databases through 9 January 2022. Odd ratios (ORs) were used to examine the pooled effect size of the association between TSSM and risk of depression. Dose\u2212response analysis was evaluated by a generalized least squares trend estimation. Twenty-one cross-sectional studies and five longitudinal studies including a total of 55,340 participants were included. Overall, more TSSM was significantly associated with a higher risk of depression symptoms (OR = 1.60, 95%CI: 1.45 to 1.75) with high heterogeneity (Q(29) = 105.9, p < 0.001; I2 = 72.6%). The association was stronger for adolescent girls (OR = 1.72, 95%CI: 1.41 to 2.09) than boys (OR = 1.20, 95%CI: 1.05 to 1.37). Five studies with seven reports were included in dose\u2212response analysis. There was a linear dose\u2212response association of TSSM and risk of depression. The risk of depression increased by 13% (OR = 1.13, 95%CI: 1.09 to 1.17, p < 0.001) for each hour increase in social media use in adolescents. TSSM is associated with depression in a linear dose\u2212response and gender-specific manner, which suggests the need for better monitoring of adolescent social media use. However, motivation, content, and engagement on and exposure to social media use may also be important contributing factors, making it necessary to interpret the current findings with caution. Therefore, further research is required to clarify not only the causal link between TSSM and depression by randomized control studies but also the influence of other factors, such as active vs. passive social media use or different types of engagement or environments in which social media is used.",
+   "pub_types": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Review",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "indexed_design": "meta-analysis or systematic review",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S16",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "PMC full text (NCBI API)",
+   "doi_check": {
+    "doi": "10.3390/ijerph19095164",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Time Spent on Social Media and Risk of Depression in Adolescents: A Dose\u2013Response Meta-Analysis",
+    "year": 2022,
+    "journal": "International Journal of Environmental Research and Public Health",
+    "retracted": false
+   }
+  }
+ ],
+ "evidence": [
+  {
+   "relevant": true,
+   "stance": "supports",
+   "finding": "In a 3-year ABCD cohort of children aged 9-10 at baseline, within-person increases in social media use above the person-level mean predicted higher depressive symptoms one year later (year 1 to 2 and year 2 to 3), after adjusting for stable between-person differences and covariates; depressive symptoms did not predict later social media use.",
+   "quote": "After adjusting for stable between-person differences and covariates, within-person increases in social media use above the person-level mean were associated with elevated depressive symptoms from year 1 to year 2 (\u03b2, 0.07; 95% CI, 0.01-0.12; P = .01) and from year 2 to year 3 (\u03b2, 0.09; 95% CI, 0.04-0.14; P < .001), whereas depressive symptoms were not associated with subsequent social media use at any interval.",
+   "study_type": "observational study",
+   "sample_size": null,
+   "year": 2025,
+   "numeric_claim": "Within-person increase in social media use associated with depressive symptoms year 2 to 3: \u03b2 0.09 (95% CI 0.04-0.14), P<.001",
+   "limitations": "Observational design with residual and unmeasured confounding; depression measured by caregiver-reported CBCL raw scores; self-reported social media time; attrition and missing data; ages 9-12 rather than 13-19; no baseline depression-free status or clinical diagnosis outcome.",
+   "effect_metric": "standardised mean difference",
+   "effect_value": 0.09,
+   "effect_ci_low": 0.04,
+   "effect_ci_high": 0.14,
+   "effect_outcome": "depressive symptoms (CBCL) in year 3, per within-person increase in social media use above person mean in year 2 (cross-lagged \u03b2)",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "",
+   "rob_preregistered": "",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S1",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": false,
+    "effect_in_source": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full text",
+   "design_source": "model reading",
+   "rob": {
+    "level": "some concerns",
+    "why": [
+     "control group: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "",
+     "preregistered": "",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": {
+    "metric": "standardised mean difference",
+    "value": 0.09,
+    "lo": 0.04,
+    "hi": 0.14,
+    "outcome": "depressive symptoms (CBCL) in year 3, per within-person increase in social media use above person mean in year 2 (cross-lagged \u03b2)"
+   },
+   "eid": "E1",
+   "stance_second": "mixed",
+   "study": "E1",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "Longitudinal surveys of Ontario adolescents (grades 6-8, annual over two years) and university undergraduates found social media use did not predict later depressive symptoms in adolescents or undergraduates; instead, higher depressive symptoms predicted more social media use among adolescent girls.",
+   "quote": "The results showed that social media use did not predict later depressive symptoms among adolescents or college undergraduates.",
+   "study_type": "observational study",
+   "sample_size": null,
+   "year": 2019,
+   "numeric_claim": null,
+   "limitations": "Secondary news summary of a single study; self-reported social media hours; no effect sizes or confidence intervals reported in the source; sample size not stated; the study examined two longitudinal samples with survey-based measures.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Social media use predicting later depressive symptoms in adolescents (H1)",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S2",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "control group: no",
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E2",
+   "effect_pass": true,
+   "stance_second": "contradicts",
+   "study": "E2",
+   "set": "validation"
+  },
+  {
+   "relevant": true,
+   "stance": "supports",
+   "finding": "A decade-long Melbourne cohort (MCRI, ~1,200 students aged 9-19) found heavier social media use (over two hours a day) between ages 12 and 18 was associated with a small increased risk of depressive symptoms one year later, strongest in girls aged 12-13. Experts caution the findings are not definitive proof of causation, and self-report measures and lack of confounder detail are limitations.",
+   "quote": "The study found heavier social media use between the ages of 12 to 18 years old was associated with \"a small increased risk\" for depressive symptoms one year later.",
+   "study_type": "observational study",
+   "sample_size": 1200,
+   "year": 2026,
+   "numeric_claim": "Small increased risk of depressive symptoms one year later with heavier use (>2 hours/day), strongest in girls aged 12-13; no effect size with CI reported.",
+   "limitations": "Self-reported social media use and mental health; platform type and content not captured; authors caution against causal claims; news report without reported effect sizes or CIs; unclear whether baseline depression was adjusted for in the reported analysis.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Depressive symptoms one year later associated with heavier social media use (ages 12-18)",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S3",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "control group: no",
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E3",
+   "effect_pass": true,
+   "stance_second": "supports",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "Opinion article reviewing longitudinal and experimental studies argues that social media use does not predict later depressive symptoms in adolescents, and that depressive symptoms more often precede increased social media use (reverse causation). It reports no pooled effect size and is not a systematic review.",
+   "quote": "Several recent longitudinal studies show null or even disconfirming evidence for social media as a precedent of depression.",
+   "study_type": "expert opinion, news or blog",
+   "sample_size": null,
+   "year": 2021,
+   "numeric_claim": null,
+   "limitations": "Opinion article selectively reviewing literature; no new data; no quantitative pooled estimate; authors advocate a reverse-causation view, so selection of studies may be biased. Cited longitudinal evidence is mixed in population and measurement (e.g., Jensen et al. 2019 used 1-2 year follow-up, Puukko et al. 2020 measured social media use over 6 years).",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "no",
+   "rob_attrition_reported": "no",
+   "rob_preregistered": "no",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "no",
+   "source": "S4",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "not a study"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "no",
+     "attrition_reported": "no",
+     "preregistered": "no",
+     "objective_outcome": "no",
+     "conflict_of_interest": "no"
+    }
+   },
+   "effect": null,
+   "eid": "E4",
+   "stance_second": "contradicts",
+   "set": "validation"
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "A Monitoring the Future analysis of 8th and 10th grade students (2009-2017) found daily social media use was not associated with depressive symptoms after accounting for baseline mental health; among boys it was not linked to increased symptoms and may be protective, while a weak association appeared only among girls with the lowest baseline risk.",
+   "quote": "Daily social media use was not associated with depressive symptoms after accounting for the fact that the adolescents who frequently use social media have worse mental health to begin with.",
+   "study_type": "observational study",
+   "sample_size": 74472,
+   "year": 2020,
+   "numeric_claim": "Daily social media use among 8th and 10th grade students increased from 61 percent to 89 percent among girls, and from 46 percent to 75 percent among boys, from 2009 to 2017.",
+   "limitations": "Secondary press release, not the full paper; daily use is a crude exposure measure; depressive symptom measure and confounder details not reported in this source; the study is observational and does not establish causation; the population is 8th and 10th graders, which only partly overlaps the 13-19 age range.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Daily social media use and later depressive symptoms (H1); source reports no effect size with a 95% CI, only qualitative findings (not associated after adjusting for baseline depression; weak association among girls with lowest baseline risk; no link among boys)",
+   "rob_randomised": "no",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S5",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "some concerns",
+    "why": [
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E5",
+   "effect_pass": true,
+   "stance_second": "contradicts",
+   "study": "E5",
+   "set": "validation"
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "In a 100-day diary study of 479 adolescents, baseline depressive symptoms were cross-sectionally related to social media experiences (mostly negative) but not to posting frequency or communication time, and the study frames depression as shaping social media use (reverse causality) rather than social media predicting later depression. It did not test whether social media use predicts later depressive symptoms.",
+   "quote": "Depressed adolescents did not differ from their non-depressed peers in the frequency of posting and the time spent scrolling.",
+   "study_type": "observational study",
+   "sample_size": 479,
+   "year": null,
+   "numeric_claim": "Depressed adolescents reported twice as much scrolling-induced insecurity (M = 34.7, SD = 22.9) compared to non-depressed adolescents (M = 17.0, SD = 18.2).",
+   "limitations": "Depression was measured at baseline and social media variables were correlated with it; the design does not test whether social media use predicts later change in depressive symptoms. Outcome in the diary was social media experiences, not depressive symptom change. Preregistered but no adjustment for baseline depression in a predictive model; partial correlations only for age and gender. Self-reported diary measures.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "H1 concerns whether higher daily social media use predicts a later increase in depressive symptoms (longitudinal, independent of baseline depression). The source reports only cross-sectional between-person correlations of depressive symptoms with social media quantity (e.g., scrolling r = .090, p = .049) and experiences, without confidence intervals, and no lagged prediction of depressive symptoms from social media use.",
+   "rob_randomised": "no",
+   "rob_control_group": "not stated",
+   "rob_blinded": "no",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "yes",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S6",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full text",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "blinded: no",
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "not stated",
+     "blinded": "no",
+     "attrition_reported": "not stated",
+     "preregistered": "yes",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E6",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "In two longitudinal samples (adolescents surveyed annually for 2 years and undergraduates surveyed for 6 years), social-media use did not predict later depressive symptoms for males or females; only greater depressive symptoms predicted more social-media use, and only among adolescent girls.",
+   "quote": "Results indicate that among both samples, social-media use did not predict depressive symptoms over time for males or females.",
+   "study_type": "observational study",
+   "sample_size": null,
+   "year": 2019,
+   "numeric_claim": "Adolescent sample n=594 (M age 12.21, surveyed annually for 2 years); undergraduate sample n=1,132 (M age 19.06, surveyed annually for 6 years)",
+   "limitations": "Abstract only visible (full text behind paywall); effect sizes not shown in the source text; samples partly undergraduates outside the 13-19 age range; self-report measures; only the abstract was available for assessing risk of bias.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Social-media use predicting later depressive symptoms (H1); abstract reports only non-significance, no coefficient or CI",
+   "rob_randomised": "no",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S7",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": false,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "some concerns",
+    "why": [
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E7",
+   "effect_pass": true,
+   "stance_second": "contradicts",
+   "study": "E2",
+   "set": "validation"
+  },
+  {
+   "relevant": true,
+   "stance": "supports",
+   "finding": "In a longitudinal cohort of nearly 12,000 children aged 9-10 followed for 3 years (ABCD Study), within-person increases in social media use were associated with higher subsequent depressive symptoms, while depressive symptoms did not predict later social media use. Findings are from the JAMA Network Open paper as reported by UCSF/Neuroscience News.",
+   "quote": "Researchers tracked nearly 12,000 youth over three years and discovered that increased screen time predicted later depression, while depressive symptoms did not predict more social media use.",
+   "study_type": "observational study",
+   "sample_size": 11876,
+   "year": 2025,
+   "numeric_claim": "Within-person increases in social media use associated with elevated depressive symptoms from year 2 to year 3 (\u03b2 0.09; 95% CI 0.04-0.14; P<.001).",
+   "limitations": "Participants were aged 9-10 at baseline (ages 12-13 at follow-up), so the sample is mostly younger than the 13-19 target population; attrition and missing data across waves; self-reported social media use; depression measured with the Child Behavior Checklist; press-release source rather than the full paper; the effect size is small (beta 0.07-0.09).</limitations>\n<parameter name=\"effect_metric\">none",
+   "effect_metric": "standardised mean difference",
+   "effect_value": 0.09,
+   "effect_ci_low": 0.04,
+   "effect_ci_high": 0.14,
+   "effect_outcome": "Within-person increase in social media use associated with depressive symptoms from year 2 to year 3 (\u03b2; cross-lagged panel model; H1 outcome: later depressive symptoms)",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "yes",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "",
+   "source": "S8",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true,
+    "effect_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "control group: no",
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "yes",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": {
+    "metric": "standardised mean difference",
+    "value": 0.09,
+    "lo": 0.04,
+    "hi": 0.14,
+    "outcome": "Within-person increase in social media use associated with depressive symptoms from year 2 to year 3 (\u03b2; cross-lagged panel model; H1 outcome: later depressive symptoms)"
+   },
+   "eid": "E8",
+   "effect_pass": true,
+   "stance_second": "supports",
+   "study": "E1",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "Systematic review with meta-analysis of 182 studies (98 in meta-analysis) in young people found small but significant positive cross-sectional-type associations between social media use and depression, and notes the evidence is inconsistent and that longitudinal research is needed to establish direction; it does not show that use predicts later depression independent of baseline depression.",
+   "quote": "Meta-analyses found small but significant positive associations between social media use, depression, and anxiety.",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": 1169396,
+   "year": null,
+   "numeric_claim": "Small but significant positive associations between social media use and depression; 182 studies eligible (n = 1,169,396), 98 in meta-analyses (n = 102,683).",
+   "limitations": "High heterogeneity; the review does not separate longitudinal from cross-sectional designs for the directional claim; authors state directionality is unresolved and call for longitudinal research; age range not restricted to 13-19 in the abstract.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Longitudinal effect of daily social media use on later depressive symptoms (H1); not reported in source",
+   "rob_randomised": "no",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S9",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E9",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "set": "validation"
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "A cross-sectional study of people aged 15 to 24 reports correlations between social media engagement and higher depression and anxiety, and lower self-esteem. Because the design is cross-sectional, it cannot show that use predicts a later rise in depressive symptoms.",
+   "quote": "Employing a quantitative cross-sectional research design, this study assessed the interplay between social media usage patterns and mental health outcomes within a sample of individuals aged 15 to 24 years.",
+   "study_type": "observational study",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Cross-sectional design cannot establish temporal ordering; sample size not stated; age range (15-24) only partly overlaps the 13-19 population; no longitudinal baseline adjustment reported.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Depressive symptoms (cross-sectional correlation with social media engagement; no longitudinal effect or CI reported)",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S10",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "control group: no",
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E10",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "Systematic narrative review of 67 studies (ages 5-18) finds problematic social media use is associated with depressive and anxiety symptoms, and duration of use was more consistently linked with depression in girls than boys; no meta-analysis was possible and the authors call for robust large-scale longitudinal studies.",
+   "quote": "Our review shows that (1) problematic social media use is associated with depressive and anxiety symptoms among children and adolescents, (2) duration of social media use was more consistently linked with anxiety and depression in girls compared with boys, and (3) mediating and moderating mechanisms were sleep deprivation, social comparison, and feedback-seeking behaviors, exercise, social support, and type of social media use.",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": 67,
+   "year": 2024,
+   "numeric_claim": "Of 4850 studies retrieved, 67 met inclusion criteria; a meta-analysis was not possible due to heterogeneity.",
+   "limitations": "Narrative review without meta-analysis due to heterogeneity; most included studies were of fair quality; the authors note a need for robust longitudinal studies, implying the existing evidence is not sufficiently longitudinal. Does not report pooled effect sizes or distinguish temporal prediction.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Depressive symptoms in relation to daily social media use (H1: later increase in depressive symptoms); no effect size with CI reported",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S11",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": null,
+   "eid": "E11",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "set": "validation"
+  },
+  {
+   "relevant": true,
+   "stance": "neutral",
+   "finding": "Scoping review and meta-analysis of 34 studies (2018-2020) found social media\u2013depression link positive and significant in Global North samples but null in Global South samples; it does not assess temporal prediction or independence from baseline depression.",
+   "quote": "The link between social media and depression was positive and significant in the Global North but null and non-significant in the Global South.",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": 34,
+   "year": 2021,
+   "numeric_claim": "70% of studies examined Global North populations",
+   "limitations": "Focus is on sample geography and cross-sectional-style associations; pre-registered scoping review of only 34 articles from 2018-2020; no explicit temporal or longitudinal effect estimate reported in the abstract.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Association between social media use and adolescent depression (Global North vs Global South); no pooled effect size with 95% CI reported in the abstract",
+   "rob_randomised": "no",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "yes",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S12",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "objective outcome: no"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "yes",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E12",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "Systematic review and meta-analysis of 143 studies (mostly cross-sectional and longitudinal) found a small positive meta-correlation between social media time spent and internalizing symptoms (anxiety or depression) in clinical samples, mirroring community samples. It pools cross-sectional and longitudinal designs without isolating lagged prediction of depressive symptoms, and does not report adjustment for baseline depression.",
+   "quote": "In these samples, a positive and significant meta-correlation was found between social media use and internalizing symptoms, both for time spent (n = 2893; r, 0.08; 95% CI, 0.01 to 0.15; P = .03; I2, 57.83) and user engagement (n = 859; r, 0.12; 95% CI, 0.09 to 0.15; P = .002; I2, 82.67).",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": null,
+   "year": 2024,
+   "numeric_claim": null,
+   "limitations": "Pooled cross-sectional and longitudinal studies; focus on clinical samples (11% of effect sizes); correlations not lagged prediction; quality assessed with survey-study checklist; heterogeneity high for engagement; does not establish temporal precedence or independence from baseline depression.",
+   "effect_metric": "correlation",
+   "effect_value": 0.08,
+   "effect_ci_low": 0.01,
+   "effect_ci_high": 0.15,
+   "effect_outcome": "internalizing symptoms (anxiety/depression), social media time spent, clinical adolescent samples (cross-sectional and longitudinal pooled)",
+   "rob_randomised": "no",
+   "rob_control_group": "not stated",
+   "rob_blinded": "",
+   "rob_attrition_reported": "",
+   "rob_preregistered": "",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S13",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": false,
+    "effect_in_source": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "not stated",
+     "blinded": "",
+     "attrition_reported": "",
+     "preregistered": "",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": {
+    "metric": "correlation",
+    "value": 0.08,
+    "lo": 0.01,
+    "hi": 0.15,
+    "outcome": "internalizing symptoms (anxiety/depression), social media time spent, clinical adolescent samples (cross-sectional and longitudinal pooled)"
+   },
+   "eid": "E13",
+   "stance_second": "neutral",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Meta-analysis of emotion regulation strategies (adaptive and maladaptive) and depressive symptoms in youth aged 10-25; it does not examine social media use or its longitudinal prediction of depression.",
+   "quote": "This meta-analytic review assessed the association between the use of adaptive and maladaptive emotional regulation skills, and symptoms of depression in adolescents.",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Focuses on emotion regulation strategies rather than social media exposure; cross-sectional associations in included studies likely; no social media variable.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "yes",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S14",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "objective outcome: no"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "yes",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "This narrative review synthesizing meta-analyses, large preregistered cohorts and daily diary/EMA studies finds that digital technology use has only small, inconsistent associations with adolescent depression, not distinguishable as cause versus effect, and unlikely to be clinically meaningful. Daily social media use was not a consistent risk factor for depressive symptoms in a re-analysis of Monitoring the Future, and an EMA study found baseline technology use did not predict later mental health symptoms.",
+   "quote": "The most recent and rigorous large-scale preregistered studies report small associations between the amount of daily digital technology usage and adolescents' well-being that do not offer a way of distinguishing cause from effect and, as estimated, are unlikely to be of clinical or practical significance.",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": null,
+   "year": 2019,
+   "numeric_claim": "Technology use accounted for less than 1% (0.4%) of the variation in well-being across 3,221,225,472 analyses.",
+   "limitations": "Narrative review without formal meta-analysis; relies on mostly correlational studies; the review's own synthesis of heterogeneous sources; cause-effect cannot be determined from included data.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "",
+   "source": "S15",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full text",
+   "design_source": "model reading",
+   "rob": {
+    "level": "some concerns",
+    "why": [
+     "control group: no",
+     "objective outcome: no"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": null,
+   "eid": "E14",
+   "stance_second": "contradicts",
+   "study": "E5",
+   "set": "validation"
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "Dose-response meta-analysis of 21 cross-sectional and 5 longitudinal studies (adolescents) found more time on social media linked to higher depression risk, with 13% increased odds per hour per day; but the pooled estimates are mostly cross-sectional, and the longitudinal subset was only five studies, so temporal (predictive) direction and independence from baseline depression are not established.",
+   "quote": "The risk of depression increased by 13% (OR = 1.13, 95%CI: 1.09 to 1.17, p < 0.001) for each hour increase in social media use in adolescents.",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": 55340,
+   "year": 2022,
+   "numeric_claim": "Risk of depression increased by 13% for each hour increase in daily social media use (OR 1.13, 95%CI 1.09 to 1.17); overall OR 1.60 (95%CI 1.45 to 1.75).",
+   "limitations": "Mostly cross-sectional studies (21 of 26); only five longitudinal studies; high heterogeneity (I2 = 72.6%); dose-response based on five studies with seven reports; authors state no causal inference possible; self-reported TSSM and depression measures varied; Egger's test suggested mild publication bias.",
+   "effect_metric": "odds ratio",
+   "effect_value": 1.13,
+   "effect_ci_low": 1.09,
+   "effect_ci_high": 1.17,
+   "effect_outcome": "depressive symptoms/depression risk, per extra hour of daily social media use (pooled, mostly cross-sectional)",
+   "rob_randomised": "no",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S16",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "effect_in_source": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full text",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "low",
+    "why": [],
+    "answers": {
+     "randomised": "no",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": {
+    "metric": "odds ratio",
+    "value": 1.13,
+    "lo": 1.09,
+    "hi": 1.17,
+    "outcome": "depressive symptoms/depression risk, per extra hour of daily social media use (pooled, mostly cross-sectional)"
+   },
+   "eid": "E15",
+   "stance_second": "neutral",
+   "set": "discovery"
+  }
+ ],
+ "frame": {
+  "research_question": "Is heavier social media use associated with a higher risk of later depression in adolescents, after accounting for confounders?",
+  "question_type": "causal",
+  "hypothesis": "Higher daily social media use in teenagers predicts a later increase in depressive symptoms, independent of baseline depression and confounders.",
+  "null_hypothesis": "Social media use has no independent effect on later depressive symptoms in teenagers; any association is due to confounding or reverse causation.",
+  "definitions": [
+   {
+    "term": "Heavy social media use",
+    "definition": "Three or more hours per day of self-reported or device-tracked use of social networking platforms."
+   },
+   {
+    "term": "Depression",
+    "definition": "Clinical diagnosis or elevated score on validated scales such as PHQ-A or CES-D."
+   },
+   {
+    "term": "Teenagers",
+    "definition": "Adolescents aged 13 to 19 years."
+   }
+  ],
+  "population": "General population adolescents aged 13-19 in longitudinal or experimental studies.",
+  "outcome": "Change in depressive symptom scores or incident depression diagnosis, measured with validated scales or clinical records.",
+  "falsification": "Longitudinal or experimental studies showing no effect after adjusting for baseline depression, or showing depression predicts use rather than the reverse, would refute H1.",
+  "queries_for": [
+   "social media use adolescent depression longitudinal",
+   "teen social media time depressive symptoms risk",
+   "social media reduction experiment mental health adolescents"
+  ],
+  "queries_against": [
+   "social media adolescent depression no causal evidence",
+   "depression predicts social media use reverse causation teens",
+   "social media wellbeing small effect size meta-analysis"
+  ],
+  "scholarly_queries": [
+   "social media adolescent depression longitudinal",
+   "social media depression causal meta-analysis youth"
+  ],
+  "needs_academic": true,
+  "has_numeric_claims": false,
+  "biomedical": true,
+  "recency_years": 10
+ },
+ "analysis": {
+  "supports": 2,
+  "contradicts": 5,
+  "studies": 12,
+  "mixed": 5,
+  "sign_test_p": 0.453125,
+  "weighted_supports": 9,
+  "weighted_contradicts": 21,
+  "discovery": 8,
+  "validation": 7,
+  "second_read_agree": 12,
+  "second_read_n": 15,
+  "second_read_opposite": 0,
+  "vote_fragile": false,
+  "effects": [
+   {
+    "id": "E1",
+    "metric": "standardised mean difference",
+    "value": 0.09,
+    "lo": 0.04,
+    "hi": 0.14,
+    "outcome": "depressive symptoms (CBCL) in year 3, per within-person increase in social media use above person mean in year 2 (cross-lagged \u03b2)",
+    "design": "observational study"
+   },
+   {
+    "id": "E13",
+    "metric": "correlation",
+    "value": 0.08,
+    "lo": 0.01,
+    "hi": 0.15,
+    "outcome": "internalizing symptoms (anxiety/depression), social media time spent, clinical adolescent samples (cross-sectional and longitudinal pooled)",
+    "design": "meta-analysis or systematic review"
+   },
+   {
+    "id": "E15",
+    "metric": "odds ratio",
+    "value": 1.13,
+    "lo": 1.09,
+    "hi": 1.17,
+    "outcome": "depressive symptoms/depression risk, per extra hour of daily social media use (pooled, mostly cross-sectional)",
+    "design": "meta-analysis or systematic review"
+   }
+  ],
+  "effects_found": 3,
+  "pooled": null,
+  "validation_studies": 5,
+  "validation_agrees": false,
+  "direction_discovery": 0.0,
+  "direction_validation": -0.6
+ },
+ "data_test": null,
+ "synthesis": {
+  "verdict": "mixed",
+  "answer": "The evidence leans weakly toward a small positive prospective association, but it is not strong enough to confirm H1. The best lagged evidence is a large ABCD within-person analysis (\u03b2\u22480.07\u20130.09) and a Melbourne cohort. The ABCD sample is aged 9\u201310 at baseline, and the Melbourne report is a news article. The meta-analyses are mostly cross-sectional, so they can't establish independence from baseline depression. The \"against\" items mostly don't test the question, so the vote count (2 for, 5 against) is not informative.",
+  "claims": [
+   {
+    "text": "A large ABCD cohort found that within-person increases in social media use predicted higher depressive symptoms one year later after adjusting for stable between-person differences. Depressive symptoms did not predict later use. The effect is small and the risk of bias is rated some concerns. The cohort starts at ages 9\u201310, so it only partly covers the 13\u201319 population.",
+    "evidence": [
+     "E1",
+     "E8"
+    ]
+   },
+   {
+    "text": "A Melbourne cohort reported that heavy use (over two hours a day) at ages 12\u201318 was linked to a small increase in depressive symptoms a year later, strongest in girls aged 12\u201313. The source is a news report, with high risk of bias and little detail on confounders, and the authors do not claim causation.",
+    "evidence": [
+     "E3"
+    ]
+   },
+   {
+    "text": "The pooled evidence shows small positive associations (r\u22480.08; OR 1.13 per hour per day). It is dominated by cross-sectional designs and doesn't isolate lagged effects or baseline-adjusted effects. The association also varies by region.",
+    "evidence": [
+     "E13",
+     "E15",
+     "E12"
+    ]
+   },
+   {
+    "text": "The contradicting studies do not test the hypothesis. One is cross-sectional and one is a diary study that frames depression as shaping social media experiences. They therefore don't refute H1, but they leave reverse causation plausible.",
+    "evidence": [
+     "E10",
+     "E6"
+    ]
+   }
+  ],
+  "limitations": [
+   "Only one independent prospective cohort (ABCD, reported twice) directly tests the lagged, baseline-adjusted effect, and it covers younger ages.",
+   "The Melbourne evidence is from a news report with high risk of bias.",
+   "Effects are small, rely on self-report, and residual confounding is possible.",
+   "Several meta-analyses were read from the abstract only and pool cross-sectional with longitudinal designs.",
+   "The sign-test vote count is unreliable because many 'against' items did not test the hypothesis."
+  ],
+  "would_change_mind": "Multiple preregistered or peer-reviewed longitudinal cohorts of ages 13\u201319 with baseline depression adjustment showing a consistent lagged effect would move this to supported. A meta-analysis of only lagged, baseline-adjusted estimates with an effect near zero, or evidence that within-person effects vanish with better confounder control, would move it toward refuted.",
+  "unresolved": [],
+  "minor": [
+   "The conclusion repeats the header vote count (2 for, 5 against) without noting that it does not match the evidence table. The table has 3 supporting items (E1, E3, E8), 2 contradicting (E6, E10), 1 neutral (E12) and 2 mixed (E13, E15). Two of the three supporting items (E1 and E8) report the same ABCD study, so the duplication should also be noted. Calling the tally 'not informative' is fair, but the stated numbers are inconsistent.",
+   "E3 says 'experts caution' that the findings are not proof of causation. It does not say the study authors themselves avoid causal claims.",
+   "The limitation says ABCD 'directly tests the lagged, baseline-adjusted effect.' E1 only states adjustment for stable between-person differences and covariates. It does not explicitly mention adjustment for baseline depression."
+  ]
+ },
+ "grade": {
+  "level": 2,
+  "label": "Low",
+  "why": [
+   "best design: meta-analysis or systematic review",
+   "studies disagree (inconsistency)",
+   "held-out evidence disagrees",
+   "same verdict in 3 independent runs"
+  ]
+ },
+ "bias": [
+  {
+   "check": "Source diversity",
+   "ok": true,
+   "detail": "9 different sites among kept evidence"
+  },
+  {
+   "check": "Peer-reviewed share",
+   "ok": true,
+   "detail": "9 of 15 kept sources are papers"
+  },
+  {
+   "check": "Both sides searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches"
+  },
+  {
+   "check": "Contradicting evidence considered",
+   "ok": true,
+   "detail": "5 contradicting source(s)"
+  },
+  {
+   "check": "Commercial sources",
+   "ok": true,
+   "detail": "0 of 15 look like vendor or blog pages"
+  },
+  {
+   "check": "Neutral framing",
+   "ok": true,
+   "detail": "final framing passed the leading-wording check (earlier rounds may have been sent back)"
+  }
+ ],
+ "report": {
+  "references": [
+   {
+    "eid": "E1",
+    "ref": "Jason M Nagata, Christopher D Otmar et al. (2025). Social Media Use and Depressive Symptoms During Early Adolescence. JAMA network open. https://doi.org/10.1001/jamanetworkopen.2025.11704",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12096259/",
+    "verified": true
+   },
+   {
+    "eid": "E2",
+    "ref": "sciencedaily.com (2019). Data show no evidence that teens' social media use predicts depression over time. https://www.sciencedaily.com/releases/2019/01/190130161658.htm",
+    "url": "https://www.sciencedaily.com/releases/2019/01/190130161658.htm",
+    "verified": true
+   },
+   {
+    "eid": "E3",
+    "ref": "abc.net.au (2026). High social media use linked to 'small' increase in depressive symptoms in teens - ABC News. https://www.abc.net.au/news/2026-06-12/social-media-usage-report-poor-wellbeing-in-teens/106786628",
+    "url": "https://www.abc.net.au/news/2026-06-12/social-media-usage-report-poor-wellbeing-in-teens/106786628",
+    "verified": true
+   },
+   {
+    "eid": "E4",
+    "ref": "frontiersin.org (2021). Frontiers. https://www.frontiersin.org/journals/psychiatry/articles/10.3389/fpsyt.2021.641934/full",
+    "url": "https://www.frontiersin.org/journals/psychiatry/articles/10.3389/fpsyt.2021.641934/full",
+    "verified": true
+   },
+   {
+    "eid": "E5",
+    "ref": "publichealth.columbia.edu (2020). Teens' Social Media Use Does Not Raise Risk for Depression: Study. https://www.publichealth.columbia.edu/news/teens-social-media-use-does-not-raise-risk-depression-study",
+    "url": "https://www.publichealth.columbia.edu/news/teens-social-media-use-does-not-raise-risk-depression-study",
+    "verified": true
+   },
+   {
+    "eid": "E6",
+    "ref": "Loes H C Janssen, Patti M Valkenburg et al. (2025). A harsher reality for adolescents with depression on social media. Scientific reports. https://doi.org/10.1038/s41598-025-89762-y",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/40159505/",
+    "verified": true
+   },
+   {
+    "eid": "E7",
+    "ref": "journals.sagepub.com (2019). The Longitudinal Association Between Social-Media Use and Depressive Symptoms Among Adolescents and Young Adults: An Empirical Reply to Twenge et al. (2018) - Taylor Heffer, Marie Good, Owen Daly, Elliott MacDonell, Teena Willoughby, 2019. https://journals.sagepub.com/doi/abs/10.1177/2167702618812727",
+    "url": "https://journals.sagepub.com/doi/abs/10.1177/2167702618812727",
+    "verified": true
+   },
+   {
+    "eid": "E8",
+    "ref": "neurosciencenews.com (2025). More Social Media, More Depression: Study Links Cause and Effect - Neuroscience News. https://neurosciencenews.com/social-media-teen-depression-29115/",
+    "url": "https://neurosciencenews.com/social-media-teen-depression-29115/",
+    "verified": true
+   },
+   {
+    "eid": "E9",
+    "ref": "Oli Ahmed, Erin I Walsh et al. (2024). Social media use, mental health and sleep: A systematic review with meta-analyses. Journal of affective disorders. https://doi.org/10.1016/j.jad.2024.08.193",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39242043/",
+    "verified": true
+   },
+   {
+    "eid": "E10",
+    "ref": "ELENITA C. TAN (2026). Psychological Implications of Social Media Engagement: A Comprehensive Analysis of Depression, Anxiety, and SelfEsteem Among Youth. International Journal of Drug Delivery Technology. https://doi.org/10.25258/ijddt.16.62s.191",
+    "url": "https://doi.org/10.25258/ijddt.16.62s.191",
+    "verified": true
+   },
+   {
+    "eid": "E11",
+    "ref": "Naila Saleem, Paul Young et al. (2024). Exploring the Relationship Between Social Media Use and Symptoms of Depression and Anxiety Among Children and Adolescents: A Systematic Narrative Review. Cyberpsychology, behavior and social networking. https://doi.org/10.1089/cyber.2023.0456",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39446668/",
+    "verified": true
+   },
+   {
+    "eid": "E12",
+    "ref": "Sakshi Ghai, Luisa Fassi et al. (2021). Lack of sample diversity in research on adolescent depression and social media use: a scoping review and meta-analysis. https://doi.org/10.31234/osf.io/s7juz",
+    "url": "https://doi.org/10.31234/osf.io/s7juz",
+    "verified": true
+   },
+   {
+    "eid": "E13",
+    "ref": "Luisa Fassi, Kirsten Thomas et al. (2024). Social Media Use and Internalizing Symptoms in Clinical and Community Adolescent Samples: A Systematic Review and Meta-Analysis. JAMA pediatrics. https://doi.org/10.1001/jamapediatrics.2024.2078",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/38913335/",
+    "verified": true
+   },
+   {
+    "eid": "E14",
+    "ref": "Candice L Odgers, Michaeline R Jensen (2020). Annual Research Review: Adolescent mental health in the digital age: facts, fears, and future directions. Journal of child psychology and psychiatry, and allied disciplines. https://doi.org/10.1111/jcpp.13190",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/31951670/",
+    "verified": true
+   },
+   {
+    "eid": "E15",
+    "ref": "Mingli Liu, Kimberly E Kamper-DeMarco et al. (2022). Time Spent on Social Media and Risk of Depression in Adolescents: A Dose-Response Meta-Analysis. International journal of environmental research and public health. https://doi.org/10.3390/ijerph19095164",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35564559/",
+    "verified": true
+   }
+  ],
+  "flow": {
+   "identified": 16,
+   "unreadable": 0,
+   "not relevant": 1,
+   "failed a check": 0,
+   "included": 15,
+   "independent studies": 12,
+   "abstract only": 5
+  },
+  "validator_passed": 47,
+  "validator_flagged": 13,
+  "fix_rounds": 0
+ },
+ "log": [
+  {
+   "t": 27.2,
+   "what": "searched",
+   "queries_for": [
+    "social media use adolescent depression longitudinal",
+    "teen social media time depressive symptoms risk",
+    "social media reduction experiment mental health adolescents"
+   ],
+   "queries_against": [
+    "social media adolescent depression no causal evidence",
+    "depression predicts social media use reverse causation teens",
+    "social media wellbeing small effect size meta-analysis"
+   ],
+   "scholarly": [
+    "social media adolescent depression longitudinal",
+    "social media depression causal meta-analysis youth"
+   ],
+   "n": 16
+  },
+  {
+   "t": 47.8,
+   "what": "effect pass",
+   "looked": 10,
+   "found": 1
+  }
+ ],
+ "done": true,
+ "search_rounds": 1,
+ "secs": 77.0,
+ "model_calls": 121,
+ "stability": {
+  "runs": [
+   {
+    "id": "20261202-181217-368d",
+    "verdict": "mixed",
+    "certainty": "Low",
+    "overlap": 1.0
+   },
+   {
+    "id": "20261202-181217-70c0",
+    "verdict": "mixed",
+    "certainty": "Low",
+    "overlap": 0.23
+   },
+   {
+    "id": "20261202-181217-5c9b",
+    "verdict": "mixed",
+    "certainty": "Very low",
+    "overlap": 0.23
+   }
+  ],
+  "same_verdict": 3,
+  "finished": 3,
+  "stable": true
+ },
+ "short": "Social media and teen depression"
+}

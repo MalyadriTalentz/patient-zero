@@ -1,0 +1,2095 @@
+{
+ "id": "20261202-181442-5c82",
+ "question": "Do statins reduce all-cause mortality in adults without cardiovascular disease?",
+ "started": "2026-12-02T18:14:42+05:30",
+ "models": {
+  "lead": "claude-sonnet-5-5",
+  "reader": "claude-haiku-5-5",
+  "blind_reader": "claude-sonnet-5-5",
+  "reviewer": "openai/gpt-oss-120b + claude-opus-5-5"
+ },
+ "has_data": false,
+ "tools": [
+  {
+   "key": "frame",
+   "name": "Frame hypotheses",
+   "what": "Turn the question into H1/H0, definitions and what would refute it",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "web_search",
+   "name": "Web search",
+   "what": "Find sources on the open web",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "scholar",
+   "name": "Scholarly search",
+   "what": "Find peer-reviewed papers (OpenAlex): DOIs, years, citation counts",
+   "on": true,
+   "why": "causal question: peer-reviewed studies needed"
+  },
+  {
+   "key": "pubmed",
+   "name": "PubMed + PMC full text",
+   "what": "Biomedical literature via NCBI's API: indexed study designs, retraction flags, open full text",
+   "on": true,
+   "why": "health or life-science question: PubMed has the trials and reviews, with indexed study designs"
+  },
+  {
+   "key": "counter",
+   "name": "Counter-evidence search",
+   "what": "Search for evidence AGAINST the hypothesis (anti-confirmation bias)",
+   "on": true,
+   "why": "always: searching only for support is confirmation bias"
+  },
+  {
+   "key": "read",
+   "name": "Read, quote, re-read blind",
+   "what": "Every quote checked on the page by code; stance re-read blind by a second model",
+   "on": true,
+   "why": "always: every source is opened and quoted"
+  },
+  {
+   "key": "trace",
+   "name": "Trace statistics",
+   "what": "Follow numeric claims back to their origin (Patient Zero)",
+   "on": true,
+   "why": "numbers will be cited: trace them to their origin"
+  },
+  {
+   "key": "doi",
+   "name": "Verify citations",
+   "what": "Every DOI exists and matches its title (Crossref); retracted papers excluded",
+   "on": true,
+   "why": "scholarly sources have DOIs to verify"
+  },
+  {
+   "key": "holdout",
+   "name": "Hold-out validation set",
+   "what": "Keep some evidence unseen, then test the conclusion on it",
+   "on": true,
+   "why": "needs 4+ sources: decided after search"
+  },
+  {
+   "key": "signtest",
+   "name": "Meta-analysis + vote count",
+   "what": "Pools effect sizes that share a measure and outcome (random effects, I\u00b2, leave-one-out); vote count otherwise",
+   "on": true,
+   "why": "needs evidence with a direction: decided after reading"
+  },
+  {
+   "key": "data",
+   "name": "Analyse your data",
+   "what": "Configure and run a statistical test on an uploaded CSV",
+   "on": false,
+   "why": "not needed for this question"
+  },
+  {
+   "key": "review",
+   "name": "Independent peer review",
+   "what": "Two reviewers that did not write it: an open model on Groq and a different Claude model",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "grade",
+   "name": "Grade certainty",
+   "what": "GRADE-style certainty from study designs, consistency and validation",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "bias",
+   "name": "Bias audit + risk of bias",
+   "what": "Per-study risk-of-bias checklist; source diversity, balance, commercial sources, framing",
+   "on": true,
+   "why": "always"
+  }
+ ],
+ "stages": [
+  {
+   "key": "frame",
+   "title": "Frame the question",
+   "status": "done",
+   "detail": "Statin use lowers all-cause mortality versus placebo or no statin in adults without prior cardiovascular disease.",
+   "rounds": 0,
+   "t": 13.4
+  },
+  {
+   "key": "search",
+   "title": "Search for and against",
+   "status": "done",
+   "detail": "16 sources \u00b7 8 papers \u00b7 4 from counter-searches",
+   "rounds": 0,
+   "t": 29.0
+  },
+  {
+   "key": "read",
+   "title": "Read and quote every source",
+   "status": "done",
+   "detail": "6 of 16 sources kept \u00b7 every kept quote verified on the source",
+   "rounds": 0,
+   "t": 43.3
+  },
+  {
+   "key": "trace",
+   "title": "Trace statistics to their origin",
+   "status": "done",
+   "detail": "2 statistics traced",
+   "rounds": 0,
+   "t": 59.7
+  },
+  {
+   "key": "analysis",
+   "title": "Hold out a validation set; test the hypothesis",
+   "status": "done",
+   "detail": "1 for \u00b7 2 against \u00b7 sign test p = 1 \u00b7 3 held out",
+   "rounds": 0,
+   "t": 63.6
+  },
+  {
+   "key": "synthesis",
+   "title": "Synthesize from the discovery set",
+   "status": "done",
+   "detail": "H1 insufficient",
+   "rounds": 0,
+   "t": 83.0
+  }
+ ],
+ "validator": [
+  {
+   "stage": "frame",
+   "check": "Falsifiable, with H0",
+   "ok": true,
+   "detail": "H1 can be refuted and H0 is its negation",
+   "severity": "ok",
+   "fix": "",
+   "t": 6.7
+  },
+  {
+   "stage": "frame",
+   "check": "Searches both sides",
+   "ok": true,
+   "detail": "3 counter-evidence queries planned",
+   "severity": "ok",
+   "fix": "",
+   "t": 6.7
+  },
+  {
+   "stage": "frame",
+   "check": "Neutral wording",
+   "ok": true,
+   "detail": "no loaded or leading terms",
+   "severity": "ok",
+   "fix": "",
+   "t": 13.4
+  },
+  {
+   "stage": "frame",
+   "check": "Testable",
+   "ok": true,
+   "detail": "H1 can be tested with evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 13.4
+  },
+  {
+   "stage": "search",
+   "check": "Paper index",
+   "ok": false,
+   "detail": "OpenAlex unavailable (HTTP 429): used Crossref's search instead",
+   "severity": "minor",
+   "fix": "fallback index; fewer abstracts",
+   "t": 29.0
+  },
+  {
+   "stage": "search",
+   "check": "Counter-evidence searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches",
+   "severity": "ok",
+   "fix": "",
+   "t": 29.0
+  },
+  {
+   "stage": "search",
+   "check": "Enough sources",
+   "ok": true,
+   "detail": "16 sources (8 papers, 8 web)",
+   "severity": "ok",
+   "fix": "",
+   "t": 29.0
+  },
+  {
+   "stage": "evidence",
+   "check": "S2 readable",
+   "ok": false,
+   "detail": "jamanetwork.com: could not read the source",
+   "severity": "minor",
+   "fix": "not used",
+   "t": 32.5
+  },
+  {
+   "stage": "evidence",
+   "check": "S7 readable",
+   "ok": false,
+   "detail": "scilit.com: could not read the source",
+   "severity": "minor",
+   "fix": "not used",
+   "t": 33.6
+  },
+  {
+   "stage": "evidence",
+   "check": "S4 quote on source",
+   "ok": true,
+   "detail": "aafp.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 33.6
+  },
+  {
+   "stage": "evidence",
+   "check": "S4 design strength",
+   "ok": false,
+   "detail": "aafp.org: news/blog evidence for a causal question",
+   "severity": "minor",
+   "fix": "down-weighted in grading",
+   "t": 33.6
+  },
+  {
+   "stage": "evidence",
+   "check": "S3 readable",
+   "ok": false,
+   "detail": "ncbi.nlm.nih.gov: could not read the source",
+   "severity": "minor",
+   "fix": "not used",
+   "t": 34.6
+  },
+  {
+   "stage": "evidence",
+   "check": "S6 quote on source",
+   "ok": true,
+   "detail": "thennt.com: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.1
+  },
+  {
+   "stage": "evidence",
+   "check": "S8 quote on source",
+   "ok": true,
+   "detail": "cmaj.ca: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.6
+  },
+  {
+   "stage": "evidence",
+   "check": "S10 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.6
+  },
+  {
+   "stage": "citations",
+   "check": "S10 DOI verified",
+   "ok": true,
+   "detail": "10.1136/heartjnl-2021-320154: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 37.7
+  },
+  {
+   "stage": "evidence",
+   "check": "S11 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 38.1
+  },
+  {
+   "stage": "evidence",
+   "check": "S1 readable",
+   "ok": false,
+   "detail": "jvascsurg.org: could not read the source",
+   "severity": "minor",
+   "fix": "not used",
+   "t": 38.6
+  },
+  {
+   "stage": "evidence",
+   "check": "S9 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 38.6
+  },
+  {
+   "stage": "citations",
+   "check": "S11 DOI verified",
+   "ok": true,
+   "detail": "10.1016/j.ahj.2018.12.007: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 39.0
+  },
+  {
+   "stage": "evidence",
+   "check": "S5 quote on source",
+   "ok": true,
+   "detail": "jamanetwork.com: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 39.1
+  },
+  {
+   "stage": "evidence",
+   "check": "S5 numbers in summary",
+   "ok": false,
+   "detail": "jamanetwork.com: the summary stated a number the source doesn't",
+   "severity": "major",
+   "fix": "summary replaced by the verified quote",
+   "t": 39.1
+  },
+  {
+   "stage": "evidence",
+   "check": "S14 quote on source",
+   "ok": false,
+   "detail": "doi.org: quote not found: evidence excluded",
+   "severity": "major",
+   "fix": "excluded from synthesis",
+   "t": 39.7
+  },
+  {
+   "stage": "citations",
+   "check": "S9 DOI verified",
+   "ok": true,
+   "detail": "10.1001/jamainternmed.2020.6084: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 39.7
+  },
+  {
+   "stage": "citations",
+   "check": "S5 DOI verified",
+   "ok": true,
+   "detail": "10.1001/jama.2022.12138: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 40.1
+  },
+  {
+   "stage": "evidence",
+   "check": "S13 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 40.2
+  },
+  {
+   "stage": "evidence",
+   "check": "S15 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 40.2
+  },
+  {
+   "stage": "citations",
+   "check": "S14 DOI verified",
+   "ok": true,
+   "detail": "10.21203/rs.3.rs-1778525/v1: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 40.6
+  },
+  {
+   "stage": "evidence",
+   "check": "S12 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 40.7
+  },
+  {
+   "stage": "citations",
+   "check": "S13 DOI verified",
+   "ok": true,
+   "detail": "10.1016/S0140-6736(14)61368-4: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 41.4
+  },
+  {
+   "stage": "citations",
+   "check": "S15 DOI verified",
+   "ok": true,
+   "detail": "10.1136/bmj-2021-069116: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 41.5
+  },
+  {
+   "stage": "evidence",
+   "check": "S16 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 42.2
+  },
+  {
+   "stage": "citations",
+   "check": "S12 DOI verified",
+   "ok": true,
+   "detail": "10.3389/fcvm.2022.903481: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 42.2
+  },
+  {
+   "stage": "citations",
+   "check": "S16 DOI verified",
+   "ok": true,
+   "detail": "10.3389/fcvm.2024.1308695: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 43.2
+  },
+  {
+   "stage": "trace",
+   "check": "S4 statistic traced",
+   "ok": false,
+   "detail": "\u201cUSPSTF: 0.4% fewer statin patients died than placebo (NNT=25\u201d: Blocked at page 2",
+   "severity": "minor",
+   "fix": "down-weighted: the number's origin could not be confirmed",
+   "t": 59.7
+  },
+  {
+   "stage": "trace",
+   "check": "S5 statistic traced",
+   "ok": false,
+   "detail": "\u201cAll-cause mortality RR 0.92 (95% CI 0.87 to 0.98) for statin\u201d: Evidence stops: no source given on page 1",
+   "severity": "major",
+   "fix": "down-weighted: the number's origin could not be confirmed",
+   "t": 59.7
+  },
+  {
+   "stage": "evidence",
+   "check": "E5 stance needs context",
+   "ok": false,
+   "detail": "reader said 'supports'; the quote alone reads as 'neutral'",
+   "severity": "minor",
+   "fix": "kept; shown on the evidence card",
+   "t": 61.5
+  },
+  {
+   "stage": "evidence",
+   "check": "E6 stance needs context",
+   "ok": false,
+   "detail": "reader said 'supports'; the quote alone reads as 'neutral'",
+   "severity": "minor",
+   "fix": "kept; shown on the evidence card",
+   "t": 61.5
+  },
+  {
+   "stage": "evidence",
+   "check": "Blind second read",
+   "ok": true,
+   "detail": "4 of 6 stances confirmed by a second model that saw only the quotes; 0 opposite",
+   "severity": "ok",
+   "fix": "",
+   "t": 61.5
+  },
+  {
+   "stage": "analysis",
+   "check": "Independent studies",
+   "ok": false,
+   "detail": "E1, E6 report the same study (CTT meta-analysis of 22 statin-vs-control trials (>130,000 participant)",
+   "severity": "minor",
+   "fix": "counted once; kept on the same side of the hold-out split",
+   "t": 63.6
+  },
+  {
+   "stage": "analysis",
+   "check": "Independent studies",
+   "ok": false,
+   "detail": "E2, E3, E5 report the same study (Meta-analysis of randomized statin trials in primary prevention / low-)",
+   "severity": "minor",
+   "fix": "counted once; kept on the same side of the hold-out split",
+   "t": 63.6
+  },
+  {
+   "stage": "analysis",
+   "check": "Validation set held out",
+   "ok": true,
+   "detail": "3 discovery \u00b7 3 held out, unseen by the synthesis",
+   "severity": "ok",
+   "fix": "",
+   "t": 63.6
+  },
+  {
+   "stage": "analysis",
+   "check": "Sign test (vote count)",
+   "ok": true,
+   "detail": "1 studies support vs 2 contradict (each study counted once) \u00b7 exact two-sided p = 1 \u00b7 direction only: ignores effect size and study size",
+   "severity": "ok",
+   "fix": "",
+   "t": 63.6
+  },
+  {
+   "stage": "analysis",
+   "check": "Vote count sensitivity",
+   "ok": false,
+   "detail": "removing one study changes which side leads",
+   "severity": "minor",
+   "fix": "",
+   "t": 63.6
+  },
+  {
+   "stage": "analysis",
+   "check": "Meta-analysis",
+   "ok": false,
+   "detail": "0 primary study states an effect size with a 95% CI: nothing to pool; 2 published meta-analysis estimate(s) shown as reported",
+   "severity": "minor",
+   "fix": "effect sizes shown as reported; vote count for direction",
+   "t": 63.6
+  },
+  {
+   "stage": "synthesis",
+   "check": "Numbers match cited evidence (round 1)",
+   "ok": true,
+   "detail": "every number in every claim is in the evidence it cites",
+   "severity": "ok",
+   "fix": "",
+   "t": 72.1
+  },
+  {
+   "stage": "synthesis",
+   "check": "Verdict matches the counts; limits stated (round 1)",
+   "ok": true,
+   "detail": "label agrees with the evidence counts and limitations are stated",
+   "severity": "ok",
+   "fix": "",
+   "t": 72.1
+  },
+  {
+   "stage": "synthesis",
+   "check": "Every claim cited (round 1)",
+   "ok": true,
+   "detail": "all claims cite verified evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 72.1
+  },
+  {
+   "stage": "review",
+   "check": "Peer review (round 1) \u00b7 claude-opus-5-5",
+   "ok": false,
+   "detail": "The sources are not independent. E1's low-risk null finding comes from the same CTT 22-trial dataset summarised in E6. Counting them as separate sources, or saying they conflict, overstates how much independent evidence ",
+   "severity": "minor",
+   "fix": "noted as a limitation",
+   "t": 83.0
+  },
+  {
+   "stage": "review",
+   "check": "Peer review (round 1) \u00b7 claude-opus-5-5",
+   "ok": false,
+   "detail": "E6's sample size is inconsistent: the table metadata gives n=174,149, while the summary says about 134,537 participants. The conclusion does not note or resolve this.",
+   "severity": "minor",
+   "fix": "noted as a limitation",
+   "t": 83.0
+  },
+  {
+   "stage": "review",
+   "check": "Peer review (round 1) \u00b7 claude-opus-5-5",
+   "ok": false,
+   "detail": "The USPSTF pooled result in E1 (0.4% absolute reduction, NNT 250) points toward H1, but it is only a secondhand figure from a blocked page. The answer summary describes the primary-prevention sources only as showing 'no ",
+   "severity": "minor",
+   "fix": "noted as a limitation",
+   "t": 83.0
+  },
+  {
+   "stage": "validation",
+   "check": "Conclusion holds on held-out evidence",
+   "ok": false,
+   "detail": "only 1 held-out study: too few to test the conclusion",
+   "severity": "minor",
+   "fix": "reported as not testable",
+   "t": 83.0
+  },
+  {
+   "stage": "grade",
+   "check": "Certainty graded",
+   "ok": true,
+   "detail": "Very low: best design: meta-analysis or systematic review; the evidence found doesn't directly answer the question; a key statistic couldn't be traced to its origin",
+   "severity": "ok",
+   "fix": "",
+   "t": 83.0
+  },
+  {
+   "stage": "bias",
+   "check": "Source diversity",
+   "ok": true,
+   "detail": "4 different sites among kept evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 83.0
+  },
+  {
+   "stage": "bias",
+   "check": "Peer-reviewed share",
+   "ok": true,
+   "detail": "3 of 6 kept sources are papers",
+   "severity": "ok",
+   "fix": "",
+   "t": 83.0
+  },
+  {
+   "stage": "bias",
+   "check": "Both sides searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches",
+   "severity": "ok",
+   "fix": "",
+   "t": 83.0
+  },
+  {
+   "stage": "bias",
+   "check": "Contradicting evidence considered",
+   "ok": true,
+   "detail": "2 contradicting source(s)",
+   "severity": "ok",
+   "fix": "",
+   "t": 83.0
+  },
+  {
+   "stage": "bias",
+   "check": "Commercial sources",
+   "ok": true,
+   "detail": "0 of 6 look like vendor or blog pages",
+   "severity": "ok",
+   "fix": "",
+   "t": 83.0
+  },
+  {
+   "stage": "bias",
+   "check": "Neutral framing",
+   "ok": true,
+   "detail": "final framing passed the leading-wording check (earlier rounds may have been sent back)",
+   "severity": "ok",
+   "fix": "",
+   "t": 83.0
+  },
+  {
+   "stage": "stability",
+   "check": "Same verdict on repeat runs",
+   "ok": false,
+   "detail": "1 of 3 independent runs reached 'insufficient' (others: mixed, mixed)",
+   "severity": "major",
+   "fix": "certainty downgraded",
+   "t": 83.0
+  }
+ ],
+ "sources": [
+  {
+   "kind": "web",
+   "url": "https://www.jvascsurg.org/article/S0741-5214(11)00083-8/fulltext",
+   "title": "Statins and All-Cause Mortality in High-Risk Primary Prevention: A Meta-analysis of 11 Randomized Controlled Trials Involving 65,229 Participants - Journal of Vascular Surgery",
+   "snippet": "**Use of statins in this high-risk primary prevention setting was not associated with a statistically significant reduction (RR, 0.91; 95% CI, 0.83-1....",
+   "found_by": "for",
+   "id": "S1",
+   "site": "jvascsurg.org",
+   "round": 1,
+   "published": "",
+   "via": "could not open (HTTP 403)"
+  },
+  {
+   "kind": "web",
+   "url": "https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/416105",
+   "title": "Statins and All-Cause Mortality in High-Risk Primary Prevention: A Meta-analysis of 11 Randomized Controlled Trials Involving 65 229 Participants",
+   "snippet": "The use of statins in this high-risk primary prevention setting was not associated with a statistically significant reduction (risk ratio, 0.91; 95% c...",
+   "found_by": "against",
+   "id": "S2",
+   "site": "jamanetwork.com",
+   "round": 1,
+   "published": "",
+   "via": "could not open (HTTP 403)"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.ncbi.nlm.nih.gov/books/NBK79699/",
+   "title": "Statins and all-cause mortality in high-risk primary prevention: a meta-analysis of 11 randomized controlled trials involving 65229 participants - Database of Abstracts of Reviews of Effects (DARE): Quality-assessed Reviews - NCBI Bookshelf",
+   "snippet": "The authors concluded that **statin therapy for an average period of 3.7 years did not significantly reduce all-cause mortality in a high-risk primary...",
+   "found_by": "for",
+   "id": "S3",
+   "site": "ncbi.nlm.nih.gov",
+   "round": 1,
+   "published": "",
+   "via": "could not open (page has almost no text (it may need JavaScript))"
+  },
+  {
+   "kind": "web",
+   "url": "https://aafp.org/afp/2017/1101/od1.html",
+   "title": "Statins in Persons at Low Risk of Cardiovascular Disease",
+   "snippet": "The CTT meta-analysis, which included 22 trials with more than 130,000 patients, **showed no statistically significant mortality benefit from statins ...",
+   "found_by": "against",
+   "id": "S4",
+   "site": "aafp.org",
+   "round": 1,
+   "published": "",
+   "via": "saved copy (saved copy (live, fetched 2026-12-02 17:58), fetched 2026-12-02 17:58)"
+  },
+  {
+   "kind": "web",
+   "url": "https://jamanetwork.com/journals/jama/fullarticle/2795522",
+   "title": "Statin Use for the Primary Prevention of Cardiovascular Disease in Adults: Updated Evidence Report and Systematic Review for the US Preventive Services Task Force.",
+   "snippet": "Statins, vs placebo or no statin, were associated with decreased risk of all-cause mortality (18 trials, n = 85 186; RR, 0.92 [95% CI, 0.87 to 0.98] a...",
+   "found_by": "for",
+   "id": "S5",
+   "site": "jamanetwork.com",
+   "round": 1,
+   "published": "",
+   "retracted": false,
+   "year": 2022,
+   "doi": "https://doi.org/10.1001/jama.2022.12138",
+   "authors": [
+    "Roger Chou",
+    "Amy Cantor",
+    "Tracy Dana"
+   ],
+   "venue": "JAMA",
+   "kind_note": "abstract only",
+   "via": "abstract via OpenAlex (page: HTTP 403)",
+   "doi_check": {
+    "doi": "10.1001/jama.2022.12138",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Statin Use for the Primary Prevention of Cardiovascular Disease in Adults",
+    "year": 2022,
+    "journal": "JAMA",
+    "retracted": false
+   }
+  },
+  {
+   "kind": "web",
+   "url": "https://thennt.com/nnt/statins-persons-low-risk-cardiovascular-disease/",
+   "title": "Statins in Persons at Low Risk of Cardiovascular Disease",
+   "snippet": "This could be because of underpowered trials (i.e., insufficient numbers of low-risk patients included). ",
+   "found_by": "against",
+   "id": "S6",
+   "site": "thennt.com",
+   "round": 1,
+   "published": "",
+   "via": "live"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.scilit.com/publications/50a1158dd0d529ee8364efc0f3db8c90",
+   "title": "Statins for primary prevention of cardiovascular disease",
+   "snippet": "Data from the Cholesterol Treatment Trialists' Collaborators demonstrated a 9% [relative risk (RR) 0.91, 95% confidence interval (CI) 0.85-0.97] reduc...",
+   "found_by": "for",
+   "id": "S7",
+   "site": "scilit.com",
+   "round": 1,
+   "published": "",
+   "via": "could not open (page has almost no text (it may need JavaScript))"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.cmaj.ca/content/183/16/e1189",
+   "title": "Efficacy of statins for primary prevention in people at low cardiovascular risk: a meta-analysis",
+   "snippet": "**Indirect comparisons between high- and low-potency statins did not show a significant difference in the risk of all-cause mortality** (RR for high- ...",
+   "found_by": "against",
+   "id": "S8",
+   "site": "cmaj.ca",
+   "round": 1,
+   "published": "2011-11-07",
+   "via": "live"
+  },
+  {
+   "title": "Evaluation of Time to Benefit of Statins for the Primary Prevention of Cardiovascular Events in Adults Aged 50 to 75 Years: A Meta-analysis.",
+   "year": 2021,
+   "doi": "https://doi.org/10.1001/jamainternmed.2020.6084",
+   "pmid": "33196766",
+   "pmcid": "PMC7670393",
+   "venue": "JAMA internal medicine",
+   "authors": [
+    "Lindsey C Yourman",
+    "Irena S Cenzer",
+    "W John Boscardin"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/33196766/",
+   "oa_url": "",
+   "abstract": "Guidelines recommend targeting preventive interventions toward older adults whose life expectancy is greater than the intervention's time to benefit (TTB). The TTB for statin therapy is unknown. To conduct a survival meta-analysis of randomized clinical trials of statins to determine the TTB for prevention of a first major adverse cardiovascular event (MACE) in adults aged 50 to 75 years. Studies were identified from previously published systematic reviews (Cochrane Database of Systematic Reviews and US Preventive Services Task Force) and a search of MEDLINE and Google Scholar for subsequently published studies until February 1, 2020. Randomized clinical trials of statins for primary prevention focusing on older adults (mean age >55 years). Two authors independently abstracted survival data for the control and intervention groups. Weibull survival curves were fit, and a random-effects model was used to estimate pooled absolute risk reductions (ARRs) between control and intervention groups each year. Markov chain Monte Carlo methods were applied to determine time to ARR thresholds. The primary outcome was time to ARR thresholds (0.002, 0.005, and 0.010) for a first MACE, as defined by each trial. There were broad similarities in the definition of MACE across trials, with all trials including myocardial infarction and cardiovascular mortality. Eight trials randomizing 65 383 adults (66.3% men) were identified. The mean age ranged from 55 to 69 years old and the mean length of follow-up ranged from 2 to 6 years. Only 1 of 8 studies showed that statins decreased all-cause mortality. The meta-analysis results suggested that 2.5 (95% CI, 1.7-3.4) years were needed to avoid 1 MACE for 100 patients treated with a statin. To prevent 1 MACE for 200 patients treated (ARR = 0.005), the TTB was 1.3 (95% CI, 1.0-1.7) years, whereas the TTB to avoid 1 MACE for 500 patients treated (ARR = 0.002) was 0.8 (95% CI, 0.5-1.0) years. These findings suggest that treating 100 adults (aged 50-75 years) without known cardiovascular disease with a statin for 2.5 years prevented 1 MACE in 1 adult. Statins may help to prevent a first MACE in adults aged 50 to 75 years old if they have a life expectancy of at least 2.5 years. There is no evidence of a mortality benefit.",
+   "pub_types": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ],
+   "indexed_design": "meta-analysis or systematic review",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S9",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1001/jamainternmed.2020.6084",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Evaluation of Time to Benefit of Statins for the Primary Prevention of Cardiovascular Events in Adults Aged 50 to 75 Years",
+    "year": 2021,
+    "journal": "JAMA Internal Medicine",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Aspirin and statin therapy for primary prevention of cardiovascular disease in older adults",
+   "year": 2021,
+   "doi": "https://doi.org/10.1136/heartjnl-2021-320154",
+   "cites": 18,
+   "type": "journal-article",
+   "venue": "Heart",
+   "authors": [
+    "Sophie Montgomery",
+    "Michael D Miedema",
+    "John A Dodson"
+   ],
+   "url": "https://doi.org/10.1136/heartjnl-2021-320154",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "The value of primary preventative therapies for cardiovascular disease (CVD) in older adults (age \u226575 years) is less certain than in younger patients. There is a lack of quality evidence in older adults due to underenrolment in pivotal trials. While aspirin is no longer recommended for routine use in primary prevention of CVD in older adults, statins may be efficacious. However, it is unclear which patient subgroups may benefit most, and guidelines differ between expert panels. Three relevant geriatric conditions (cognitive impairment, functional impairment and polypharmacy) may influence therapeutic decision making; for example, baseline frailty may affect statin efficacy, and some have advocated for deprescription in this scenario. Evidence regarding statins and incident functional decline are mixed, and vigilance for adverse effects is important, especially in the setting of polypharmacy. However, aspirin has not been shown to affect incident cognitive or functional decline, and its lack of efficacy extends to patients with baseline cognitive impairment or frailty. Ultimately, the utility of primary preventative therapies for CVD in older adults depends on potential lifetime benefit. Rather than basing treatment decisions on absolute risk alone, consideration of comorbidities, polypharmacy and life expectancy should play a significant role in decision making. Coronary calcium score and new tools for risk stratification validated in older adults that account for the competing risk of death may aid in evaluating potential benefits. Given the complexity of therapeutic decisions in this context, shared decision making provides an important framework.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S10",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1136/heartjnl-2021-320154",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Aspirin and statin therapy for primary prevention of cardiovascular disease in older adults",
+    "year": 2021,
+    "journal": "Heart",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Comparative effectiveness and safety of statins as a class and of specific statins for primary prevention of cardiovascular disease: A systematic review, meta-analysis, and network meta-analysis of randomized trials with 94,283 participants.",
+   "year": 2019,
+   "doi": "https://doi.org/10.1016/j.ahj.2018.12.007",
+   "pmid": "30716508",
+   "pmcid": "",
+   "venue": "American heart journal",
+   "authors": [
+    "Henock G Yebyo",
+    "H\u00e9l\u00e8ne E Aschmann",
+    "Marco Kaufmann"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/30716508/",
+   "oa_url": "",
+   "abstract": "The current guidelines of statins for primary cardiovascular disease (CVD) prevention were based on results from systematic reviews and meta-analyses that suffer from limitations. We searched in PubMed for existing systematic reviews and individual open-label or double-blinded randomized controlled trials that compared a statin with a placebo or another, which were published in English until January 01, 2018. We performed a random-effect pairwise meta-analysis of all statins as a class and network meta-analysis for the specific statins on different benefit and harm outcomes. In the pairwise meta-analyses, statins as a class showed statistically significant risk reductions on non-fatal MI (risk ratio [RR] 0.62, 95% CI 0.53-0.72), CVD mortality (RR 0.80, 0.71-0.91), all-cause mortality (RR 0.89, 0.85-0.93), non-fatal stroke (RR 0.83, 0.75-0.92), unstable angina (RR 0.75, 0.63-0.91), and composite major cardiovascular events (RR 0.74, 0.67-0.81). Statins increased statistically significantly relative and absolute risks of myopathy (RR 1.08, 1.01-1.15; Risk difference [RD] 13, 2-24 per 10,000 person-years); renal dysfunction (RR 1.12, 1.00-1.26; RD 16, 0-36 per 10,000 person-years); and hepatic dysfunction (RR 1.16, 1.02-1.31; RD 8, 1-16 per 10,000 person-years). The drug-level network meta-analyses showed that atorvastatin and rosuvastatin were most effective in reducing CVD events while atorvastatin appeared to have the best safety profile. All statins showed statistically significant risk reduction of CVD and all-cause mortality in primary prevention populations while increasing the risk for some harm risks. However, the benefit-harm profile differed by statin type. A quantitative assessment of the benefit-harm balance is thus needed since meta-analyses alone are insufficient to inform whether statins provide net benefit.",
+   "pub_types": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review",
+    "Network Meta-Analysis"
+   ],
+   "indexed_design": "meta-analysis or systematic review",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S11",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1016/j.ahj.2018.12.007",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Comparative effectiveness and safety of statins as a class and of specific statins for primary prevention of cardiovascular disease: A systematic review, meta-analysis, and network meta-analysis of randomized trials with 94,283 participants",
+    "year": 2019,
+    "journal": "American Heart Journal",
+    "retracted": false
+   }
+  },
+  {
+   "title": "U-Shaped Relationship of Non-HDL Cholesterol With All-Cause and Cardiovascular Mortality in Men Without Statin Therapy",
+   "year": 2022,
+   "doi": "https://doi.org/10.3389/fcvm.2022.903481",
+   "cites": 28,
+   "type": "journal-article",
+   "venue": "Frontiers in Cardiovascular Medicine",
+   "authors": [
+    "Rui-Xiang Zeng",
+    "Jun-Peng Xu",
+    "Yong-Jie Kong"
+   ],
+   "url": "https://doi.org/10.3389/fcvm.2022.903481",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Background Non-HDL-C is well established causal risk factor for the progression of atherosclerotic cardiovascular disease. However, there remains a controversial pattern of how non-HDL-C relates to all-cause and cardiovascular mortality, and the concentration of non-HDL-C where the risk of mortality is lowest is not defined. Methods A population-based cohort study using data from the National Health and Nutrition Examination Survey (NHANES) from 1999 to 2014. Male participants without statin therapy were divided into the six groups according to non-HDL-C levels (&amp;lt;100, 100\u2013129, 130\u2013159, 160\u2013189, 190\u2013219, \u2265220 mg/dl). Multivariable Cox proportional hazards models were conducted with a hazard ratio (HR) and corresponding 95% confidence interval (CI). To further explore the relationship between non-HDL-C and mortality, Kaplan\u2013Meier survival curves, restricted cubic spline curves, and subgroup analysis were performed. Results Among 12,574 individuals (average age 44.29 \u00b1 16.37 years), 1,174(9.34%) deaths during a median follow-up 98.38 months. Both low and high non-HDL-C levels were significantly associated with increased risk of all-cause and cardiovascular mortality, indicating a U-shaped association. Threshold values were detected at 144 mg/dl for all-cause mortality and 142 mg/dl for cardiovascular mortality. Below the threshold, per 30 mg/dl increase in non-HDL-C reduced a 28 and 40% increased risk of all-cause ( p &amp;lt; 0.0001) and cardiovascular mortality ( p = 0.0037), respectively. Inversely, above the threshold, per 30 mg/dl increase in non-HDL-C accelerated risk of both all-cause mortality (HR 1.11, 95% CI 1.03\u20131.20, p = 0.0057) and cardiovascular mortality (HR 1.30, 95% CI 1.09\u20131.54, p = 0.0028). Conclusions Non-HDL-C was U-shaped related to all-cause and cardiovascular mortality among men without statin therapy.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S12",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.3389/fcvm.2022.903481",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "U-Shaped Relationship of Non-HDL Cholesterol With All-Cause and Cardiovascular Mortality in Men Without Statin Therapy",
+    "year": 2022,
+    "journal": "Frontiers in Cardiovascular Medicine",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Efficacy and safety of LDL-lowering therapy among men and women: meta-analysis of individual data from 174,000 participants in 27 randomised trials.",
+   "year": 2015,
+   "doi": "https://doi.org/10.1016/S0140-6736(14)61368-4",
+   "pmid": "25579834",
+   "pmcid": "",
+   "venue": "Lancet (London, England)",
+   "authors": [
+    "Jordan Fulcher",
+    "Rachel O'Connell"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/25579834/",
+   "oa_url": "",
+   "abstract": "Whether statin therapy is as effective in women as in men is debated, especially for primary prevention. We undertook a meta-analysis of statin trials in the Cholesterol Treatment Trialists' (CTT) Collaboration database to compare the effects of statin therapy between women and men. We performed meta-analyses on data from 22 trials of statin therapy versus control (n=134,537) and five trials of more-intensive versus less-intensive statin therapy (n=39,612). Effects on major vascular events, major coronary events, stroke, coronary revascularisation and mortality were weighted per 1.0 mmol/L reduction in LDL cholesterol and effects in men and women compared with a Cox model that adjusted for non-sex differences. For subgroup analyses, we used 99% CIs to make allowance for the multiplicity of comparisons. 46,675 (27%) of 174,149 randomly assigned participants were women. Allocation to a statin had similar absolute effects on 1 year lipid concentrations in both men and women (LDL cholesterol reduced by about 1.1 mmol/L in statin vs control trials and roughly 0.5 mmol/L for more-intensive vs less-intensive therapy). Women were generally at lower cardiovascular risk than were men in these trials. The proportional reductions per 1.0 mmol/L reduction in LDL cholesterol in major vascular events were similar overall for women (rate ratio [RR] 0.84, 99% CI 0.78-0.91) and men (RR 0.78, 99% CI 0.75-0.81, adjusted p value for heterogeneity by sex=0.33) and also for those women and men at less than 10% predicted 5 year absolute cardiovascular risk (adjusted heterogeneity p=0.11). Likewise, the proportional reductions in major coronary events, coronary revascularisation, and stroke did not differ significantly by sex. No adverse effect on rates of cancer incidence or non-cardiovascular mortality was noted for either sex. These net benefits translated into all-cause mortality reductions with statin therapy for both women (RR 0.91, 99% CI 0.84-0.99) and men (RR 0.90, 99% CI 0.86-0.95; adjusted heterogeneity p=0.43). In men and women at an equivalent risk of cardiovascular disease, statin therapy is of similar effectiveness for the prevention of major vascular events. UK Medical Research Council, British Heart Foundation, Australian National Health and Medical Research Council, European Community Biomed Program.",
+   "pub_types": [
+    "Comparative Study",
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "indexed_design": "meta-analysis or systematic review",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S13",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1016/S0140-6736(14)61368-4",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Efficacy and safety of LDL-lowering therapy among men and women: meta-analysis of individual data from 174\u2008000 participants in 27 randomised trials",
+    "year": 2015,
+    "journal": "The Lancet",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Depression and all-cause and cardiovascular disease mortality among adults with and without moderate chronic kidney disease: a cohort study",
+   "year": 2022,
+   "doi": "https://doi.org/10.21203/rs.3.rs-1778525/v1",
+   "cites": 0,
+   "type": "posted-content",
+   "venue": "",
+   "authors": [
+    "Fanchao Meng",
+    "Yanjie Qi",
+    "Xu Chen"
+   ],
+   "url": "https://doi.org/10.21203/rs.3.rs-1778525/v1",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Abstract Background: The relationship between the coexistence of depression and moderate chronic kidney disease (CKD) and mortality is unclear and we aimed to investigate their relationship. Methods: We studied 24412 participants from the National Health and Nutrition Examination Survey 2005-2014 with mortality follow-up assessment in 2015. Four groups were created based on depression and CKD status: Group 1, no depression and no CKD; Group 2, depression present and no CKD; Group 3: no depression and CKD present; Group 4: depression present and CKD present. Moderate CKD was defined as an estimated glomerular filtration rate of 15-59 mL/min/1.73 m 2 (Stage 3-4) or one-time urine albumin-to-creatinine ratio \u226530 mg/g. Depressoin was defined as the 9-item Patient Health Questionnaire score of 10 or more. Cox proportional hazards regression models were used to calculate the multivariate-adjusted hazard ratios (HRs) of death for Group 4 with other groups. Results: Over a mean follow-up of 5.8 years, 1783 deaths were documented, including 338 deaths from cardiovascular disease (CVD). The HR for all-cause mortality in Group 4 was 3.62 (95% CI: 2.69-4.87), 2.99 (1.92-4.66), and 1.75 (1.29-2.37) when compared with Group 1, 2, and 3, respectively. The HR for CVD mortality in Group 4 was 3.89 (1.68-9.00), 1.90 (0.86-4.21), and 1.97 (1.17-3.32) when compared with Group 1, 2, and 3, respectively. Conclusions: The coexistence of depression and moderate CKD increased the risk of all-cause mortality, beyond that due to having either depression or CKD alone. Moreover, depression increases the risk of CVD mortality in individuals with moderate CKD.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S14",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.21203/rs.3.rs-1778525/v1",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Depression and all-cause and cardiovascular disease mortality among adults with and without moderate chronic kidney disease: a cohort study",
+    "year": 2022,
+    "journal": "",
+    "retracted": false
+   }
+  },
+  {
+   "title": "PCSK9 inhibitors and ezetimibe with or without statin therapy for cardiovascular risk reduction: a systematic review and network meta-analysis.",
+   "year": 2022,
+   "doi": "https://doi.org/10.1136/bmj-2021-069116",
+   "pmid": "35508321",
+   "pmcid": "",
+   "venue": "BMJ (Clinical research ed.)",
+   "authors": [
+    "Safi U Khan",
+    "Siva H Yedlapati",
+    "Ahmad N Lone"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/35508321/",
+   "oa_url": "",
+   "abstract": "To compare the impact of ezetimibe and proprotein convertase subtilisin/kexin type 9 (PCSK9) inhibitors on cardiovascular outcomes in adults taking maximally tolerated statin therapy or who are statin intolerant. Network meta-analysis. Medline, EMBASE, and Cochrane Library up to 31 December 2020. Randomised controlled trials of ezetimibe and PCSK9 inhibitors with \u2265500 patients and follow-up of \u22656 months. We performed frequentist fixed-effects network meta-analysis and GRADE (grading of recommendations, assessment, development, and evaluation) to assess certainty of evidence. Results included relative risks (RR) and absolute risks per 1000 patients treated for five years for non-fatal myocardial infarction (MI), non-fatal stroke, all-cause mortality, and cardiovascular mortality. We estimated absolute risk differences assuming constant RR (estimated from network meta-analysis) across different baseline therapies and cardiovascular risk thresholds; the PREDICT risk calculator estimated cardiovascular risk in primary and secondary prevention. Patients were categorised at low to very high cardiovascular risk. A guideline panel and systematic review authors established the minimal important differences (MID) of 12 per 1000 for MI and 10 per 1000 for stroke. We identified 14 trials assessing ezetimibe and PCSK9 inhibitors among 83 660 adults using statins. Adding ezetimibe to statins reduced MI (RR 0.87 (95% confidence interval 0.80 to 0.94)) and stroke (RR 0.82 (0.71 to 0.96)) but not all-cause mortality (RR 0.99 (0.92 to 1.06)) or cardiovascular mortality (RR 0.97 (0.87 to 1.09)). Similarly, adding PCSK9 inhibitor to statins reduced MI (0.81 (0.76 to 0.87)) and stroke (0.74 (0.64 to 0.85)) but not all-cause (0.95 (0.87 to 1.03)) or cardiovascular mortality (0.95 (0.87 to 1.03)). Among adults with very high cardiovascular risk, adding PCSK9 inhibitor was likely to reduce MI (16 per 1000) and stroke (21 per 1000) (moderate to high certainty); whereas adding ezetimibe was likely to reduce stroke (14 per 1000), but the reduction of MI (11 per 1000) (moderate certainty) did not reach MID. Adding ezetimibe to PCSK9 inhibitor and statin may reduce stroke (11 per 1000), but the reduction of MI (9 per 1000) (low certainty) did not reach MID. Adding PCSK9 inhibitors to statins and ezetimibe may reduce MI (14 per 1000) and stroke (17 per 1000) (low certainty). Among adults with high cardiovascular risk, adding PCSK9 inhibitor probably reduced MI (12 per 1000) and stroke (16 per 1000) (moderate certainty); adding ezetimibe probably reduced stroke (11 per 1000), but the reduction in MI did not achieve MID (8 per 1000) (moderate certainty). Adding ezetimibe to PCSK9 inhibitor and statins did not reduce outcomes beyond MID, while adding PCSK9 inhibitor to ezetimibe and statins may reduce stroke (13 per 1000). These effects were consistent in statin-intolerant patients. Among moderate and low cardiovascular risk groups, adding PCSK9 inhibitor or ezetimibe to statins yielded little or no benefit for MI and stroke. Ezetimibe or PCSK9 inhibitors may reduce non-fatal MI and stroke in adults at very high or high cardiovascular risk who are receiving maximally tolerated statin therapy or are statin-intolerant, but not in those with moderate and low cardiovascular risk.",
+   "pub_types": [
+    "Journal Article",
+    "Systematic Review",
+    "Network Meta-Analysis"
+   ],
+   "indexed_design": "meta-analysis or systematic review",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S15",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1136/bmj-2021-069116",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "PCSK9 inhibitors and ezetimibe with or without statin therapy for cardiovascular risk reduction: a systematic review and network meta-analysis",
+    "year": 2022,
+    "journal": "BMJ",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Effect of statin add-on therapy on cardiovascular mortality",
+   "year": 2024,
+   "doi": "https://doi.org/10.3389/fcvm.2024.1308695",
+   "cites": 1,
+   "type": "journal-article",
+   "venue": "Frontiers in Cardiovascular Medicine",
+   "authors": [
+    "John R. Nelson",
+    "Viet Le",
+    "Jeffrey L. Anderson"
+   ],
+   "url": "https://doi.org/10.3389/fcvm.2024.1308695",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Introduction Cardiovascular (CV) disease remains a leading cause of mortality despite statin therapy. Statin add-on lipid-lowering therapies have been investigated for CV risk reduction, but their effect on CV mortality has not been reviewed. Methods This review describes CV outcomes trials of add-on therapies to statins, highlighting findings related to the primary composite CV endpoints and the more patient-centric endpoint of CV-related mortality. Results Add-on ezetimibe met its primary composite CV endpoint vs. statin alone ( P = 0.016); however, the individual endpoint of death from CV causes did not differ between groups. Add-on therapy with proprotein convertase subtilisin/kexin type 9 inhibitors achieved the primary composite CV endpoints in the respective CV outcomes trials for alirocumab ( P &amp;lt; 0.001) and evolocumab ( P &amp;lt; 0.001); however, neither CV outcomes trial found a difference vs. placebo in CV-related mortality. In its CV outcomes trial, icosapent ethyl added to statin therapy significantly reduced the occurrence of the primary composite CV endpoint ( P &amp;lt; 0.001) and the individual endpoint of risk of CV-related death ( P = 0.03) vs. placebo. A CV outcomes trial of bempedoic acid monotherapy achieved its primary composite CV endpoint vs. placebo ( P = 0.004) but not the endpoint of death from CV causes. Discussion Statin add-on therapies achieved their CV outcomes trial composite CV endpoints. Proprotein convertase subtilisin/kexin type 9 inhibitors and icosapent ethyl have approved indications for CV risk reduction. Only add-on therapy with icosapent ethyl demonstrated a significant reduction in CV mortality in the overall intent-to-treat population, possibly due to the unique pleiotropic mechanisms of eicosapentaenoic acid independent of lipid-lowering effects.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S16",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.3389/fcvm.2024.1308695",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Effect of statin add-on therapy on cardiovascular mortality",
+    "year": 2024,
+    "journal": "Frontiers in Cardiovascular Medicine",
+    "retracted": false
+   }
+  }
+ ],
+ "evidence": [
+  {
+   "source": "S1",
+   "included": false,
+   "why": "could not read the source",
+   "checks": {}
+  },
+  {
+   "source": "S2",
+   "included": false,
+   "why": "could not read the source",
+   "checks": {}
+  },
+  {
+   "source": "S3",
+   "included": false,
+   "why": "could not read the source",
+   "checks": {}
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "A 2017 AFP review reports that the CTT meta-analysis (22 trials, >130,000 patients) found no statistically significant mortality benefit from statins in low-risk groups, while a USPSTF pooled analysis of 15 trials found 0.4% fewer statin patients died than placebo (NNT=250), with some included trials enrolling high-risk or CVD patients.",
+   "quote": "The CTT meta-analysis, which included 22 trials with more than 130,000 patients, showed no statistically significant mortality benefit from statins in the two low-risk groups (lower than 10% and lower than 20% 10-year risk), separately and combined.",
+   "study_type": "expert opinion, news or blog",
+   "sample_size": null,
+   "year": 2017,
+   "numeric_claim": "USPSTF: 0.4% fewer statin patients died than placebo (NNT=250), pooled from 15 trials with >70,000 patients; CTT low-risk groups showed no significant mortality benefit.",
+   "limitations": "Secondary summary (AFP/NNT Group commentary) rather than a primary pooled analysis; mixes low-risk and high-risk trial populations; no pooled RR/HR with CI for all-cause mortality in the primary-prevention subgroup; industry-sponsored trials with withheld raw data noted by authors.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S4",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "not a study"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": null,
+   "eid": "E1",
+   "trace": {
+    "verdict": "Blocked at page 2",
+    "bucket": "unseen",
+    "pages": [
+     "aafp.org",
+     "apps.aafp.org"
+    ],
+    "trail_id": "20261202-181527-6856"
+   },
+   "weight_note": "statistic not traced to an original",
+   "stance_second": "contradicts",
+   "study": "E1",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "supports",
+   "finding": "Statins were significantly associated with decreased risk of all-cause mortality (risk ratio [RR], 0.92 [95% CI, 0.87 to 0.98]; absolute risk difference [ARD], -0.35% [95% CI, -0.57% to -0.14%])",
+   "quote": "Statins were significantly associated with decreased risk of all-cause mortality (risk ratio [RR], 0.92 [95% CI, 0.87 to 0.98]; absolute risk difference [ARD], -0.35% [95% CI, -0.57% to -0.14%])",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": null,
+   "year": 2022,
+   "numeric_claim": "All-cause mortality RR 0.92 (95% CI 0.87 to 0.98) for statins vs placebo or no statin; ARD -0.35%",
+   "limitations": "Trials had 6 months to 6 years follow-up; data for persons older than 75 sparse; the abstract does not describe certainty of evidence or per-trial risk of bias; cardiovascular mortality not significant.",
+   "effect_metric": "risk ratio",
+   "effect_value": 0.92,
+   "effect_ci_low": 0.87,
+   "effect_ci_high": 0.98,
+   "effect_outcome": "all-cause mortality, statins vs placebo or no statin in adults without prior CVD (primary prevention)",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "",
+   "source": "S5",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": false,
+    "effect_in_source": true,
+    "finding_numbers_in_source": false
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": {
+    "metric": "risk ratio",
+    "value": 0.92,
+    "lo": 0.87,
+    "hi": 0.98,
+    "outcome": "all-cause mortality, statins vs placebo or no statin in adults without prior CVD (primary prevention)"
+   },
+   "finding_was": "Systematic review for the USPSTF of 22 RCTs (N = 90,624) in adults without prior CVD found statins vs placebo or no statin associated with significantly lower all-cause mortality (RR 0.92), with a small absolute risk reduction of 0.35%.",
+   "eid": "E2",
+   "trace": {
+    "verdict": "Evidence stops: no source given on page 1",
+    "bucket": "nowhere",
+    "pages": [
+     "jamanetwork.com"
+    ],
+    "trail_id": "20261202-181527-bca6"
+   },
+   "weight_note": "statistic not traced to an original",
+   "stance_second": "supports",
+   "study": "E2",
+   "set": "validation"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is a TheNNT website index page listing unrelated recent reviews (alpha-lipoic acid, testosterone, naltrexone, etc.). It contains no data on statins, all-cause mortality, or primary-prevention trials.",
+   "quote": "Quick summaries of evidence-based medicine",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Navigation/index page only; no statin evidence presented.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S6",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "some concerns",
+    "why": [
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "source": "S7",
+   "included": false,
+   "why": "could not read the source",
+   "checks": {}
+  },
+  {
+   "relevant": true,
+   "stance": "supports",
+   "finding": "Meta-analysis of randomized trials in people at low cardiovascular risk found statin recipients had significantly lower all-cause mortality than controls (placebo or no statin), with a pooled RR of 0.90 in the primary analysis.",
+   "quote": "All-cause mortality was significantly lower among patients receiving a statin than among controls (relative risk [RR] 0.90, 95% confidence interval [CI] 0.84\u20130.97) for trials with a 10-year risk of cardiovascular disease < 20% [primary analysis]",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": null,
+   "year": 2011,
+   "numeric_claim": null,
+   "limitations": "Low-risk defined by observed 10-year risk (<20%) and includes some trials with prior CVD in controls or partial CVD populations; median follow-up only two years; 4 trials with zero events excluded; trial risk-of-bias rated moderate; authors note 'some but not all' participants had known CVD in included trials; publication bias test used but unpublished data partly sought.",
+   "effect_metric": "risk ratio",
+   "effect_value": 0.9,
+   "effect_ci_low": 0.84,
+   "effect_ci_high": 0.97,
+   "effect_outcome": "all-cause mortality, statin vs placebo/no statin in low-cardiovascular-risk adults (primary analysis)",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S8",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": false,
+    "effect_in_source": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "low",
+    "why": [],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": {
+    "metric": "risk ratio",
+    "value": 0.9,
+    "lo": 0.84,
+    "hi": 0.97,
+    "outcome": "all-cause mortality, statin vs placebo/no statin in low-cardiovascular-risk adults (primary analysis)"
+   },
+   "eid": "E3",
+   "stance_second": "supports",
+   "study": "E2",
+   "set": "validation"
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "Survival meta-analysis of 8 primary-prevention statin trials in adults aged 50-75 estimated time to benefit for preventing a first MACE; only 1 of 8 trials showed statins decreased all-cause mortality, and the authors state there is no evidence of a mortality benefit.",
+   "quote": "Only 1 of 8 studies showed that statins decreased all-cause mortality.",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": null,
+   "year": 2020,
+   "numeric_claim": "Only 1 of 8 studies showed statins decreased all-cause mortality; TTB for MACE prevention 2.5 (95% CI, 1.7-3.4) years per 100 treated.",
+   "limitations": "Primary outcome is MACE, not all-cause mortality; no pooled all-cause mortality RR or HR reported; trials mostly aged 50-75 with mean age threshold >55; survival curves modelled rather than direct mortality pooling.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "All-cause mortality with statins vs control in primary prevention adults (H1); source reports only that 1 of 8 trials showed a decrease and no pooled all-cause mortality effect with CI",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S9",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": false,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E4",
+   "effect_pass": true,
+   "stance_second": "contradicts",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "This is a narrative review on aspirin and statin primary prevention in older adults; it reports no pooled all-cause mortality estimate from randomised trials of statins versus placebo.",
+   "quote": "While aspirin is no longer recommended for routine use in primary prevention of CVD in older adults, statins may be efficacious.",
+   "study_type": "expert opinion, news or blog",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Narrative review without pooled effect estimates; focuses on adults aged 75 and older and on geriatric conditions rather than all-cause mortality.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S10",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "not a study"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "supports",
+   "finding": "In a pairwise meta-analysis of randomized trials of statins for primary prevention (adults without prior CVD), statins as a class significantly reduced all-cause mortality (RR 0.89), though the source includes trials with open-label or other comparators and pooled RR was reported without stating the number of deaths.",
+   "quote": "all-cause mortality (RR 0.89, 0.85-0.93)",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": 94283,
+   "year": 2018,
+   "numeric_claim": "Statins as a class: all-cause mortality RR 0.89, 95% CI 0.85-0.93",
+   "limitations": "Pooled trials include open-label designs and comparisons with other statins as well as placebo; the abstract does not report absolute mortality numbers; the search was limited to English-language publications up to January 2018; network meta-analysis results are secondary.",
+   "effect_metric": "risk ratio",
+   "effect_value": 0.89,
+   "effect_ci_low": 0.85,
+   "effect_ci_high": 0.93,
+   "effect_outcome": "all-cause mortality, statins as a class vs placebo or another statin, primary prevention",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S11",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "effect_in_source": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": {
+    "metric": "risk ratio",
+    "value": 0.89,
+    "lo": 0.85,
+    "hi": 0.93,
+    "outcome": "all-cause mortality, statins as a class vs placebo or another statin, primary prevention"
+   },
+   "eid": "E5",
+   "stance_second": "neutral",
+   "study": "E2",
+   "set": "validation"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Observational NHANES cohort of men not on statins examining a U-shaped association between non-HDL cholesterol and mortality; it does not evaluate statin treatment versus placebo or no statin in randomized trials.",
+   "quote": "Both low and high non-HDL-C levels were significantly associated with increased risk of all-cause and cardiovascular mortality, indicating a U-shaped association.",
+   "study_type": "observational study",
+   "sample_size": 12574,
+   "year": null,
+   "numeric_claim": "Threshold 144 mg/dl for all-cause mortality; above threshold per 30 mg/dl HR 1.11 (95% CI 1.03\u20131.20)",
+   "limitations": "Observational design, men only, no randomized comparison of statin versus placebo, only non-statin users analysed.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S12",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "control group: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "supports",
+   "finding": "In a CTT meta-analysis of 22 statin-vs-control trials (about 134,537 participants, men and women), statin therapy reduced all-cause mortality in both women (RR 0.91) and men (RR 0.90). The source does not restrict to adults without prior cardiovascular disease, and the trials pool both primary and secondary prevention populations.",
+   "quote": "These net benefits translated into all-cause mortality reductions with statin therapy for both women (RR 0.91, 99% CI 0.84-0.99) and men (RR 0.90, 99% CI 0.86-0.95; adjusted heterogeneity p=0.43).",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": 174149,
+   "year": 2015,
+   "numeric_claim": "All-cause mortality RR 0.91 (99% CI 0.84-0.99) in women and RR 0.90 (99% CI 0.86-0.95) in men with statin therapy.",
+   "limitations": "Subgroup analyses use 99% CIs; sex-specific estimates are secondary; population is not restricted to people without prior CVD; abstract only, and the source is a meta-analysis of trial data with 27% women.",
+   "effect_metric": "risk ratio",
+   "effect_value": 0.9,
+   "effect_ci_low": 0.86,
+   "effect_ci_high": 0.95,
+   "effect_outcome": "all-cause mortality, statin vs control, men (99% CI)",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S13",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "effect_in_source": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": {
+    "metric": "risk ratio",
+    "value": 0.9,
+    "lo": 0.86,
+    "hi": 0.95,
+    "outcome": "all-cause mortality, statin vs control, men (99% CI)"
+   },
+   "eid": "E6",
+   "stance_second": "neutral",
+   "study": "E1",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Observational NHANES cohort on depression and moderate CKD co-occurrence and mortality; it does not study statin use or randomised trials of statins versus placebo.",
+   "quote": "The coexistence of depression and moderate chronic kidney disease (CKD) increased the risk of all-cause mortality, beyond that due to having either depression or CKD alone.",
+   "study_type": "observational study",
+   "sample_size": 24412,
+   "year": null,
+   "numeric_claim": "HR for all-cause mortality in Group 4 was 3.62 (95% CI: 2.69-4.87) vs Group 1",
+   "limitations": "Observational cohort; exposure is depression plus CKD, not statin use; no randomised trial data.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "not stated",
+   "rob_blinded": "no",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S14",
+   "checks": {
+    "quote_on_source": false,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "blinded: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "not stated",
+     "blinded": "no",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Network meta-analysis of ezetimibe and PCSK9 inhibitors added to statins, which found no significant reduction in all-cause mortality; it does not test statin versus placebo or no statin in adults without prior cardiovascular disease.",
+   "quote": "Adding ezetimibe to statins reduced MI (RR 0.87 (95% confidence interval 0.80 to 0.94)) and stroke (RR 0.82 (0.71 to 0.96)) but not all-cause mortality (RR 0.99 (0.92 to 1.06)) or cardiovascular mortality (RR 0.97 (0.87 to 1.09)).",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": null,
+   "year": 2020,
+   "numeric_claim": "Adding ezetimibe to statins: all-cause mortality RR 0.99 (95% CI 0.92 to 1.06); adding PCSK9 inhibitor to statins: all-cause mortality RR 0.95 (0.87 to 1.03).",
+   "limitations": "Compares add-on therapies on top of statins, not statin versus placebo; includes trials of patients with established cardiovascular disease and statin-intolerant patients; mortality was not the primary focus; the comparison is not the one specified in H1.",
+   "effect_metric": "risk ratio",
+   "effect_value": 0.99,
+   "effect_ci_low": 0.92,
+   "effect_ci_high": 1.06,
+   "effect_outcome": "all-cause mortality, adding ezetimibe to statins versus statin alone",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S15",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": false,
+    "effect_in_source": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": {
+    "metric": "risk ratio",
+    "value": 0.99,
+    "lo": 0.92,
+    "hi": 1.06,
+    "outcome": "all-cause mortality, adding ezetimibe to statins versus statin alone"
+   }
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is a review of statin add-on lipid-lowering therapies (ezetimibe, PCSK9 inhibitors, icosapent ethyl, bempedoic acid) and their effects on cardiovascular mortality in patients already on statins; it does not assess statin versus placebo or no statin on all-cause mortality in adults without prior cardiovascular disease.",
+   "quote": "This review describes CV outcomes trials of add-on therapies to statins, highlighting findings related to the primary composite CV endpoints and the more patient-centric endpoint of CV-related mortality.",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Narrative review focused on cardiovascular (not all-cause) mortality and on add-on therapies in statin-treated populations; no pooled all-cause mortality estimate for statin vs placebo.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S16",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "objective outcome: no"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  }
+ ],
+ "frame": {
+  "research_question": "Does statin therapy reduce all-cause mortality in adults without established cardiovascular disease (primary prevention)?",
+  "question_type": "causal",
+  "hypothesis": "Statin use lowers all-cause mortality versus placebo or no statin in adults without prior cardiovascular disease.",
+  "null_hypothesis": "Statin use does not change all-cause mortality versus placebo or no statin in adults without prior cardiovascular disease.",
+  "definitions": [
+   {
+    "term": "Statin",
+    "definition": "HMG-CoA reductase inhibitor such as atorvastatin, simvastatin, rosuvastatin, or pravastatin at any dose."
+   },
+   {
+    "term": "Primary prevention",
+    "definition": "No prior myocardial infarction, stroke, revascularization, or documented atherosclerotic cardiovascular disease at baseline."
+   },
+   {
+    "term": "All-cause mortality",
+    "definition": "Death from any cause during follow-up, reported as risk ratio or hazard ratio."
+   }
+  ],
+  "population": "Adults without prior cardiovascular disease, with or without risk factors such as hypertension, diabetes, or high cholesterol.",
+  "outcome": "Total deaths from any cause in randomized trials, pooled as relative risk or hazard ratio with confidence intervals.",
+  "falsification": "Meta-analyses of randomized trials showing a pooled all-cause mortality risk ratio whose confidence interval includes 1.0 would refute H1.",
+  "queries_for": [
+   "statins primary prevention all-cause mortality meta-analysis",
+   "statin randomized trials mortality healthy adults",
+   "Cholesterol Treatment Trialists primary prevention mortality"
+  ],
+  "queries_against": [
+   "statins primary prevention no mortality benefit",
+   "statin meta-analysis mortality not significant low risk",
+   "statin overdiagnosis primary prevention harms trials"
+  ],
+  "scholarly_queries": [
+   "statins primary prevention all-cause mortality meta-analysis",
+   "statin therapy mortality adults without cardiovascular disease randomized"
+  ],
+  "needs_academic": true,
+  "has_numeric_claims": true,
+  "biomedical": true,
+  "recency_years": null
+ },
+ "analysis": {
+  "supports": 1,
+  "contradicts": 2,
+  "studies": 3,
+  "mixed": 0,
+  "sign_test_p": 1.0,
+  "weighted_supports": 20,
+  "weighted_contradicts": 6,
+  "discovery": 3,
+  "validation": 3,
+  "second_read_agree": 4,
+  "second_read_n": 6,
+  "second_read_opposite": 0,
+  "vote_fragile": true,
+  "effects": [
+   {
+    "id": "E2",
+    "metric": "risk ratio",
+    "value": 0.92,
+    "lo": 0.87,
+    "hi": 0.98,
+    "outcome": "all-cause mortality, statins vs placebo or no statin in adults without prior CVD (primary prevention)",
+    "design": "meta-analysis or systematic review"
+   },
+   {
+    "id": "E6",
+    "metric": "risk ratio",
+    "value": 0.9,
+    "lo": 0.86,
+    "hi": 0.95,
+    "outcome": "all-cause mortality, statin vs control, men (99% CI)",
+    "design": "meta-analysis or systematic review"
+   }
+  ],
+  "effects_found": 2,
+  "pooled": null,
+  "validation_studies": 1,
+  "validation_agrees": null
+ },
+ "data_test": null,
+ "synthesis": {
+  "verdict": "insufficient",
+  "answer": "The evidence does not settle whether statins lower all-cause mortality in primary prevention. The only quantitative pooled estimate showing a mortality reduction (E6) mixes primary and secondary prevention populations. The primary-prevention-focused sources (E1, E4) report no clear mortality benefit, but one is a secondary opinion piece and the other is an abstract only.",
+  "claims": [
+   {
+    "text": "A pooled CTT analysis of 22 trials found about a 10% relative reduction in all-cause mortality (RR ~0.90) with statins. However, it pooled primary and secondary prevention populations, so it does not directly answer the primary-prevention question.",
+    "evidence": [
+     "E6"
+    ]
+   },
+   {
+    "text": "Within low-risk groups (<10% and <20% 10-year risk), the CTT meta-analysis as summarised by AFP found no statistically significant mortality benefit. A USPSTF pooled analysis suggested a small absolute benefit (0.4% fewer deaths, NNT 250), but it included some high-risk or CVD trials.",
+    "evidence": [
+     "E1"
+    ]
+   },
+   {
+    "text": "A survival meta-analysis of 8 primary-prevention trials found that only 1 showed reduced all-cause mortality, and the authors state there is no evidence of a mortality benefit. This is consistent with a null or small effect, but vote counting of individual trials is underpowered.",
+    "evidence": [
+     "E4"
+    ]
+   },
+   {
+    "text": "The evidence is mixed in direction. The tally of 1 supporting source to 2 contradicting sources is uninformative, because the sources differ in population relevance and quality.",
+    "evidence": [
+     "E1",
+     "E4",
+     "E6"
+    ]
+   }
+  ],
+  "limitations": [
+   "Only three sources, two read from an abstract only and one a secondary news or opinion summary (the page was blocked).",
+   "E6 does not isolate primary prevention.",
+   "No pooled primary-prevention mortality effect estimate with confidence interval is available.",
+   "'No significant benefit' in subgroups may reflect low power rather than true absence of effect.",
+   "Trial-level vote counting in E4 is a weak method."
+  ],
+  "would_change_mind": "A primary-prevention-only individual-patient or trial-level meta-analysis giving a pooled all-cause mortality estimate with a confidence interval. For example, a significant RR near 0.9 would support H1, and a CI tightly centered on 1 would support H0.",
+  "unresolved": [],
+  "minor": [
+   "The sources are not independent. E1's low-risk null finding comes from the same CTT 22-trial dataset summarised in E6. Counting them as separate sources, or saying they conflict, overstates how much independent evidence there is, and the limitations do not mention this overlap.",
+   "E6's sample size is inconsistent: the table metadata gives n=174,149, while the summary says about 134,537 participants. The conclusion does not note or resolve this.",
+   "The USPSTF pooled result in E1 (0.4% absolute reduction, NNT 250) points toward H1, but it is only a secondhand figure from a blocked page. The answer summary describes the primary-prevention sources only as showing 'no clear mortality benefit', which slightly understates that E1 contains mixed signals."
+  ]
+ },
+ "grade": {
+  "level": 1,
+  "label": "Very low",
+  "why": [
+   "best design: meta-analysis or systematic review",
+   "the evidence found doesn't directly answer the question",
+   "a key statistic couldn't be traced to its origin",
+   "verdict changed across 3 independent runs"
+  ]
+ },
+ "bias": [
+  {
+   "check": "Source diversity",
+   "ok": true,
+   "detail": "4 different sites among kept evidence"
+  },
+  {
+   "check": "Peer-reviewed share",
+   "ok": true,
+   "detail": "3 of 6 kept sources are papers"
+  },
+  {
+   "check": "Both sides searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches"
+  },
+  {
+   "check": "Contradicting evidence considered",
+   "ok": true,
+   "detail": "2 contradicting source(s)"
+  },
+  {
+   "check": "Commercial sources",
+   "ok": true,
+   "detail": "0 of 6 look like vendor or blog pages"
+  },
+  {
+   "check": "Neutral framing",
+   "ok": true,
+   "detail": "final framing passed the leading-wording check (earlier rounds may have been sent back)"
+  }
+ ],
+ "report": {
+  "references": [
+   {
+    "eid": "E1",
+    "ref": "aafp.org (2017). Statins in Persons at Low Risk of Cardiovascular Disease. https://aafp.org/afp/2017/1101/od1.html",
+    "url": "https://aafp.org/afp/2017/1101/od1.html",
+    "verified": true
+   },
+   {
+    "eid": "E2",
+    "ref": "Roger Chou, Amy Cantor et al. (2022). Statin Use for the Primary Prevention of Cardiovascular Disease in Adults: Updated Evidence Report and Systematic Review for the US Preventive Services Task Force. JAMA. https://doi.org/10.1001/jama.2022.12138",
+    "url": "https://jamanetwork.com/journals/jama/fullarticle/2795522",
+    "verified": true
+   },
+   {
+    "eid": "E3",
+    "ref": "cmaj.ca (2011). Efficacy of statins for primary prevention in people at low cardiovascular risk: a meta-analysis. https://www.cmaj.ca/content/183/16/e1189",
+    "url": "https://www.cmaj.ca/content/183/16/e1189",
+    "verified": true
+   },
+   {
+    "eid": "E4",
+    "ref": "Lindsey C Yourman, Irena S Cenzer et al. (2021). Evaluation of Time to Benefit of Statins for the Primary Prevention of Cardiovascular Events in Adults Aged 50 to 75 Years: A Meta-analysis. JAMA internal medicine. https://doi.org/10.1001/jamainternmed.2020.6084",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33196766/",
+    "verified": true
+   },
+   {
+    "eid": "E5",
+    "ref": "Henock G Yebyo, H\u00e9l\u00e8ne E Aschmann et al. (2019). Comparative effectiveness and safety of statins as a class and of specific statins for primary prevention of cardiovascular disease: A systematic review, meta-analysis, and network meta-analysis of randomized trials with 94,283 participants. American heart journal. https://doi.org/10.1016/j.ahj.2018.12.007",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/30716508/",
+    "verified": true
+   },
+   {
+    "eid": "E6",
+    "ref": "Jordan Fulcher, Rachel O'Connell (2015). Efficacy and safety of LDL-lowering therapy among men and women: meta-analysis of individual data from 174,000 participants in 27 randomised trials. Lancet (London, England). https://doi.org/10.1016/S0140-6736(14)61368-4",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/25579834/",
+    "verified": true
+   }
+  ],
+  "flow": {
+   "identified": 16,
+   "unreadable": 4,
+   "not relevant": 6,
+   "failed a check": 0,
+   "included": 6,
+   "independent studies": 3,
+   "abstract only": 4
+  },
+  "validator_passed": 39,
+  "validator_flagged": 21,
+  "fix_rounds": 0
+ },
+ "log": [
+  {
+   "t": 29.0,
+   "what": "searched",
+   "queries_for": [
+    "statins primary prevention all-cause mortality meta-analysis",
+    "statin randomized trials mortality healthy adults",
+    "Cholesterol Treatment Trialists primary prevention mortality"
+   ],
+   "queries_against": [
+    "statins primary prevention no mortality benefit",
+    "statin meta-analysis mortality not significant low risk",
+    "statin overdiagnosis primary prevention harms trials"
+   ],
+   "scholarly": [
+    "statins primary prevention all-cause mortality meta-analysis",
+    "statin therapy mortality adults without cardiovascular disease randomized"
+   ],
+   "n": 16
+  },
+  {
+   "t": 45.7,
+   "what": "effect pass",
+   "looked": 1,
+   "found": 0
+  }
+ ],
+ "done": true,
+ "search_rounds": 1,
+ "secs": 83.0,
+ "model_calls": 84,
+ "stability": {
+  "runs": [
+   {
+    "id": "20261202-181442-5c82",
+    "verdict": "insufficient",
+    "certainty": "Very low",
+    "overlap": 1.0
+   },
+   {
+    "id": "20261202-181442-3dec",
+    "verdict": "mixed",
+    "certainty": "Low",
+    "overlap": 0.14
+   },
+   {
+    "id": "20261202-181442-5c4e",
+    "verdict": "mixed",
+    "certainty": "Low",
+    "overlap": 0.07
+   }
+  ],
+  "same_verdict": 1,
+  "finished": 3,
+  "stable": false
+ },
+ "short": "Statins and mortality"
+}

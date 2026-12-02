@@ -1,0 +1,2188 @@
+{
+ "id": "20261202-181645-43bd",
+ "question": "Does working from home make employees more productive?",
+ "started": "2026-12-02T18:16:45+05:30",
+ "models": {
+  "lead": "claude-sonnet-5-5",
+  "reader": "claude-haiku-5-5",
+  "blind_reader": "claude-sonnet-5-5",
+  "reviewer": "openai/gpt-oss-120b + claude-opus-5-5"
+ },
+ "has_data": false,
+ "tools": [
+  {
+   "key": "frame",
+   "name": "Frame hypotheses",
+   "what": "Turn the question into H1/H0, definitions and what would refute it",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "web_search",
+   "name": "Web search",
+   "what": "Find sources on the open web",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "scholar",
+   "name": "Scholarly search",
+   "what": "Find peer-reviewed papers (OpenAlex): DOIs, years, citation counts",
+   "on": true,
+   "why": "causal question: peer-reviewed studies needed"
+  },
+  {
+   "key": "pubmed",
+   "name": "PubMed + PMC full text",
+   "what": "Biomedical literature via NCBI's API: indexed study designs, retraction flags, open full text",
+   "on": false,
+   "why": "not needed for this question"
+  },
+  {
+   "key": "counter",
+   "name": "Counter-evidence search",
+   "what": "Search for evidence AGAINST the hypothesis (anti-confirmation bias)",
+   "on": true,
+   "why": "always: searching only for support is confirmation bias"
+  },
+  {
+   "key": "read",
+   "name": "Read, quote, re-read blind",
+   "what": "Every quote checked on the page by code; stance re-read blind by a second model",
+   "on": true,
+   "why": "always: every source is opened and quoted"
+  },
+  {
+   "key": "trace",
+   "name": "Trace statistics",
+   "what": "Follow numeric claims back to their origin (Patient Zero)",
+   "on": false,
+   "why": "not needed for this question"
+  },
+  {
+   "key": "doi",
+   "name": "Verify citations",
+   "what": "Every DOI exists and matches its title (Crossref); retracted papers excluded",
+   "on": true,
+   "why": "scholarly sources have DOIs to verify"
+  },
+  {
+   "key": "holdout",
+   "name": "Hold-out validation set",
+   "what": "Keep some evidence unseen, then test the conclusion on it",
+   "on": true,
+   "why": "needs 4+ sources: decided after search"
+  },
+  {
+   "key": "signtest",
+   "name": "Meta-analysis + vote count",
+   "what": "Pools effect sizes that share a measure and outcome (random effects, I\u00b2, leave-one-out); vote count otherwise",
+   "on": true,
+   "why": "needs evidence with a direction: decided after reading"
+  },
+  {
+   "key": "data",
+   "name": "Analyse your data",
+   "what": "Configure and run a statistical test on an uploaded CSV",
+   "on": false,
+   "why": "not needed for this question"
+  },
+  {
+   "key": "review",
+   "name": "Independent peer review",
+   "what": "Two reviewers that did not write it: an open model on Groq and a different Claude model",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "grade",
+   "name": "Grade certainty",
+   "what": "GRADE-style certainty from study designs, consistency and validation",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "bias",
+   "name": "Bias audit + risk of bias",
+   "what": "Per-study risk-of-bias checklist; source diversity, balance, commercial sources, framing",
+   "on": true,
+   "why": "always"
+  }
+ ],
+ "stages": [
+  {
+   "key": "frame",
+   "title": "Frame the question",
+   "status": "done",
+   "detail": "H1: Working from home changes employee output per hour on comparable tasks relative to on-site work, in either direction, with effects differing for fully remote and hybrid.",
+   "rounds": 1,
+   "t": 19.9
+  },
+  {
+   "key": "search",
+   "title": "Search for and against",
+   "status": "done",
+   "detail": "16 sources \u00b7 8 papers \u00b7 4 from counter-searches",
+   "rounds": 0,
+   "t": 37.5
+  },
+  {
+   "key": "read",
+   "title": "Read and quote every source",
+   "status": "done",
+   "detail": "11 of 16 sources kept \u00b7 every kept quote verified on the source",
+   "rounds": 0,
+   "t": 60.7
+  },
+  {
+   "key": "analysis",
+   "title": "Hold out a validation set; test the hypothesis",
+   "status": "done",
+   "detail": "0 for \u00b7 0 against \u00b7 sign test p = 1 \u00b7 2 held out",
+   "rounds": 0,
+   "t": 68.7
+  },
+  {
+   "key": "synthesis",
+   "title": "Synthesize from the discovery set",
+   "status": "done",
+   "detail": "H1 mixed",
+   "rounds": 0,
+   "t": 93.8
+  }
+ ],
+ "validator": [
+  {
+   "stage": "frame",
+   "check": "Falsifiable, with H0",
+   "ok": true,
+   "detail": "H1 can be refuted and H0 is its negation",
+   "severity": "ok",
+   "fix": "",
+   "t": 7.6
+  },
+  {
+   "stage": "frame",
+   "check": "Searches both sides",
+   "ok": true,
+   "detail": "3 counter-evidence queries planned",
+   "severity": "ok",
+   "fix": "",
+   "t": 7.6
+  },
+  {
+   "stage": "frame",
+   "check": "Neutral wording",
+   "ok": false,
+   "detail": "The hypothesis and question presuppose a direction ('higher productivity'). Reframe neutrally: 'Does working from home versus on-site change employee productivity, and in which direction?' and state H1 as a non-directional or explicitly two-sided alternative.; Productivity is defined inconsistently:",
+   "severity": "major",
+   "fix": "",
+   "t": 10.2
+  },
+  {
+   "stage": "frame",
+   "check": "Testable",
+   "ok": true,
+   "detail": "H1 can be tested with evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 10.2
+  },
+  {
+   "stage": "frame",
+   "check": "Falsifiable, with H0",
+   "ok": true,
+   "detail": "H1 can be refuted and H0 is its negation",
+   "severity": "ok",
+   "fix": "",
+   "t": 17.1
+  },
+  {
+   "stage": "frame",
+   "check": "Searches both sides",
+   "ok": true,
+   "detail": "3 counter-evidence queries planned",
+   "severity": "ok",
+   "fix": "",
+   "t": 17.1
+  },
+  {
+   "stage": "frame",
+   "check": "Neutral wording",
+   "ok": true,
+   "detail": "no loaded or leading terms",
+   "severity": "ok",
+   "fix": "",
+   "t": 19.9
+  },
+  {
+   "stage": "frame",
+   "check": "Testable",
+   "ok": true,
+   "detail": "H1 can be tested with evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 19.9
+  },
+  {
+   "stage": "search",
+   "check": "Paper index",
+   "ok": false,
+   "detail": "OpenAlex unavailable (HTTP 429): used Crossref's search instead",
+   "severity": "minor",
+   "fix": "fallback index; fewer abstracts",
+   "t": 37.5
+  },
+  {
+   "stage": "search",
+   "check": "Counter-evidence searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches",
+   "severity": "ok",
+   "fix": "",
+   "t": 37.5
+  },
+  {
+   "stage": "search",
+   "check": "Enough sources",
+   "ok": true,
+   "detail": "16 sources (8 papers, 8 web)",
+   "severity": "ok",
+   "fix": "",
+   "t": 37.5
+  },
+  {
+   "stage": "evidence",
+   "check": "S4 quote on source",
+   "ok": true,
+   "detail": "journals.uchicago.edu: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 42.5
+  },
+  {
+   "stage": "evidence",
+   "check": "S7 quote on source",
+   "ok": true,
+   "detail": "nature.com: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 42.5
+  },
+  {
+   "stage": "evidence",
+   "check": "S3 quote on source",
+   "ok": false,
+   "detail": "arxiv.org: quote not found: evidence excluded",
+   "severity": "major",
+   "fix": "excluded from synthesis",
+   "t": 44.5
+  },
+  {
+   "stage": "evidence",
+   "check": "S2 quote on source",
+   "ok": true,
+   "detail": "pubs.aeaweb.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 44.5
+  },
+  {
+   "stage": "evidence",
+   "check": "S5 quote on source",
+   "ok": true,
+   "detail": "povertyactionlab.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 44.5
+  },
+  {
+   "stage": "evidence",
+   "check": "S6 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 45.0
+  },
+  {
+   "stage": "citations",
+   "check": "S2 DOI verified",
+   "ok": true,
+   "detail": "10.1257/app.20230376: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 45.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S9 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 45.6
+  },
+  {
+   "stage": "evidence",
+   "check": "S8 quote on source",
+   "ok": true,
+   "detail": "npr.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 45.6
+  },
+  {
+   "stage": "evidence",
+   "check": "S8 design strength",
+   "ok": false,
+   "detail": "npr.org: news/blog evidence for a causal question",
+   "severity": "minor",
+   "fix": "down-weighted in grading",
+   "t": 45.6
+  },
+  {
+   "stage": "citations",
+   "check": "S6 DOI verified",
+   "ok": true,
+   "detail": "10.1093/ssjj/jyae017: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 46.0
+  },
+  {
+   "stage": "evidence",
+   "check": "S10 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 46.1
+  },
+  {
+   "stage": "citations",
+   "check": "S9 DOI verified",
+   "ok": true,
+   "detail": "10.2139/ssrn.4310015: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 46.5
+  },
+  {
+   "stage": "evidence",
+   "check": "S11 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 47.1
+  },
+  {
+   "stage": "citations",
+   "check": "S10 DOI verified",
+   "ok": true,
+   "detail": "10.21203/rs.3.rs-3299574/v1: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 47.1
+  },
+  {
+   "stage": "evidence",
+   "check": "S12 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 47.6
+  },
+  {
+   "stage": "evidence",
+   "check": "S13 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 47.6
+  },
+  {
+   "stage": "citations",
+   "check": "S11 DOI verified",
+   "ok": true,
+   "detail": "10.3167/aia.2021.280109: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 48.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S14 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 48.6
+  },
+  {
+   "stage": "evidence",
+   "check": "S15 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 48.6
+  },
+  {
+   "stage": "citations",
+   "check": "S13 DOI verified",
+   "ok": true,
+   "detail": "10.1093/wentk/9780197684955.003.0002: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 48.7
+  },
+  {
+   "stage": "citations",
+   "check": "S12 DOI verified",
+   "ok": true,
+   "detail": "10.2139/ssrn.4561171: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 48.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S16 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 49.1
+  },
+  {
+   "stage": "citations",
+   "check": "S14 DOI verified",
+   "ok": true,
+   "detail": "10.1093/wentk/9780197684955.003.0004: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 49.7
+  },
+  {
+   "stage": "citations",
+   "check": "S15 DOI verified",
+   "ok": true,
+   "detail": "10.1093/wentk/9780197684955.003.0007: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 49.7
+  },
+  {
+   "stage": "citations",
+   "check": "S16 DOI verified",
+   "ok": true,
+   "detail": "10.1093/wentk/9780197684955.003.0009: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 50.2
+  },
+  {
+   "stage": "evidence",
+   "check": "S1 quote on source",
+   "ok": false,
+   "detail": "iacmr.org: quote not found: evidence excluded",
+   "severity": "major",
+   "fix": "excluded from synthesis",
+   "t": 60.2
+  },
+  {
+   "stage": "evidence",
+   "check": "Blind second read",
+   "ok": true,
+   "detail": "3 of 11 stances confirmed by a second model that saw only the quotes; 0 opposite",
+   "severity": "ok",
+   "fix": "",
+   "t": 67.4
+  },
+  {
+   "stage": "analysis",
+   "check": "Validation set held out",
+   "ok": true,
+   "detail": "9 discovery \u00b7 2 held out, unseen by the synthesis",
+   "severity": "ok",
+   "fix": "",
+   "t": 68.7
+  },
+  {
+   "stage": "analysis",
+   "check": "Sign test (vote count)",
+   "ok": true,
+   "detail": "0 studies support vs 0 contradict (each study counted once) \u00b7 exact two-sided p = 1 \u00b7 direction only: ignores effect size and study size",
+   "severity": "ok",
+   "fix": "",
+   "t": 68.7
+  },
+  {
+   "stage": "analysis",
+   "check": "Meta-analysis",
+   "ok": false,
+   "detail": "0 primary study states an effect size with a 95% CI: nothing to pool",
+   "severity": "minor",
+   "fix": "effect sizes shown as reported; vote count for direction",
+   "t": 68.7
+  },
+  {
+   "stage": "synthesis",
+   "check": "Numbers match cited evidence (round 1)",
+   "ok": true,
+   "detail": "every number in every claim is in the evidence it cites",
+   "severity": "ok",
+   "fix": "",
+   "t": 77.4
+  },
+  {
+   "stage": "synthesis",
+   "check": "Verdict matches the counts; limits stated (round 1)",
+   "ok": true,
+   "detail": "label agrees with the evidence counts and limitations are stated",
+   "severity": "ok",
+   "fix": "",
+   "t": 77.4
+  },
+  {
+   "stage": "synthesis",
+   "check": "Every claim cited (round 1)",
+   "ok": true,
+   "detail": "all claims cite verified evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 77.4
+  },
+  {
+   "stage": "review",
+   "check": "Peer review (round 1)",
+   "ok": true,
+   "detail": "no issues: conclusion matches the evidence (reviewer: openai/gpt-oss-120b + claude-opus-5-5)",
+   "severity": "ok",
+   "fix": "",
+   "t": 93.8
+  },
+  {
+   "stage": "validation",
+   "check": "Conclusion holds on held-out evidence",
+   "ok": true,
+   "detail": "held-out evidence direction +0.00 vs verdict 'mixed'",
+   "severity": "ok",
+   "fix": "",
+   "t": 93.8
+  },
+  {
+   "stage": "grade",
+   "check": "Certainty graded",
+   "ok": true,
+   "detail": "Moderate: best design: randomised experiment; studies disagree (inconsistency)",
+   "severity": "ok",
+   "fix": "",
+   "t": 93.8
+  },
+  {
+   "stage": "bias",
+   "check": "Source diversity",
+   "ok": true,
+   "detail": "6 different sites among kept evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 93.8
+  },
+  {
+   "stage": "bias",
+   "check": "Peer-reviewed share",
+   "ok": true,
+   "detail": "5 of 11 kept sources are papers",
+   "severity": "ok",
+   "fix": "",
+   "t": 93.8
+  },
+  {
+   "stage": "bias",
+   "check": "Both sides searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches",
+   "severity": "ok",
+   "fix": "",
+   "t": 93.8
+  },
+  {
+   "stage": "bias",
+   "check": "Contradicting evidence considered",
+   "ok": true,
+   "detail": "0 contradicting source(s)",
+   "severity": "ok",
+   "fix": "",
+   "t": 93.8
+  },
+  {
+   "stage": "bias",
+   "check": "Commercial sources",
+   "ok": true,
+   "detail": "0 of 11 look like vendor or blog pages",
+   "severity": "ok",
+   "fix": "",
+   "t": 93.8
+  },
+  {
+   "stage": "bias",
+   "check": "Neutral framing",
+   "ok": true,
+   "detail": "final framing passed the leading-wording check (earlier rounds may have been sent back)",
+   "severity": "ok",
+   "fix": "",
+   "t": 93.8
+  },
+  {
+   "stage": "stability",
+   "check": "Same verdict on repeat runs",
+   "ok": false,
+   "detail": "1 of 3 independent runs reached 'mixed' (others: refuted, refuted)",
+   "severity": "major",
+   "fix": "certainty downgraded",
+   "t": 93.8
+  }
+ ],
+ "sources": [
+  {
+   "kind": "web",
+   "url": "https://iacmr.org/wp-content/uploads/sites/26/2026/06/Bloom-et-al.-2015-Does-Working-from-Home-Work-Evidence-from-a-Chinese-Experiment-1.pdf",
+   "title": "DOES WORKING FROM HOME WORK? EVIDENCE FROM A CHINESE EXPERIMENT* Nicholas Bloom",
+   "snippet": "\u2026 **volunteered to work from home were randomized by even/odd**\n\nHome working led to a 13% performance increase, of which 9% was from working more min...",
+   "found_by": "for",
+   "id": "S1",
+   "site": "iacmr.org",
+   "round": 1,
+   "published": "",
+   "via": "live"
+  },
+  {
+   "kind": "web",
+   "url": "https://pubs.aeaweb.org/doi/pdfplus/10.1257/app.20230376",
+   "title": "Working Remotely? Selection, Treatment, and the Market for Remote Work",
+   "snippet": "Treatment Effect of Remote Work.\u2014Our estimates indicate that **working remotely reduces productivity by 4 percent** (column 4 of Table 2).\n\n",
+   "found_by": "against",
+   "id": "S2",
+   "site": "pubs.aeaweb.org",
+   "round": 1,
+   "published": "",
+   "retracted": false,
+   "year": 2024,
+   "doi": "https://doi.org/10.1257/app.20230376",
+   "authors": [
+    "Natalia Emanuel",
+    "Emma Harrington"
+   ],
+   "venue": "American Economic Journal Applied Economics",
+   "kind_note": "abstract only",
+   "via": "abstract via OpenAlex (page: HTTP 403)",
+   "doi_check": {
+    "doi": "10.1257/app.20230376",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Working Remotely? Selection, Treatment, and the Market for Remote Work",
+    "year": 2024,
+    "journal": "American Economic Journal: Applied Economics",
+    "retracted": false
+   }
+  },
+  {
+   "kind": "web",
+   "url": "https://arxiv.org/pdf/2206.04643",
+   "title": "On the Performance of the Neyman Allocation with Small Pilots",
+   "snippet": "The only difference between the two groups was location of work \u2013 both groups used the same equipment, faced the same workload and were compensated un...",
+   "found_by": "for",
+   "id": "S3",
+   "site": "arxiv.org",
+   "round": 1,
+   "published": "",
+   "via": "live"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.journals.uchicago.edu/doi/10.1086/721803",
+   "title": "Work from Home and Productivity: Evidence from Personnel and Analytics Data on Information Technology Professionals",
+   "snippet": "# Work from Home and Productivity: Evidence from Personnel and Analytics Data on Information Technology Professionals\n\nHours worked increased, output ...",
+   "found_by": "against",
+   "id": "S4",
+   "site": "journals.uchicago.edu",
+   "round": 1,
+   "published": "",
+   "via": "saved copy (Claude web fetch, fetched 2026-12-02 17:42)"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.povertyactionlab.org/sites/default/files/research-paper/649%20Working%20from%20Home%20Nov2014.pdf",
+   "title": "1 DOES WORKING FROM HOME WORK? EVIDENCE FROM A CHINESE EXPERIMENT",
+   "snippet": "Home workers also\n\nThis learning and re-selection led to the longer-run impact on employee performance from working\n\nat home to rise to 22%, almost do...",
+   "found_by": "for",
+   "id": "S5",
+   "site": "povertyactionlab.org",
+   "round": 1,
+   "published": "",
+   "via": "live"
+  },
+  {
+   "kind": "web",
+   "url": "https://doi.org/10.1093/ssjj/jyae017",
+   "title": "The power of preferences: productivity and stress in new teleworkers during COVID-19",
+   "snippet": "This study of teleworking during the COVID-19 pandemic avoids a common self-selection bias by controlling for preferences and whether the introduction...",
+   "found_by": "against",
+   "id": "S6",
+   "site": "doi.org",
+   "round": 1,
+   "published": "",
+   "retracted": false,
+   "year": 2024,
+   "doi": "https://doi.org/10.1093/ssjj/jyae017",
+   "authors": [
+    "Georg D Blind",
+    "Stefania Lottanti von Mandach",
+    "Masahiro Kotosaka"
+   ],
+   "venue": "Social Science Japan Journal",
+   "kind_note": "abstract only",
+   "via": "abstract via OpenAlex (page: HTTP 403)",
+   "doi_check": {
+    "doi": "10.1093/ssjj/jyae017",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "The power of preferences: productivity and stress in new teleworkers during COVID-19",
+    "year": 2024,
+    "journal": "Social Science Japan Journal",
+    "retracted": false
+   }
+  },
+  {
+   "kind": "web",
+   "url": "https://www.nature.com/articles/s41586-024-07500-2",
+   "title": "Hybrid working from home improves retention without damaging performance",
+   "snippet": "Here we ran a six-month randomized control trial investigating the effects of hybrid working from home on 1,612 employees in a Chinese technology comp...",
+   "found_by": "for",
+   "id": "S7",
+   "site": "nature.com",
+   "round": 1,
+   "published": "2024-06-12",
+   "via": "saved copy (saved copy (saved copy (saved copy (live, fetched 2026-12-02 17:33), fetched 2026-12-02 17:33), fetched 2026-12-02 17:33), fetched 2026-12-02 17:33)"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.npr.org/2023/08/04/1192246138/the-evidence-on-remote-work-is-changing",
+   "title": "The evidence on remote work is changing : NPR",
+   "snippet": "MA: And when you tally up a bunch of other studies on fully remote work in other industries, as Jose's done, the evidence for worker productivity... B...",
+   "found_by": "against",
+   "id": "S8",
+   "site": "npr.org",
+   "round": 1,
+   "published": "2023-08-04",
+   "via": "live"
+  },
+  {
+   "title": "Determinants of Work from Home Productivity during COVID-19 Outbreak",
+   "year": 2023,
+   "doi": "https://doi.org/10.2139/ssrn.4310015",
+   "cites": 0,
+   "type": "posted-content",
+   "venue": "",
+   "authors": [
+    "Ali Zarifhonarvar"
+   ],
+   "url": "https://doi.org/10.2139/ssrn.4310015",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Because of the COVID-19 pandemic, working from home has gone from being a very uncommon option to becoming a generally accepted employment type. This study makes use of the Global Survey of Working Arrangements (G-SWA) to investigate the factors that determine how productive people feel they are when working from home. Using data on 12,730 individuals from more than 20 countries, OLS regression and the ordered logit model show that younger, educated, and married people, females, and individuals with kids tend to be more productive. Also, people who work more at home and individuals with longer commute times feel their productivity is higher.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S9",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.2139/ssrn.4310015",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Determinants of Work from Home Productivity during COVID-19 Outbreak",
+    "year": 2023,
+    "journal": "",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Productivity dynamics of work from home: Firm-level evidence",
+   "year": 2023,
+   "doi": "https://doi.org/10.21203/rs.3.rs-3299574/v1",
+   "cites": 1,
+   "type": "posted-content",
+   "venue": "",
+   "authors": [
+    "Masayuki Morikawa"
+   ],
+   "url": "https://doi.org/10.21203/rs.3.rs-3299574/v1",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Abstract This study documents the changes in work from home (WFH) practices since the onset of the COVID-19 pandemic using panel data from original firm surveys in Japan. Particular attention has been given to the productivity dynamics of WFH. The results indicate the following: First, compared to when the first state of emergency was declared in Spring 2020, at the end of 2021, the ratio of firms utilizing WFH and the intensity of WFH decreased substantially. Second, according to the firms\u2019 evaluations, the mean productivity of WFH improved by more than 10 percentage points, although it was still approximately 20% lower than that of conventional workplaces. The selection effect arising from the exit from this practice among firms with low WFH productivity, and the improvement in productivity among WFH-continuing firms contributed almost equally to the average productivity growth. Third, the majority of firms are planning to discontinue WFH practices and revert to the conventional work style after the end of COVID-19, and the gap between firms\u2019 plans and the desire of remote workers is widening. JEL Classification : D24, J24, J81, M12, M54",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S10",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.21203/rs.3.rs-3299574/v1",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Productivity dynamics of work from home: Firm-level evidence",
+    "year": 2023,
+    "journal": "",
+    "retracted": false
+   }
+  },
+  {
+   "title": "The Pandemic of Productivity",
+   "year": 2021,
+   "doi": "https://doi.org/10.3167/aia.2021.280109",
+   "cites": 14,
+   "type": "journal-article",
+   "venue": "Anthropology in Action",
+   "authors": [
+    "Suchismita Chattopadhyay"
+   ],
+   "url": "https://doi.org/10.3167/aia.2021.280109",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Initially with the massive outbreak of COVID-19, physical distancing in the form of stay-at-home campaigns made the headlines. The most stringent lockdown period in India was envisaged by the privileged class as a productive time at home. I show that the home as a space of leisure and intimacy is also a site of caste and gender privilege that upholds the social division of labour. By looking at both the work of home and the work from home, I problematise the notion of productivity from home and argue for a renewed understanding of what constitutes work and what constitutes home as an intimate space.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S11",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.3167/aia.2021.280109",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "The Pandemic of Productivity",
+    "year": 2021,
+    "journal": "Anthropology in Action",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Productivity and stress recollection inaccuracy: Anchoring effects in work-from-home evaluation",
+   "year": 2023,
+   "doi": "https://doi.org/10.2139/ssrn.4561171",
+   "cites": 2,
+   "type": "posted-content",
+   "venue": "",
+   "authors": [
+    "Martijn Stroom"
+   ],
+   "url": "https://doi.org/10.2139/ssrn.4561171",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "&lt;span&gt;Self-reported productivity and satisfaction have become central metrics in evaluating work-from-home (WFH) policies, yet their reliability remains largely unexamined. Despite growing scrutiny of WFH efficacy, assessments continue to rely heavily on subjective evaluations, creating a persistent gap between perceived and objective productivity measures within the working-from-home literature. This study investigates whether retrospective self-reports of productivity during WFH are systematically biased due to recollection inaccuracy, particularly through anchoring biases in memory recall. A two-wave survey data sample consisting of 772 home-workers during the 2020 shift to the home office examines recollection accuracy as well as the underlying mechanism. Using a five-factor productivity scale, within-subject analyses explore consistency within and between multiple waves and evaluate the predictive value of the targeted score compared to the current (inaccurate) score. The signed rank test shows that recollection scores consistently underestimate past scores (one factor: p &amp;lt; .002; four factors: p &amp;lt; 0.0004). The recollected scores are closer to the current score than the targeted score (for all factors: p &amp;lt; .0004) and have a greater magnitude impact on the recollection scores than the targeted score (difference in OLS coefficients ranging from.164 to.606). Exploration of trends additionally suggests that, although the absolute scores are influenced by the current reference point, the relative changes seem consistent over time. These findings highlight the risks of relying on self-reported retrospective productivity measures in shaping WFH policies. The observed biases help contextualize the ongoing discrepancy between optimistic self-reports and more pessimistic objective measures of WFH productivity. Without accounting for recollection biases, assessments of WFH effectiveness may be flawed, potentially leading to suboptimal or counterproductive policy decisions.&lt;/span&gt;",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S12",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.2139/ssrn.4561171",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Productivity and stress recollection inaccuracy: Anchoring effects in work-from-home evaluation",
+    "year": 2023,
+    "journal": "",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Introduction to Remote and\n                        Hybrid Work",
+   "year": 2024,
+   "doi": "https://doi.org/10.1093/wentk/9780197684955.003.0002",
+   "cites": 0,
+   "type": "book-chapter",
+   "venue": "Remote and Hybrid Work",
+   "authors": [
+    "Barbara Z Larson"
+   ],
+   "url": "https://doi.org/10.1093/wentk/9780197684955.003.0002",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Abstract This chapter presents an overview of remote and hybrid work. Remote work is the work people do when separated geographically from co-workers. However, remote work does not always mean working from your actual living space; it can mean any kind of work arrangement in which someone is in a different location than other members of their organization. The chapter begins by tracing the history of remote work. After years of slow but steady increases in instances of remote work, the COVID-19 pandemic brought a transformational change within a matter of weeks. With most of the developed world shutting down in-person gatherings in March 2020, remote work emerged as the only viable option for many. The chapter then considers what employers learned from the pandemic about remote work, before looking at the different types of remote work arrangements. These include working from home, hybrid work, and work from anywhere. The chapter also discusses the concepts of virtual work, virtual communication, and virtuality.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S13",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1093/wentk/9780197684955.003.0002",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Introduction to Remote and\n                        Hybrid Work",
+    "year": 2024,
+    "journal": "Remote and Hybrid Work",
+    "retracted": false
+   }
+  },
+  {
+   "title": "The Worker\u2019s Experience of Remote and Hybrid Work",
+   "year": 2024,
+   "doi": "https://doi.org/10.1093/wentk/9780197684955.003.0004",
+   "cites": 0,
+   "type": "book-chapter",
+   "venue": "Remote and Hybrid Work",
+   "authors": [
+    "Barbara Z Larson"
+   ],
+   "url": "https://doi.org/10.1093/wentk/9780197684955.003.0004",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Abstract This chapter examines the \u201cremote\u201d aspect of remote work; that is, the physical separation of a worker from their office, supervisor, and co-workers. While there is limited research on productivity and remote work up to now, two studies suggest that remote work can result in increased productivity, at least some of the time. Most experts believe that self-management traits are most critical for successful remote work. The chapter then assesses whether there are gender, racial/ethnic, and generational or age differences in people\u2019s preferences for remote work. It also addresses how remote workers avoid feelings of isolation and considers the impact of working remotely on work\u2013life balance and career advancement. Finally, the chapter discusses how the experience of hybrid work differs from that of all-remote work.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S14",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1093/wentk/9780197684955.003.0004",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "The Worker\u2019s Experience of Remote and Hybrid Work",
+    "year": 2024,
+    "journal": "Remote and Hybrid Work",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Companies: Optimizing Virtual and Remote Work Practices",
+   "year": 2024,
+   "doi": "https://doi.org/10.1093/wentk/9780197684955.003.0007",
+   "cites": 0,
+   "type": "book-chapter",
+   "venue": "Remote and Hybrid Work",
+   "authors": [
+    "Barbara Z Larson"
+   ],
+   "url": "https://doi.org/10.1093/wentk/9780197684955.003.0007",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Abstract This chapter assesses the issues that companies face related to remote and hybrid work, rather than individuals, managers, or teams. In some types of businesses, especially in firms with many workers doing relatively independent work, increased productivity can be a major benefit of remote work. Productivity increases flow directly to company profits, as employees are producing more without a concurrent increase in labor cost. Companies with remote workers can also increase profits by reducing their office space, but this typically requires changing office configurations. The chapter then differentiates between office hoteling and hot desking, which both refer to office arrangements in which employees use shared workspaces. It examines how companies decide on the number of work-from-home days to offer employees, and how requiring remote work affects worker motivation and job satisfaction. The chapter also looks at remote work policies, considering what technologies companies are investing in to facilitate effective virtual and remote work, how companies monitor remote workers, and how they handle large-scale layoffs.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S15",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1093/wentk/9780197684955.003.0007",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Companies: Optimizing Virtual and Remote Work Practices",
+    "year": 2024,
+    "journal": "Remote and Hybrid Work",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Future Trends in Remote and Virtual Work",
+   "year": 2024,
+   "doi": "https://doi.org/10.1093/wentk/9780197684955.003.0009",
+   "cites": 0,
+   "type": "book-chapter",
+   "venue": "Remote and Hybrid Work",
+   "authors": [
+    "Barbara Z Larson"
+   ],
+   "url": "https://doi.org/10.1093/wentk/9780197684955.003.0009",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Abstract This chapter reflects on the future trends in remote and virtual work. Many experts believe companies are not going to force a massive full-time return to physical offices anytime soon, for two reasons. First, remote work is a powerful tool for recruiting and retaining talent. Second, forcing people into physical offices increases company operating costs. As much as a significant reduction in remote work seems unlikely, there is also a low probability of a significant increase. The chapter then assesses how machine learning and artificial intelligence can support remote and virtual work. It discusses what makes someone a digital nomad and whether this is a sustainable lifestyle. Finally, the chapter considers whether some all-remote employees work more than one job at the same time, and whether we can expect companies to go all-remote, with no offices at all.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S16",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1093/wentk/9780197684955.003.0009",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Future Trends in Remote and Virtual Work",
+    "year": 2024,
+    "journal": "Remote and Hybrid Work",
+    "retracted": false
+   }
+  }
+ ],
+ "evidence": [
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "In a randomized experiment of call-centre staff at Ctrip (China), home working raised performance by 13% over nine months versus office working, driven by more minutes worked and more calls per minute; quality showed no impact. This is a fully remote arrangement in a lower-paid call-centre job, not office/knowledge work, and no hybrid arm was tested.",
+   "quote": "Home working led to a 13% performance increase, of which 9% was from working more minutes per shift (fewer breaks and sick days) and 4% from more calls per minute (attributed to a quieter and more convenient working environment).",
+   "study_type": "randomised experiment",
+   "sample_size": 249,
+   "year": 2015,
+   "numeric_claim": "Home working increased performance by 13% over nine months; 22% after reselection and rollout.",
+   "limitations": "Call-centre workers only (not office-based knowledge jobs); volunteers with home private rooms; attrition present and authors say results biased downward by attrition; no confidence intervals reported in the excerpt; hybrid arrangement not analysed separately for outcomes.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Performance (output per shift) of home vs office call-centre workers over nine months",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "yes",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "yes",
+   "source": "S1",
+   "checks": {
+    "quote_on_source": false,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": true,
+   "included": false,
+   "why": "quote not found in the source",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "some concerns",
+    "why": [
+     "conflict of interest declared"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "yes",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "yes"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "In a Fortune 500 firm's call centre, pre-COVID remote workers answered 12% fewer calls per hour than on-site workers; the gap narrowed by 4% after offices closed, and an 8% gap persisted when everyone was remote. The source does not separate fully remote from hybrid arrangements in the way H1 requires.",
+   "quote": "Before COVID-19, remote workers answered 12 percent fewer calls per hour than on-site workers.",
+   "study_type": "observational study",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": "Remote workers answered 12% fewer calls per hour than on-site workers before COVID-19; gap narrowed by 4% after offices closed; 8% gap persisted with everyone remote.",
+   "limitations": "Single Fortune 500 firm; outcome is calls per hour in a call-centre setting, not general knowledge work; hybrid arrangements not separately analysed; abstract only.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Calls per hour (productivity) of remote vs on-site workers, pre-COVID: 12% fewer calls per hour; no confidence interval reported",
+   "rob_randomised": "no",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S2",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E1",
+   "effect_pass": true,
+   "stance_second": "supports",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is a econometrics paper on the Neyman Allocation in two-wave experiments with small pilots. It does not study working from home, employee output per hour, or remote/hybrid work arrangements, so it provides no evidence on H1.",
+   "quote": "The Neyman Allocation is used in many papers on experimental design, which typically assume that researchers have access to large pilot studies.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": 2024,
+   "numeric_claim": null,
+   "limitations": "Not relevant to the hypothesis; methodological statistics paper on experiment design.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S3",
+   "checks": {
+    "quote_on_source": false,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "some concerns",
+    "why": [
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "In a study of about 10,000 IT professionals at an Indian firm, the switch to working from home (a full-time, abrupt, firm-wide shift) was associated with hours rising and output falling slightly, so output per hour fell 8%\u201319%. The study covers only fully remote work during the pandemic and does not analyze hybrid arrangements, and it reports no confidence intervals in the excerpt.",
+   "quote": "Hours worked increased, output declined slightly, and productivity fell 8%\u201319%.",
+   "study_type": "observational study",
+   "sample_size": 10384,
+   "year": 2023,
+   "numeric_claim": "Productivity (output per hour) fell 8%\u201319% during WFH relative to WFO.",
+   "limitations": "Single firm in India (HCL Technologies), pandemic-era abrupt switch to fully remote work; no hybrid arm analyzed; productivity measured as Output divided by Sapience-tracked hours; supervisor ratings only secondary; comparison is pre/post rather than concurrent control group.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Change in output per hour (productivity) under WFH vs WFO; reported as an 8%-19% decline with no confidence interval, and no separate estimates for fully remote vs hybrid",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "no",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S4",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "control group: no",
+     "blinded: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "no",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E2",
+   "effect_pass": true,
+   "stance_second": "supports",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "In a randomized experiment at a Chinese call-center firm (Ctrip), employees assigned to work from home four days a week had a 13% higher performance (calls handled per shift) than office-based controls over nine months, driven mainly by more minutes worked and partly by more calls per minute; quality showed no impact. The study covers only call-center workers, a hybrid arrangement (4 home days, 1 office day), and no fully remote arm.",
+   "quote": "Home working led to a 13% performance increase, of which 9% was from working more minutes per shift (fewer breaks and sick days) and 4% from more calls per minute (attributed to a quieter and more convenient working environment).",
+   "study_type": "randomised experiment",
+   "sample_size": 249,
+   "year": 2014,
+   "numeric_claim": "Home working led to a 13% performance increase over nine months; no impact on quality found using two quality metrics.",
+   "limitations": "Call-center workers only (not office-based knowledge jobs); volunteers who were interested in WFH; hybrid (4 days home) only, no fully remote arm; performance measured as calls/minutes rather than output per hour on comparable tasks; attrition bias acknowledged; working-paper preprint hosted on J-PAL site; authors include Ctrip co-founder.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Output per hour (call rate / performance) of WFH vs office workers",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "yes",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S5",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "low",
+    "why": [],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "yes",
+     "preregistered": "not stated",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": null,
+   "eid": "E3",
+   "effect_pass": true,
+   "stance_second": "supports",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "In a survey of about 1,500 newly teleworking employees during COVID-19, productivity initially did not differ significantly from on-site peers after controls, but preference mismatch and cognitive dissonance lowered productivity, with net effects of about -2pp for partially remote work and up to -9pp for those with a preference mismatch by December 2020.",
+   "quote": "Productivity levels initially did not significantly differ for newly teleworking individuals after correcting for age, gender, marital status, breadwinner and management roles, childcare gap, area, job type, and general awareness, but were negatively affected by a preference mismatch (PM; around \u22123pp) and cognitive dissonance (not going with one\u2019s preference in spite of having a chance to do so, adding another \u22125pp).",
+   "study_type": "observational study",
+   "sample_size": 1500,
+   "year": 2020,
+   "numeric_claim": "Net effect for partially remote work about \u22122pp productivity by December 2020; individuals with preference mismatch lost up to 9pp.",
+   "limitations": "Productivity measured by self-report survey rather than output per hour on comparable tasks; no supervisor ratings or quality measures; COVID-19 context; effects reported in percentage points without confidence intervals in the abstract.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Productivity (output per hour) for newly teleworking individuals vs. on-site; source gives percentage-point estimates (e.g., PM around -3pp, net about -2pp for partial remote, up to -9pp) but no confidence intervals",
+   "rob_randomised": "no",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S6",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": null,
+   "eid": "E4",
+   "effect_pass": true,
+   "stance_second": "mixed",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "A randomized trial of hybrid WFH (two days at home) at a Chinese tech firm found no effect on performance reviews, promotions, or lines of code, based on null equivalence tests, while hybrid WFH reduced attrition and improved job satisfaction. Output per hour was not measured directly; performance was proxied by reviews and code output, and the study did not analyze fully remote arrangements separately.",
+   "quote": "Null equivalence tests showed that hybrid working did not affect performance grades over the next two years of reviews.",
+   "study_type": "randomised experiment",
+   "sample_size": 1612,
+   "year": 2024,
+   "numeric_claim": "Attrition fell by one-third (meancontrol = 7.20, meantreat = 4.80, P = 0.043); no significant effect on performance reviews.",
+   "limitations": "Outcome is performance reviews and lines of code, not output per hour on comparable tasks; only hybrid (two days WFH) studied, no fully remote arm; single firm in China; the study reports no effect on performance, with null equivalence tests described only in summary; supervisor-rated and quality outcomes are reviews, not direct output per hour.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Employee performance (performance review grades, 1-5 scale) under hybrid WFH vs on-site; no significant effect. Per-period differences reported with CIs (e.g., July\u2013Dec 2021 difference 0.056, CI -0.029 to 0.14), but no single main performance effect with CI",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "yes",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S7",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "low",
+    "why": [],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "yes",
+     "preregistered": "not stated",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": null,
+   "eid": "E5",
+   "effect_pass": true,
+   "stance_second": "contradicts",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "A news piece reports that hybrid work appears about as productive as fully in-office work, while fully remote work may reduce productivity by up to about 10% based on a tally of studies, though it is a journalistic summary rather than a primary analysis.",
+   "quote": "Jose says, yes, working hybrid - coming in a couple of days a week - is about as productive as being fully in the office.",
+   "study_type": "expert opinion, news or blog",
+   "sample_size": null,
+   "year": 2023,
+   "numeric_claim": "Fully remote work effect on productivity is \"anywhere up to a negative 10% effect on productivity\" across tallied studies; hybrid about as productive as fully in office.",
+   "limitations": "Secondary journalistic summary; no primary sample sizes, confidence intervals, or per-hour output measures; the cited studies (e.g., police dispatchers, software engineers) are not all comparable tasks; no supervisor ratings or quality measures reported.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Productivity, fully remote vs in-office (up to negative 10%); hybrid roughly equal to in-office",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S8",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "not a study"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E6",
+   "stance_second": "contradicts",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "neutral",
+   "finding": "Study of 12,730 individuals across 20+ countries (G-SWA, COVID-19 period) finds determinants of self-perceived work-from-home productivity, such as age, education, marital status, sex, children, share of time at home, and commute length; it measures self-reported productivity, not output per hour, and does not report a WFH vs on-site comparison.",
+   "quote": "This study makes use of the Global Survey of Working Arrangements (G-SWA) to investigate the factors that determine how productive people feel they are when working from home.",
+   "study_type": "survey",
+   "sample_size": 12730,
+   "year": 2020,
+   "numeric_claim": "Data on 12,730 individuals from more than 20 countries",
+   "limitations": "Outcome is self-perceived productivity rather than objective output per hour; no on-site comparison group; analysis of determinants only; COVID-19 context; no separate fully remote vs hybrid estimates reported in abstract.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Self-perceived productivity when working from home (no effect size with CI reported)",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S9",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "control group: no",
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E7",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "set": "validation"
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "Firm-level survey in Japan finds firms rate WFH productivity as about 20% lower than conventional workplaces, though it improved by over 10 percentage points since 2020; the study uses firm self-evaluations, not individual output per hour on comparable tasks, and does not separate fully remote from hybrid arrangements.",
+   "quote": "according to the firms\u2019 evaluations, the mean productivity of WFH improved by more than 10 percentage points, although it was still approximately 20% lower than that of conventional workplaces.",
+   "study_type": "observational study",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": "WFH productivity still approximately 20% lower than conventional workplaces (firm evaluations)",
+   "limitations": "Productivity is a subjective firm-level evaluation rather than measured output per hour; no individual-level comparison; no separation of fully remote vs hybrid; Japan-specific; year not stated in the abstract.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Firm-evaluated WFH productivity relative to conventional workplaces (approx. 20% lower; no confidence interval reported in abstract)",
+   "rob_randomised": "no",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S10",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E8",
+   "effect_pass": true,
+   "stance_second": "supports",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is a conceptual essay on the \"pandemic of productivity\" in India, arguing that home is a site of caste and gender privilege; it does not measure output per hour under work-from-home versus on-site work.",
+   "quote": "I show that the home as a space of leisure and intimacy is also a site of caste and gender privilege that upholds the social division of labour.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Conceptual argument with no stated empirical sample, design, or outcome measurement; focuses on India during lockdown.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S11",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "control group: no",
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "neutral",
+   "finding": "A two-wave survey of 772 home-workers from 2020 finds that retrospective self-reported productivity is biased by anchoring on current reports; it does not measure output per hour on comparable tasks against on-site work, and it does not separate fully remote from hybrid arrangements.",
+   "quote": "A two-wave survey data sample consisting of 772 home-workers during the 2020 shift to the home office examines recollection accuracy as well as the underlying mechanism.",
+   "study_type": "survey",
+   "sample_size": 772,
+   "year": 2020,
+   "numeric_claim": "Recollection scores underestimate past scores (one factor: p < .002; four factors: p < 0.0004); difference in OLS coefficients ranging from .164 to .606.",
+   "limitations": "Outcome is a subjective self-reported five-factor productivity scale, not objective output per hour; no on-site comparison group; no separation of fully remote and hybrid arrangements.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Self-reported WFH productivity recollection bias (not objective output per hour); no effect size with 95% CI reported",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S12",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "control group: no",
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E9",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "set": "validation"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is a book chapter introducing remote and hybrid work concepts and history; it reports no comparison of output per hour between work-from-home and on-site employees.",
+   "quote": "Remote work is the work people do when separated geographically from co-workers.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Introductory overview chapter with no empirical data on productivity or output.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S13",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "control group: no",
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "neutral",
+   "finding": "A book chapter on remote and hybrid work notes limited research on remote work productivity, and says two studies suggest remote work can result in increased productivity at least some of the time. It gives no effect size, comparison details, or sample for those studies.",
+   "quote": "While there is limited research on productivity and remote work up to now, two studies suggest that remote work can result in increased productivity, at least some of the time.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Abstract-level summary only; the underlying two studies are not described, no effect sizes are reported, and the chapter does not separate fully remote from hybrid output effects in this text.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Output per hour on comparable tasks, remote vs on-site work (H1); not reported in abstract",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S14",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E10",
+   "effect_pass": true,
+   "stance_second": "supports",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "neutral",
+   "finding": "A book chapter on company-level issues in remote and hybrid work notes that productivity increases can be a major benefit of remote work in firms with many independent workers, but it does not report a measured output-per-hour effect comparing work-from-home and on-site groups.",
+   "quote": "In some types of businesses, especially in firms with many workers doing relatively independent work, increased productivity can be a major benefit of remote work.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Abstract only; a narrative book chapter that discusses company issues rather than presenting an empirical comparison of output per hour; no sample or effect size reported.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Output per hour on comparable tasks, remote/hybrid vs on-site (not reported in source)",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S15",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E11",
+   "effect_pass": true,
+   "stance_second": "supports",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is a book chapter on future trends in remote work; it discusses expert expectations about office return, AI support, digital nomads and multiple jobs, but reports no measured output per hour comparing work-from-home with on-site employees.",
+   "quote": "Many experts believe companies are not going to force a massive full-time return to physical offices anytime soon, for two reasons.",
+   "study_type": "expert opinion, news or blog",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Abstract-only book chapter with no empirical data on productivity; does not separate fully remote from hybrid arrangements.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S16",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "not a study"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  }
+ ],
+ "frame": {
+  "research_question": "Does working from home, versus working on-site, change employee productivity, and in which direction?",
+  "question_type": "causal",
+  "hypothesis": "H1: Working from home changes employee output per hour on comparable tasks relative to on-site work, in either direction, with effects differing for fully remote and hybrid.",
+  "null_hypothesis": "H0: Working from home has no effect on employee output per hour relative to on-site work on comparable tasks.",
+  "definitions": [
+   {
+    "term": "Productivity (primary)",
+    "definition": "Output per hour worked on comparable tasks, such as calls handled or units completed, with the measurement rule set in advance."
+   },
+   {
+    "term": "Secondary outcomes",
+    "definition": "Supervisor performance ratings, total output per worker, and quality measures, reported separately from the primary outcome."
+   },
+   {
+    "term": "Fully remote",
+    "definition": "Employee works from home all scheduled days."
+   },
+   {
+    "term": "Hybrid",
+    "definition": "Employee works from home some scheduled days and on-site the rest."
+   },
+   {
+    "term": "Eligible causal designs",
+    "definition": "Randomized trials, lottery assignment, natural experiments, or observational studies with explicit adjustment for selection."
+   }
+  ],
+  "population": "Employed adults in office-based or knowledge and service jobs, analyzed separately for fully remote and hybrid arrangements.",
+  "outcome": "Output per hour on comparable tasks, compared between work-from-home and on-site groups; supervisor ratings and quality as secondary outcomes.",
+  "falsification": "H1 is refuted if well-identified studies show no meaningful difference in output per hour between work-from-home and on-site, with confidence intervals centered near zero.",
+  "queries_for": [
+   "working from home productivity randomized experiment",
+   "remote work output per hour evidence",
+   "hybrid work productivity field experiment"
+  ],
+  "queries_against": [
+   "remote work reduces productivity evidence",
+   "work from home no productivity effect",
+   "selection bias remote work productivity studies"
+  ],
+  "scholarly_queries": [
+   "work from home productivity randomized",
+   "remote hybrid work performance causal"
+  ],
+  "needs_academic": true,
+  "has_numeric_claims": false,
+  "biomedical": false,
+  "recency_years": null
+ },
+ "analysis": {
+  "supports": 0,
+  "contradicts": 0,
+  "studies": 11,
+  "mixed": 11,
+  "sign_test_p": 1.0,
+  "weighted_supports": 0,
+  "weighted_contradicts": 0,
+  "discovery": 9,
+  "validation": 2,
+  "second_read_agree": 3,
+  "second_read_n": 11,
+  "second_read_opposite": 0,
+  "vote_fragile": false,
+  "effects": [],
+  "effects_found": 0,
+  "pooled": null,
+  "validation_studies": 2,
+  "validation_agrees": true,
+  "direction_discovery": 0.0,
+  "direction_validation": 0.0
+ },
+ "data_test": null,
+ "synthesis": {
+  "verdict": "mixed",
+  "answer": "The evidence is consistent with H1 and not with H0. Working from home does seem to change productivity, but the direction depends on arrangement and context. The two low-risk randomized trials of hybrid work found a gain for call-center workers (+13%) and no effect for tech workers. Fully remote work looks lower in productivity in the observational studies, which are weaker and mostly don't measure output per hour on comparable tasks. The evidence doesn't support one overall direction or a precise effect size.",
+  "claims": [
+   {
+    "text": "Hybrid work has no uniform effect. A randomized trial of 4 home days a week in a call center raised performance by 13%, mostly through more minutes worked. A randomized trial of 2 home days a week at a tech firm found no effect on reviews, promotions, or code output, and it did not measure output per hour directly.",
+    "evidence": [
+     "E3",
+     "E5"
+    ]
+   },
+   {
+    "text": "Fully remote work is associated with lower output per hour in observational data. Call-center remote workers answered 12% fewer calls per hour before COVID, and an 8% gap persisted when everyone was remote. Indian IT workers' output per hour fell 8%\u201319% after the abrupt shift to home. These designs are confounded, and one has high risk of bias.",
+    "evidence": [
+     "E1",
+     "E2"
+    ]
+   },
+   {
+    "text": "Survey-based and secondary sources point the same way for fully remote work. A news summary says hybrid is about as productive as in-office work and fully remote may be up to about 10% lower. Japanese firms self-rated WFH productivity about 20% lower. Pandemic teleworkers showed small negative effects, about -2pp for partial remote work and up to -9pp with a preference mismatch. These sources are low quality or use self-reports.",
+    "evidence": [
+     "E6",
+     "E8",
+     "E4"
+    ]
+   },
+   {
+    "text": "Book chapters say remote work can raise productivity in some settings, such as firms with independent workers. They give no measured effect sizes, so they add little.",
+    "evidence": [
+     "E10",
+     "E11"
+    ]
+   }
+  ],
+  "limitations": [
+   "Only two randomized trials exist, both of hybrid work in Chinese firms, and neither includes a fully remote arm.",
+   "The fully remote evidence is observational. It is confounded by pandemic conditions, self-selection, and abrupt shifts, and several sources were read from the abstract only.",
+   "Output per hour on comparable tasks is rarely measured directly. Proxies include calls per shift, reviews, and self-evaluations.",
+   "Several sources do not separate fully remote from hybrid work.",
+   "The vote count is uninformative (0 for, 0 against), and no pooled effect size is available."
+  ],
+  "would_change_mind": "Randomized or quasi-experimental trials with a fully remote arm and direct output-per-hour measures, across several occupations, would settle this. If hybrid trials in many settings showed consistent effects, or fully remote work showed none once confounds were controlled, I would update.",
+  "unresolved": [],
+  "minor": []
+ },
+ "grade": {
+  "level": 2,
+  "label": "Low",
+  "why": [
+   "best design: randomised experiment",
+   "studies disagree (inconsistency)",
+   "verdict changed across 3 independent runs"
+  ]
+ },
+ "bias": [
+  {
+   "check": "Source diversity",
+   "ok": true,
+   "detail": "6 different sites among kept evidence"
+  },
+  {
+   "check": "Peer-reviewed share",
+   "ok": true,
+   "detail": "5 of 11 kept sources are papers"
+  },
+  {
+   "check": "Both sides searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches"
+  },
+  {
+   "check": "Contradicting evidence considered",
+   "ok": true,
+   "detail": "0 contradicting source(s)"
+  },
+  {
+   "check": "Commercial sources",
+   "ok": true,
+   "detail": "0 of 11 look like vendor or blog pages"
+  },
+  {
+   "check": "Neutral framing",
+   "ok": true,
+   "detail": "final framing passed the leading-wording check (earlier rounds may have been sent back)"
+  }
+ ],
+ "report": {
+  "references": [
+   {
+    "eid": "E1",
+    "ref": "Natalia Emanuel, Emma Harrington (2024). Working Remotely? Selection, Treatment, and the Market for Remote Work. American Economic Journal Applied Economics. https://doi.org/10.1257/app.20230376",
+    "url": "https://pubs.aeaweb.org/doi/pdfplus/10.1257/app.20230376",
+    "verified": true
+   },
+   {
+    "eid": "E2",
+    "ref": "journals.uchicago.edu (2023). Work from Home and Productivity: Evidence from Personnel and Analytics Data on Information Technology Professionals. https://www.journals.uchicago.edu/doi/10.1086/721803",
+    "url": "https://www.journals.uchicago.edu/doi/10.1086/721803",
+    "verified": true
+   },
+   {
+    "eid": "E3",
+    "ref": "povertyactionlab.org (2014). 1 DOES WORKING FROM HOME WORK? EVIDENCE FROM A CHINESE EXPERIMENT. https://www.povertyactionlab.org/sites/default/files/research-paper/649%20Working%20from%20Home%20Nov2014.pdf",
+    "url": "https://www.povertyactionlab.org/sites/default/files/research-paper/649%20Working%20from%20Home%20Nov2014.pdf",
+    "verified": true
+   },
+   {
+    "eid": "E4",
+    "ref": "Georg D Blind, Stefania Lottanti von Mandach et al. (2024). The power of preferences: productivity and stress in new teleworkers during COVID-19. Social Science Japan Journal. https://doi.org/10.1093/ssjj/jyae017",
+    "url": "https://doi.org/10.1093/ssjj/jyae017",
+    "verified": true
+   },
+   {
+    "eid": "E5",
+    "ref": "nature.com (2024). Hybrid working from home improves retention without damaging performance. https://www.nature.com/articles/s41586-024-07500-2",
+    "url": "https://www.nature.com/articles/s41586-024-07500-2",
+    "verified": true
+   },
+   {
+    "eid": "E6",
+    "ref": "npr.org (2023). The evidence on remote work is changing : NPR. https://www.npr.org/2023/08/04/1192246138/the-evidence-on-remote-work-is-changing",
+    "url": "https://www.npr.org/2023/08/04/1192246138/the-evidence-on-remote-work-is-changing",
+    "verified": true
+   },
+   {
+    "eid": "E7",
+    "ref": "Ali Zarifhonarvar (2023). Determinants of Work from Home Productivity during COVID-19 Outbreak. https://doi.org/10.2139/ssrn.4310015",
+    "url": "https://doi.org/10.2139/ssrn.4310015",
+    "verified": true
+   },
+   {
+    "eid": "E8",
+    "ref": "Masayuki Morikawa (2023). Productivity dynamics of work from home: Firm-level evidence. https://doi.org/10.21203/rs.3.rs-3299574/v1",
+    "url": "https://doi.org/10.21203/rs.3.rs-3299574/v1",
+    "verified": true
+   },
+   {
+    "eid": "E9",
+    "ref": "Martijn Stroom (2023). Productivity and stress recollection inaccuracy: Anchoring effects in work-from-home evaluation. https://doi.org/10.2139/ssrn.4561171",
+    "url": "https://doi.org/10.2139/ssrn.4561171",
+    "verified": true
+   },
+   {
+    "eid": "E10",
+    "ref": "Barbara Z Larson (2024). The Worker\u2019s Experience of Remote and Hybrid Work. Remote and Hybrid Work. https://doi.org/10.1093/wentk/9780197684955.003.0004",
+    "url": "https://doi.org/10.1093/wentk/9780197684955.003.0004",
+    "verified": true
+   },
+   {
+    "eid": "E11",
+    "ref": "Barbara Z Larson (2024). Companies: Optimizing Virtual and Remote Work Practices. Remote and Hybrid Work. https://doi.org/10.1093/wentk/9780197684955.003.0007",
+    "url": "https://doi.org/10.1093/wentk/9780197684955.003.0007",
+    "verified": true
+   }
+  ],
+  "flow": {
+   "identified": 16,
+   "unreadable": 0,
+   "not relevant": 4,
+   "failed a check": 1,
+   "included": 11,
+   "independent studies": 11,
+   "abstract only": 7
+  },
+  "validator_passed": 48,
+  "validator_flagged": 7,
+  "fix_rounds": 1
+ },
+ "log": [
+  {
+   "t": 37.5,
+   "what": "searched",
+   "queries_for": [
+    "working from home productivity randomized experiment",
+    "remote work output per hour evidence",
+    "hybrid work productivity field experiment"
+   ],
+   "queries_against": [
+    "remote work reduces productivity evidence",
+    "work from home no productivity effect",
+    "selection bias remote work productivity studies"
+   ],
+   "scholarly": [
+    "work from home productivity randomized",
+    "remote hybrid work performance causal"
+   ],
+   "n": 16
+  },
+  {
+   "t": 65.0,
+   "what": "effect pass",
+   "looked": 10,
+   "found": 0
+  }
+ ],
+ "done": true,
+ "search_rounds": 1,
+ "secs": 93.8,
+ "model_calls": 98,
+ "stability": {
+  "runs": [
+   {
+    "id": "20261202-181645-43bd",
+    "verdict": "mixed",
+    "certainty": "Moderate",
+    "overlap": 1.0
+   },
+   {
+    "id": "20261202-181645-c003",
+    "verdict": "refuted",
+    "certainty": "Low",
+    "overlap": 0.09
+   },
+   {
+    "id": "20261202-181645-77e5",
+    "verdict": "refuted",
+    "certainty": "Low",
+    "overlap": 0.0
+   }
+  ],
+  "same_verdict": 1,
+  "finished": 3,
+  "stable": false
+ },
+ "short": "Remote work and productivity"
+}

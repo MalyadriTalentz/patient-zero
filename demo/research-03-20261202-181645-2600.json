@@ -1,0 +1,2285 @@
+{
+ "id": "20261202-181645-2600",
+ "question": "Do standing desks reduce lower back pain in office workers?",
+ "started": "2026-12-02T18:16:45+05:30",
+ "models": {
+  "lead": "claude-sonnet-5-5",
+  "reader": "claude-haiku-5-5",
+  "blind_reader": "claude-sonnet-5-5",
+  "reviewer": "openai/gpt-oss-120b + claude-opus-5-5"
+ },
+ "has_data": false,
+ "tools": [
+  {
+   "key": "frame",
+   "name": "Frame hypotheses",
+   "what": "Turn the question into H1/H0, definitions and what would refute it",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "web_search",
+   "name": "Web search",
+   "what": "Find sources on the open web",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "scholar",
+   "name": "Scholarly search",
+   "what": "Find peer-reviewed papers (OpenAlex): DOIs, years, citation counts",
+   "on": true,
+   "why": "causal question: peer-reviewed studies needed"
+  },
+  {
+   "key": "pubmed",
+   "name": "PubMed + PMC full text",
+   "what": "Biomedical literature via NCBI's API: indexed study designs, retraction flags, open full text",
+   "on": true,
+   "why": "health or life-science question: PubMed has the trials and reviews, with indexed study designs"
+  },
+  {
+   "key": "counter",
+   "name": "Counter-evidence search",
+   "what": "Search for evidence AGAINST the hypothesis (anti-confirmation bias)",
+   "on": true,
+   "why": "always: searching only for support is confirmation bias"
+  },
+  {
+   "key": "read",
+   "name": "Read, quote, re-read blind",
+   "what": "Every quote checked on the page by code; stance re-read blind by a second model",
+   "on": true,
+   "why": "always: every source is opened and quoted"
+  },
+  {
+   "key": "trace",
+   "name": "Trace statistics",
+   "what": "Follow numeric claims back to their origin (Patient Zero)",
+   "on": false,
+   "why": "not needed for this question"
+  },
+  {
+   "key": "doi",
+   "name": "Verify citations",
+   "what": "Every DOI exists and matches its title (Crossref); retracted papers excluded",
+   "on": true,
+   "why": "scholarly sources have DOIs to verify"
+  },
+  {
+   "key": "holdout",
+   "name": "Hold-out validation set",
+   "what": "Keep some evidence unseen, then test the conclusion on it",
+   "on": true,
+   "why": "needs 4+ sources: decided after search"
+  },
+  {
+   "key": "signtest",
+   "name": "Meta-analysis + vote count",
+   "what": "Pools effect sizes that share a measure and outcome (random effects, I\u00b2, leave-one-out); vote count otherwise",
+   "on": true,
+   "why": "needs evidence with a direction: decided after reading"
+  },
+  {
+   "key": "data",
+   "name": "Analyse your data",
+   "what": "Configure and run a statistical test on an uploaded CSV",
+   "on": false,
+   "why": "not needed for this question"
+  },
+  {
+   "key": "review",
+   "name": "Independent peer review",
+   "what": "Two reviewers that did not write it: an open model on Groq and a different Claude model",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "grade",
+   "name": "Grade certainty",
+   "what": "GRADE-style certainty from study designs, consistency and validation",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "bias",
+   "name": "Bias audit + risk of bias",
+   "what": "Per-study risk-of-bias checklist; source diversity, balance, commercial sources, framing",
+   "on": true,
+   "why": "always"
+  }
+ ],
+ "stages": [
+  {
+   "key": "frame",
+   "title": "Frame the question",
+   "status": "done",
+   "detail": "Office workers using sit-stand desks report greater reductions in lower back pain intensity than those using seated desks over at least 4 weeks.",
+   "rounds": 0,
+   "t": 9.8
+  },
+  {
+   "key": "search",
+   "title": "Search for and against",
+   "status": "done",
+   "detail": "16 sources \u00b7 8 papers \u00b7 4 from counter-searches",
+   "rounds": 0,
+   "t": 24.8
+  },
+  {
+   "key": "read",
+   "title": "Read and quote every source",
+   "status": "done",
+   "detail": "10 of 16 sources kept \u00b7 every kept quote verified on the source",
+   "rounds": 0,
+   "t": 43.5
+  },
+  {
+   "key": "analysis",
+   "title": "Hold out a validation set; test the hypothesis",
+   "status": "done",
+   "detail": "2 for \u00b7 0 against \u00b7 sign test p = 0.5 \u00b7 1 held out",
+   "rounds": 0,
+   "t": 49.9
+  },
+  {
+   "key": "synthesis",
+   "title": "Synthesize from the discovery set",
+   "status": "done",
+   "detail": "H1 insufficient",
+   "rounds": 0,
+   "t": 70.9
+  }
+ ],
+ "validator": [
+  {
+   "stage": "frame",
+   "check": "Falsifiable, with H0",
+   "ok": true,
+   "detail": "H1 can be refuted and H0 is its negation",
+   "severity": "ok",
+   "fix": "",
+   "t": 7.0
+  },
+  {
+   "stage": "frame",
+   "check": "Searches both sides",
+   "ok": true,
+   "detail": "3 counter-evidence queries planned",
+   "severity": "ok",
+   "fix": "",
+   "t": 7.0
+  },
+  {
+   "stage": "frame",
+   "check": "Neutral wording",
+   "ok": true,
+   "detail": "no loaded or leading terms",
+   "severity": "ok",
+   "fix": "",
+   "t": 9.8
+  },
+  {
+   "stage": "frame",
+   "check": "Testable",
+   "ok": true,
+   "detail": "H1 can be tested with evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 9.8
+  },
+  {
+   "stage": "search",
+   "check": "Paper index",
+   "ok": false,
+   "detail": "OpenAlex unavailable (HTTP 429): used Crossref's search instead",
+   "severity": "minor",
+   "fix": "fallback index; fewer abstracts",
+   "t": 24.8
+  },
+  {
+   "stage": "search",
+   "check": "Counter-evidence searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches",
+   "severity": "ok",
+   "fix": "",
+   "t": 24.8
+  },
+  {
+   "stage": "search",
+   "check": "Enough sources",
+   "ok": true,
+   "detail": "16 sources (8 papers, 8 web)",
+   "severity": "ok",
+   "fix": "",
+   "t": 24.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S1 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 29.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S4 quote on source",
+   "ok": true,
+   "detail": "eurekalert.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 29.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S5 quote on source",
+   "ok": true,
+   "detail": "mount-it.com: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 29.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S5 design strength",
+   "ok": false,
+   "detail": "mount-it.com: news/blog evidence for a causal question",
+   "severity": "minor",
+   "fix": "down-weighted in grading",
+   "t": 29.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S8 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 29.9
+  },
+  {
+   "stage": "citations",
+   "check": "S1 DOI verified",
+   "ok": true,
+   "detail": "10.1097/JOM.0000000000000615: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 30.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S6 quote on source",
+   "ok": true,
+   "detail": "fortune.com: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 30.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S6 design strength",
+   "ok": false,
+   "detail": "fortune.com: news/blog evidence for a causal question",
+   "severity": "minor",
+   "fix": "down-weighted in grading",
+   "t": 30.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S2 quote on source",
+   "ok": true,
+   "detail": "pmc.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 30.4
+  },
+  {
+   "stage": "citations",
+   "check": "S8 DOI verified",
+   "ok": true,
+   "detail": "10.1016/j.gaitpost.2017.08.024: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 30.9
+  },
+  {
+   "stage": "evidence",
+   "check": "S7 quote on source",
+   "ok": true,
+   "detail": "mydeskdoctor.com: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 31.9
+  },
+  {
+   "stage": "evidence",
+   "check": "S7 design strength",
+   "ok": false,
+   "detail": "mydeskdoctor.com: news/blog evidence for a causal question",
+   "severity": "minor",
+   "fix": "down-weighted in grading",
+   "t": 31.9
+  },
+  {
+   "stage": "evidence",
+   "check": "S10 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 32.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S12 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 32.9
+  },
+  {
+   "stage": "evidence",
+   "check": "S9 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 32.9
+  },
+  {
+   "stage": "evidence",
+   "check": "S11 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 32.9
+  },
+  {
+   "stage": "evidence",
+   "check": "S14 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 32.9
+  },
+  {
+   "stage": "citations",
+   "check": "S10 DOI verified",
+   "ok": true,
+   "detail": "10.1515/humo-2016-0012: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 33.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S3 quote on source",
+   "ok": true,
+   "detail": "researchgate.net: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 33.9
+  },
+  {
+   "stage": "citations",
+   "check": "S12 DOI verified",
+   "ok": true,
+   "detail": "10.2139/ssrn.6948442: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 34.0
+  },
+  {
+   "stage": "citations",
+   "check": "S9 DOI verified",
+   "ok": true,
+   "detail": "10.1016/j.apergo.2025.104670: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 34.0
+  },
+  {
+   "stage": "evidence",
+   "check": "S15 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 34.9
+  },
+  {
+   "stage": "citations",
+   "check": "S3 DOI verified",
+   "ok": true,
+   "detail": "10.1080/00140139.2017.1402960: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 35.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S16 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 35.9
+  },
+  {
+   "stage": "citations",
+   "check": "S15 DOI verified",
+   "ok": true,
+   "detail": "10.1080/00140139.2024.2414197: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.0
+  },
+  {
+   "stage": "evidence",
+   "check": "S13 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 37.0
+  },
+  {
+   "stage": "citations",
+   "check": "S11 DOI verified",
+   "ok": true,
+   "detail": "10.3233/WOR-205178: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 37.0
+  },
+  {
+   "stage": "citations",
+   "check": "S16 DOI verified",
+   "ok": true,
+   "detail": "10.3390/app122211796: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 37.3
+  },
+  {
+   "stage": "citations",
+   "check": "S13 DOI verified",
+   "ok": true,
+   "detail": "10.1136/oemed-2017-104732: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 37.9
+  },
+  {
+   "stage": "citations",
+   "check": "S14 DOI verified",
+   "ok": true,
+   "detail": "10.1123/jab.2022-0064: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 43.0
+  },
+  {
+   "stage": "evidence",
+   "check": "E2 stance needs context",
+   "ok": false,
+   "detail": "reader said 'supports'; the quote alone reads as 'neutral'",
+   "severity": "minor",
+   "fix": "kept; shown on the evidence card",
+   "t": 48.0
+  },
+  {
+   "stage": "evidence",
+   "check": "Blind second read",
+   "ok": true,
+   "detail": "8 of 10 stances confirmed by a second model that saw only the quotes; 0 opposite",
+   "severity": "ok",
+   "fix": "",
+   "t": 48.0
+  },
+  {
+   "stage": "analysis",
+   "check": "Independent studies",
+   "ok": false,
+   "detail": "E4, E10 report the same study (Not the same study \u2014 E4 is a 2012 Take-a-Stand study of 24 workers; E1)",
+   "severity": "minor",
+   "fix": "counted once; kept on the same side of the hold-out split",
+   "t": 49.9
+  },
+  {
+   "stage": "analysis",
+   "check": "Validation set held out",
+   "ok": true,
+   "detail": "9 discovery \u00b7 1 held out, unseen by the synthesis",
+   "severity": "ok",
+   "fix": "",
+   "t": 49.9
+  },
+  {
+   "stage": "analysis",
+   "check": "Sign test (vote count)",
+   "ok": true,
+   "detail": "2 studies support vs 0 contradict (each study counted once) \u00b7 exact two-sided p = 0.5 \u00b7 direction only: ignores effect size and study size",
+   "severity": "ok",
+   "fix": "",
+   "t": 49.9
+  },
+  {
+   "stage": "analysis",
+   "check": "Vote count sensitivity",
+   "ok": true,
+   "detail": "the leading side stays ahead when any one study is removed",
+   "severity": "ok",
+   "fix": "",
+   "t": 49.9
+  },
+  {
+   "stage": "analysis",
+   "check": "Meta-analysis",
+   "ok": false,
+   "detail": "0 primary study states an effect size with a 95% CI: nothing to pool",
+   "severity": "minor",
+   "fix": "effect sizes shown as reported; vote count for direction",
+   "t": 49.9
+  },
+  {
+   "stage": "synthesis",
+   "check": "Numbers match cited evidence (round 1)",
+   "ok": true,
+   "detail": "every number in every claim is in the evidence it cites",
+   "severity": "ok",
+   "fix": "",
+   "t": 58.1
+  },
+  {
+   "stage": "synthesis",
+   "check": "Verdict matches the counts; limits stated (round 1)",
+   "ok": true,
+   "detail": "label agrees with the evidence counts and limitations are stated",
+   "severity": "ok",
+   "fix": "",
+   "t": 58.1
+  },
+  {
+   "stage": "synthesis",
+   "check": "Every claim cited (round 1)",
+   "ok": true,
+   "detail": "all claims cite verified evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 58.1
+  },
+  {
+   "stage": "review",
+   "check": "Peer review (round 1) \u00b7 claude-opus-5-5",
+   "ok": false,
+   "detail": "The answer says E2 found 'a small benefit only in pain-free people'. That reads as if a benefit was looked for and not found in people with existing pain. E2 actually says there were no studies in that group. Also, the t",
+   "severity": "minor",
+   "fix": "noted as a limitation",
+   "t": 70.9
+  },
+  {
+   "stage": "review",
+   "check": "Peer review (round 1) \u00b7 claude-opus-5-5",
+   "ok": false,
+   "detail": "E1's quote reports a significant reduction 'over time' in the sit-stand group. That may be a within-group change, not a significant between-group difference. Calling it a comparison that 'favoured' the sit-stand desk ove",
+   "severity": "minor",
+   "fix": "noted as a limitation",
+   "t": 70.9
+  },
+  {
+   "stage": "review",
+   "check": "Peer review (round 1) \u00b7 claude-opus-5-5",
+   "ok": false,
+   "detail": "The limitations call the control conditions 'usual care', but none of the evidence entries says that. E9's control is just called 'control'.",
+   "severity": "minor",
+   "fix": "noted as a limitation",
+   "t": 70.9
+  },
+  {
+   "stage": "validation",
+   "check": "Conclusion holds on held-out evidence",
+   "ok": false,
+   "detail": "only 1 held-out study: too few to test the conclusion",
+   "severity": "minor",
+   "fix": "reported as not testable",
+   "t": 70.9
+  },
+  {
+   "stage": "grade",
+   "check": "Certainty graded",
+   "ok": true,
+   "detail": "Low: best design: meta-analysis or systematic review; the evidence found doesn't directly answer the question",
+   "severity": "ok",
+   "fix": "",
+   "t": 70.9
+  },
+  {
+   "stage": "bias",
+   "check": "Source diversity",
+   "ok": true,
+   "detail": "6 different sites among kept evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 70.9
+  },
+  {
+   "stage": "bias",
+   "check": "Peer-reviewed share",
+   "ok": true,
+   "detail": "5 of 10 kept sources are papers",
+   "severity": "ok",
+   "fix": "",
+   "t": 70.9
+  },
+  {
+   "stage": "bias",
+   "check": "Both sides searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches",
+   "severity": "ok",
+   "fix": "",
+   "t": 70.9
+  },
+  {
+   "stage": "bias",
+   "check": "Contradicting evidence considered",
+   "ok": true,
+   "detail": "0 contradicting source(s)",
+   "severity": "ok",
+   "fix": "",
+   "t": 70.9
+  },
+  {
+   "stage": "bias",
+   "check": "Commercial sources",
+   "ok": true,
+   "detail": "0 of 10 look like vendor or blog pages",
+   "severity": "ok",
+   "fix": "",
+   "t": 70.9
+  },
+  {
+   "stage": "bias",
+   "check": "Neutral framing",
+   "ok": true,
+   "detail": "final framing passed the leading-wording check (earlier rounds may have been sent back)",
+   "severity": "ok",
+   "fix": "",
+   "t": 70.9
+  },
+  {
+   "stage": "stability",
+   "check": "Same verdict on repeat runs",
+   "ok": true,
+   "detail": "3 of 3 independent runs reached 'insufficient'",
+   "severity": "ok",
+   "fix": "",
+   "t": 70.9
+  }
+ ],
+ "sources": [
+  {
+   "kind": "paper",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/26735316/",
+   "title": "Impact of a Sit-Stand Workstation on Chronic Low Back Pain: Results of a Randomized Trial.",
+   "snippet": "Results: Forty-six university employees with self-reported chronic LBP were enrolled. ",
+   "found_by": "for",
+   "id": "S1",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "year": 2016,
+   "doi": "https://doi.org/10.1097/JOM.0000000000000615",
+   "pmid": "26735316",
+   "pmcid": "",
+   "venue": "Journal of occupational and environmental medicine",
+   "authors": [
+    "Grant T Ognibene",
+    "Wilson Torres",
+    "Rie von Eyben"
+   ],
+   "oa_url": "",
+   "abstract": "The aim of the study was to determine whether chronic low back pain (LBP) might be attenuated through the introduction of a sit-stand workstation (SSW) in office employees. Participants were randomized to receive a SSW at the beginning or at the end of a 3-month study period. Participants responded to a short survey at the end of each workday and a comprehensive survey at weeks 1, 6, and 12. Surveys consisted of a modified brief pain inventory and the Roland Morris Disability Questionnaire. Forty-six university employees with self-reported chronic LBP were enrolled. Participants who were given access to a SSW reported a significant reduction in current (P = 0.02) and worst (P = 0.04) LBP over time. Our findings support the hypothesis that chronic LBP might be improved by the introduction of a SSW in an office environment.",
+   "pub_types": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "indexed_design": "randomised experiment",
+   "retracted": false,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1097/JOM.0000000000000615",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Impact of a Sit-Stand Workstation on Chronic Low Back Pain",
+    "year": 2016,
+    "journal": "Journal of Occupational &amp; Environmental Medicine",
+    "retracted": false
+   }
+  },
+  {
+   "kind": "web",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6486221",
+   "title": "pmc.ncbi.nlm.nih.gov",
+   "snippet": "A sit\u2010stand desk alone compared to no intervention reduced sitting time at work per workday with between thirty minutes to two hours at short term (up...",
+   "found_by": "against",
+   "id": "S2",
+   "site": "pmc.ncbi.nlm.nih.gov",
+   "round": 1,
+   "published": "",
+   "via": "saved copy (live, fetched 2026-12-02 17:57)"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.researchgate.net/publication/320938172_Sit-Stand_Workstations_and_Impact_on_Low_Back_Discomfort_A_Systematic_Review_and_Meta-Analysis",
+   "title": "Sit-stand workstations and impact on low back discomfort: a systematic review and meta-analysis.",
+   "snippet": "**An intervention that can simply induce the worker to move throughout the day, such as a sit-stand table or simple software reminder about making a l...",
+   "found_by": "for",
+   "id": "S3",
+   "site": "researchgate.net",
+   "round": 1,
+   "published": "",
+   "retracted": false,
+   "year": 2018,
+   "doi": "https://doi.org/10.1080/00140139.2017.1402960",
+   "authors": [
+    "Shuchi Agarwal",
+    "Craig Steinmaus",
+    "Carisa Harris-Adamson"
+   ],
+   "venue": "Ergonomics",
+   "kind_note": "abstract only",
+   "via": "abstract via OpenAlex (page: HTTP 403)",
+   "doi_check": {
+    "doi": "10.1080/00140139.2017.1402960",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Sit-stand workstations and impact on low back discomfort: a systematic review and meta-analysis",
+    "year": 2017,
+    "journal": "Ergonomics",
+    "retracted": false
+   }
+  },
+  {
+   "kind": "web",
+   "url": "https://www.eurekalert.org/news-releases/482889",
+   "title": "Health effects of sit-stand desks, interventions aimed to reduce sitting at work are still unproven",
+   "snippet": "# Health effects of sit-stand desks, interventions aimed to reduce sitting at work are still unproven\nAn updated *Cochrane Review*, published today in...",
+   "found_by": "against",
+   "id": "S4",
+   "site": "eurekalert.org",
+   "round": 1,
+   "published": "",
+   "via": "saved copy (saved copy (live, fetched 2026-12-02 17:43), fetched 2026-12-02 17:43)"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.mount-it.com/blogs/articles/how-to-reduce-back-pain-from-sitting-at-a-desk",
+   "title": "Does a Standing Desk Help Back Pain?",
+   "snippet": "A Cochrane review of 34 studies with 3,397 workers (updated in 2018) found that people with sit-stand desks sat 84 to 116 minutes less per workday, bu...",
+   "found_by": "for",
+   "id": "S5",
+   "site": "mount-it.com",
+   "round": 1,
+   "published": "2020-05-18",
+   "via": "saved copy (live, fetched 2026-12-02 17:43)"
+  },
+  {
+   "kind": "web",
+   "url": "https://fortune.com/2016/03/18/standing-desks-study",
+   "title": "standing desks study",
+   "snippet": "A review of studies into the benefits of \u201cworkplace interventions\u201d to reduce sitting at work, such as sit-stand desks, are inconclusive, according to ...",
+   "found_by": "against",
+   "id": "S6",
+   "site": "fortune.com",
+   "round": 1,
+   "published": "",
+   "via": "saved copy (live, fetched 2026-12-02 17:57)"
+  },
+  {
+   "kind": "web",
+   "url": "https://mydeskdoctor.com/blogs/desk-setup/standing-desks-low-back-pain-research",
+   "title": "Is a Standing Desk Better for Lower Back Pain? What the Research Says",
+   "snippet": "In a small randomized trial, people with chronic low back pain reported less current and worst pain after getting a sit-stand workstation,^3 and a 30-...",
+   "found_by": "for",
+   "id": "S7",
+   "site": "mydeskdoctor.com",
+   "round": 1,
+   "published": "2026-06-20",
+   "via": "saved copy (live, fetched 2026-12-02 17:43)"
+  },
+  {
+   "kind": "paper",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/28863296/",
+   "title": "Associations of prolonged standing with musculoskeletal symptoms-A systematic review of laboratory studies.",
+   "snippet": "Pooled dose-response associations showed that clinically relevant levels of low back symptoms were reached after 71min of prolonged standing, with thi...",
+   "found_by": "against",
+   "id": "S8",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "year": 2017,
+   "doi": "https://doi.org/10.1016/j.gaitpost.2017.08.024",
+   "pmid": "28863296",
+   "pmcid": "",
+   "venue": "Gait & posture",
+   "authors": [
+    "Pieter Coenen",
+    "Sharon Parry",
+    "Lisa Willenberg"
+   ],
+   "oa_url": "",
+   "abstract": "While prolonged standing has shown to be detrimentally associated with musculoskeletal symptoms, exposure limits and underlying mechanisms are not well understood. We systematically reviewed evidence from laboratory studies on musculoskeletal symptom development during prolonged (\u226520min) uninterrupted standing, quantified acute dose-response associations and described underlying mechanisms. Peer-reviewed articles were systematically searched for. Data from included articles were tabulated, and dose-response associations were statistically pooled. A linear interpolation of pooled dose-response associations was performed to estimate the duration of prolonged standing associated with musculoskeletal symptoms with a clinically relevant intensity of \u22659 (out of 100). We included 26 articles (from 25 studies with 591 participants), of which the majority examined associations of prolonged standing with low back and lower extremity symptoms. Evidence on other (e.g., upper limb) symptoms was limited and inconsistent. Pooled dose-response associations showed that clinically relevant levels of low back symptoms were reached after 71min of prolonged standing, with this shortened to 42min in those considered pain developers. Regarding standing-related low back symptoms, consistent evidence was found for postural mechanisms (i.e., trunk flexion and lumbar curvature), but not for mechanisms of muscle fatigue and/or variation in movement. Blood pooling was the most consistently reported mechanism for standing-related lower extremity symptoms. Evidence suggests a detrimental association of prolonged standing with low back and lower extremity symptoms. To avoid musculoskeletal symptoms (without having a-priori knowledge on whether someone will develop symptoms or not), dose-response evidence from this study suggests a recommendation to refrain from standing for prolonged periods >40min. Interventions should also focus on underlying pain mechanisms.",
+   "pub_types": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "indexed_design": "meta-analysis or systematic review",
+   "retracted": false,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1016/j.gaitpost.2017.08.024",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Associations of prolonged standing with musculoskeletal symptoms\u2014A systematic review of laboratory studies",
+    "year": 2017,
+    "journal": "Gait &amp; Posture",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Do fixed or personalised sit-stand desk ratios improve lower back pain? A randomised trial.",
+   "year": 2026,
+   "doi": "https://doi.org/10.1016/j.apergo.2025.104670",
+   "pmid": "41124790",
+   "pmcid": "",
+   "venue": "Applied ergonomics",
+   "authors": [
+    "Charlotte L Brakenridge",
+    "Venerina Johnston",
+    "Nicole E Andrews"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/41124790/",
+   "oa_url": "",
+   "abstract": "Alternating posture between sitting and standing with sit-stand desks may improve lower back pain (LBP). This study explored the effectiveness, acceptability and adherence of two sit-stand desk recommendations on LBP (measured via App) and secondary health and work outcomes. Fifty-six desk-based workers with LBP (age = 37.7 [SD = 10.0] years, 75 % women) were randomised to either a fixed ratio (30 min sitting:15 min standing); or a personalised ratio (self-selected or pre-emptive to discomfort). After 3 months, fixed ratio participants experienced reduced worst (-1.33 points/10) and average LBP (-0.83 points/10); personalised ratio participants experienced reduced worst LBP only (-0.69 points/10). Fixed ratio participants improved in their job-related stress, concentration and presenteeism; whereas, personalised ratio participants reduced their sitting time. Both recommendations were acceptable, while adherence was higher in the fixed ratio group. In conclusion, a 30:15 sit-stand ratio was acceptable and effective at improving LBP in the short term compared to a personalised ratio.",
+   "pub_types": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "indexed_design": "randomised experiment",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S9",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1016/j.apergo.2025.104670",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Do fixed or personalised sit-stand desk ratios improve lower back pain? A randomised trial",
+    "year": 2026,
+    "journal": "Applied Ergonomics",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Movement coordination during sit-to-stand in low back pain people",
+   "year": 2019,
+   "doi": "https://doi.org/10.1515/humo-2016-0012",
+   "cites": 13,
+   "type": "journal-article",
+   "venue": "Human Movement",
+   "authors": [
+    "Mohsen Shafizadeh"
+   ],
+   "url": "https://doi.org/10.1515/humo-2016-0012",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Purpose The purpose of this study was to compare the inter-joint coordination during sit-to-stand (STD) and stand-to-sit (SIT) execution between healthy people and people with low back pain. Methods Fifteen healthy adults (age = 45.14 \u00b1 5.18 years) and fifteen age-matched (age = 46.17 \u00b1 8.26 years) people with chronic low back pain were selected voluntarily. They performed three repetitions of STD and SIT movement patterns in their preferred pace. Motion analysis system was used for measuring 3-dimensional (3D) angular displacement of hip, knee and ankle joints during execution of movement patterns. Decomposition indices were analysed and were compared between two groups through Hotelling T&lt;sup&gt;2&lt;/sup&gt; Multivariate Analysis of Variance (MANOVA) and follow-up Analysis of Variance (ANOVA) Results The results showed that there is a significant difference (T&lt;sup&gt;2&lt;/sup&gt; = 18.32, F&lt;sub&gt;14, 5&lt;/sub&gt; = 8.33, &lt;i&gt;p&lt;/i&gt; &lt; 0.05) between the groups on decomposition indices. The ANOVA follow-up results showed that there are significant differences between two groups on decomposition indices of the whole pattern of STD (F&lt;sub&gt;1, 18&lt;/sub&gt; = 7.96, &lt;i&gt;p&lt;/i&gt; &lt; 0.05), whole pattern of SIT (F&lt;sub&gt;1, 18&lt;/sub&gt; = 5.37, &lt;i&gt;p&lt;/i&gt; &lt; 0.05), the first-half phase of STD (F&lt;sub&gt;1, 18&lt;/sub&gt; = 7.26, &lt;i&gt;p&lt;/i&gt; &lt; 0.05) and the first-half phase of SIT (F&lt;sub&gt;1, 18&lt;/sub&gt; = 6.33, &lt;i&gt;p&lt;/i&gt; &lt; 0.05). Conclusions People with low back pain have dis-coordination in the function of different body parts, and results in pausing of one segment while the other segment moves independently. This knowledge may help in the development of rehabilitation strategies for movement in this population.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S10",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1515/humo-2016-0012",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Movement coordination during sit-to-stand in low back pain people",
+    "year": 2019,
+    "journal": "Human Movement",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Effect of a 6-month sedentary behavior reduction intervention on well-being and workplace health in desk workers with low back pain.",
+   "year": 2022,
+   "doi": "https://doi.org/10.3233/WOR-205178",
+   "pmid": "35253686",
+   "pmcid": "",
+   "venue": "Work (Reading, Mass.)",
+   "authors": [
+    "Andrea Hergenroeder",
+    "Tyler D Quinn",
+    "Sophy J Perdomo"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/35253686/",
+   "oa_url": "",
+   "abstract": "Research suggests reducing sedentary behavior improves low back pain; however, the impact on presenteeism, health, productivity, and sleep in desk workers with chronic low back pain is not known. Evaluate the effect of a sedentary behavior intervention on multiple dimensions of workplace health. 24 participants with chronic low back pain and desk jobs were randomized to either a sedentary behavior reduction intervention group or control. Outcomes included a modified Global Physical Activity Questionnaire (GPAQ), the Stanford Presenteeism Scale (SPS), Profile of Mood States (POMS), Health and Work Questionnaire (HWQ), SF-36 Health Survey (SF-36), and Pittsburgh Sleep Quality Index (PSQI). Six-month changes in outcomes were compared across intervention groups using ANCOVA regression, adjusting for baseline values. Cohen's d effect sizes were calculated for outcomes to explain the magnitude of group differences. The intervention group reported 1.5 hours/day less sitting time (p < 0.001) compared to controls at 6 months. SF-36 subscales of energy/fatigue, social functioning, and pain improved, and sleep disturbance was reduced among intervention participants. Productivity, concentration, and presenteeism were unchanged. A sedentary behavior reduction intervention may improve well-being and workplace health without impacting productivity and concentration in desk workers with chronic low back pain.",
+   "pub_types": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "indexed_design": "randomised experiment",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S11",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.3233/WOR-205178",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Effect of a 6-month sedentary behavior reduction intervention on well-being and workplace health in desk workers with low back pain",
+    "year": 2022,
+    "journal": "Work",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Age-related kinematic and kinetic compensatory mechanisms during sit-to-stand and stand-to-sit in chronic non-specific low back pain patients: a secondary exploratory analysis",
+   "year": 2026,
+   "doi": "https://doi.org/10.2139/ssrn.6948442",
+   "cites": 0,
+   "type": "posted-content",
+   "venue": "",
+   "authors": [
+    "youmei Chen",
+    "Ke Chen",
+    "Juan Su"
+   ],
+   "url": "https://doi.org/10.2139/ssrn.6948442",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "BackgroundPatients with chronic non-specific low back pain (CNLBP) constitute a heterogeneous population. Aging can affect sit-to-stand (Si-St) and stand-to-sit (St-Si) movement capacities, yet kinematic and kinetic compensations across age subgroups remain unexplored.ObjectiveTo identify age-specific kinematic and kinetic compensations during Si-St and St-Si in CNLBP patients using a multi-segment lumbar-pelvis-lower limb model, and to derive targeted rehabilitation strategies.MethodsThis cross-sectional study analyzed baseline data from a registered randomized controlled trial. 120 CNLBP patients were stratified: young (n=33), middle-aged (n=29), and elderly (n=58). Participants performed self-paced Si-St and St-Si tasks in a 3D gait analysis laboratory. Outcome measures included segmental range of motion (ROM) of the upper/lower lumbar, lumbar, pelvis, hip, knee, and ankle; sagittal-plane joint moments; vertical ground reaction force (GRF); and asymmetry index (ASI).ResultsCompared with the young group, the elderly group showed larger lumbar and pelvis horizontal ROM during both tasks and greater right hip sagittal/coronal ROM during Si-St. Segmental analysis revealed lumbar differences localized to lower lumbar during Si-St and upper lumbar during St-Si. During Si-St, the young group had a greater right knee moment but smaller ankle moment than the elderly. The elderly group also presented higher vertical GRF ASI than middle-aged groups during both tasks.ConclusionsYoung, middle-aged, and elderly CNLBP patients exhibit distinct kinematic and kinetic compensatory patterns during Si-St and St-Si. These findings underscore the need for age-stratified rehabilitation strategies tailored to the distinct movement patterns observed in each subgroup to enhance movement stability and facilitate functional recovery.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S12",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.2139/ssrn.6948442",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Age-related kinematic and kinetic compensatory mechanisms during sit-to-stand and stand-to-sit in chronic non-specific low back pain patients: a secondary exploratory analysis",
+    "year": 2026,
+    "journal": "",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Reducing sedentary behaviour to decrease chronic low back pain: the stand back randomised trial.",
+   "year": 2018,
+   "doi": "https://doi.org/10.1136/oemed-2017-104732",
+   "pmid": "29330230",
+   "pmcid": "PMC8283944",
+   "venue": "Occupational and environmental medicine",
+   "authors": [
+    "Bethany Barone Gibbs",
+    "Andrea L Hergenroeder",
+    "Sophy J Perdomo"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/29330230/",
+   "oa_url": "",
+   "abstract": "The Stand Back study evaluated the feasibility and effects of a multicomponent intervention targeting reduced prolonged sitting and pain self-management in desk workers with chronic low back pain (LBP). This randomised controlled trial recruited 27 individuals with chronic LBP, Oswestry Disability Index (ODI) >10% and desk jobs (sitting \u226520 hours/week). Participants were randomised within strata of ODI (>10%-<20%, \u226520%) to receive bimonthly behavioural counselling (in-person and telephone), a sit-stand desk attachment, a wrist-worn activity-prompting device and cognitive behavioural therapy for LBP self-management or control. Self-reported work sitting time, visual analogue scales (VAS) for LBP and the ODI were assessed by monthly, online questionnaires and compared across intervention groups using linear mixed models. Baseline mean (SD) age was 52 (11) years, 78% were women, and ODI was 24.1 (10.5)%. Across the 6-month follow-up in models adjusted for baseline value, work sitting time was 1.5 hour/day (P<0.001) lower comparing intervention to controls. Also across follow-up, ODI was on average 8 points lower in intervention versus control (P=0.001). At 6 months, the relative decrease in ODI from baseline was 50% in intervention and 14% in control (P=0.042). LBP from VAS was not significantly reduced in intervention versus control, though small-to-moderate effect sizes favouring the intervention were observed (Cohen's d ranged from 0.22 to 0.42). An intervention coupling behavioural counselling targeting reduced sedentary behaviour and pain self-management is a translatable treatment strategy that shows promise for treating chronic LBP in desk-bound employees. NCT0224687; Pre-results.",
+   "pub_types": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "indexed_design": "randomised experiment",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S13",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "PMC full text (NCBI API)",
+   "doi_check": {
+    "doi": "10.1136/oemed-2017-104732",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Reducing sedentary behaviour to decrease chronic low back pain: the stand back randomised trial",
+    "year": 2018,
+    "journal": "Occupational and Environmental Medicine",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Comparison of Kinematic Movement Patterns Between 2 Subgroups of Females With Low Back Pain and Healthy Women During Sit-to-Stand and Stand-to-Sit",
+   "year": 2022,
+   "doi": "https://doi.org/10.1123/jab.2022-0064",
+   "cites": 3,
+   "type": "journal-article",
+   "venue": "Journal of Applied Biomechanics",
+   "authors": [
+    "Neda Orakifar",
+    "Mohammad Jafar Shaterzadeh-Yazdi",
+    "Reza Salehi"
+   ],
+   "url": "https://doi.org/10.1123/jab.2022-0064",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "The purpose of study was to compare the kinematic patterns of the thoracic, lumbar, and pelvis segments and hip joints between 2 low back pain subgroups and healthy women during sit-to-stand and stand-to-sit. Kinematic data of 44 healthy women and 2 subgroups of females with low back pain in 2 subgroups of movement system impairment model (rotation-extension [Rot.Ext] and rotation-flexion [Rot.Flex]) were recorded. Participants performed sit-to-stand and stand-to-sit at a preferred speed. Each task was divided into a pre buttock lifted off/on (pre-BO ff/n ) phase and a post-BO ff/n phase. The Rot.Ext subgroup showed greater range of motion in the thoracic during pre-BO ff phase of sit-to-stand ( P &lt; .001) and pre-BO n phase of stand-to-sit ( P = .01) compared to the other 2 groups. The Rot.Flex subgroup displayed limited left hip joint excursion during sit-to-stand pre-BO ff ( P = .04) and stand-to-sit post-BO n phases ( P = .02). The Rot.Flex subgroup showed greater pelvis tilt excursion during sit-to-stand post-BO ff ( P = .04) and stand-to-sit pre-BO n ( P = .01) and post-BO n phases ( P = .01). In subgroups of women with chronic low back pain, there were kinematic changes in adjacent body segments/joints of lumbar spine during sit-to-stand and stand-to-sit tasks.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S14",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1123/jab.2022-0064",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Comparison of Kinematic Movement Patterns Between 2 Subgroups of Females With Low Back Pain and Healthy Women During Sit-to-Stand and Stand-to-Sit",
+    "year": 2022,
+    "journal": "Journal of Applied Biomechanics",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Impact of a 6-month sit-stand desk-based intervention on regional musculoskeletal discomfort and overall post-work fatigue in office workers: a cluster randomised controlled trial.",
+   "year": 2025,
+   "doi": "https://doi.org/10.1080/00140139.2024.2414197",
+   "pmid": "39404230",
+   "pmcid": "",
+   "venue": "Ergonomics",
+   "authors": [
+    "H\u00e9lio Silva",
+    "Pedro G F Ramos",
+    "Sabrina C Teno"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/39404230/",
+   "oa_url": "",
+   "abstract": "Evaluate the impact of a 6-month sit-stand desk (SSD) intervention on office workers' regional musculoskeletal discomfort (MD) and overall post-work fatigue (PWF) compared to a control group. A two-arm (1:1) clustered randomised controlled trial including 38 participants (aged 24-60 years, 77% women) assigned to intervention or control groups. The intervention, spanning 6 months, involved psychoeducation, motivational prompts, and SSD. The control group maintained standard working conditions. MD was assessed using the Nordic Musculoskeletal Questionnaire, and PWF with the Need for Recovery Scale. ANCOVA was employed to compare groups, adjusting for covariates, with 5% significance. The intervention group reduced overall MD (p = 0.018) and PWF (p = 0.013), while the control group showed no changes. However, no time*group interactions were found (p > 0.05). A 6-month SSD intervention alleviated office workers' MD and PWF, suggesting benefits from increasing standing time by at least 30 minutes/day. Future investigations must explore individual heterogeneity in response to SSD. https://doi.org/10.17605/OSF.IO/JHGPW. A 6-month SSD intervention alleviated workers\u2019 musculoskeletal discomfort.A 6-month SSD intervention improved workers\u2019 post-work fatigue.Increasing standing time may benefit low back pain.A need to explore individual heterogeneity to SSD interventions.",
+   "pub_types": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "indexed_design": "randomised experiment",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S15",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1080/00140139.2024.2414197",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Impact of a 6-month sit-stand desk-based intervention on regional musculoskeletal discomfort and overall post-work fatigue in office workers: a cluster randomised controlled trial",
+    "year": 2024,
+    "journal": "Ergonomics",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Comparison of Spine\u2013Pelvis Kinematics Variability during Sit-to-Stand and Stand-to-Sit in People with &amp; without Chronic Low Back Pain: A Vector Coding and Statistical Parametric Mapping Approach",
+   "year": 2022,
+   "doi": "https://doi.org/10.3390/app122211796",
+   "cites": 4,
+   "type": "journal-article",
+   "venue": "Applied Sciences",
+   "authors": [
+    "Narges Jangjoo",
+    "Elham Alijanpour",
+    "Saeid Khodabakhsh"
+   ],
+   "url": "https://doi.org/10.3390/app122211796",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "There is evidence in the literature to suggest that low back pain may change spine\u2013pelvis coordination during activities of daily living. This study aimed to compare the variability of the spine\u2013pelvis coordination during sit-to-stand in people with and without LBP. Ten healthy individuals with a history of LBP and ten individuals without history of LBP participated in this study. Three-dimensional kinematic data of the upper trunk (UT), lower trunk (LT), lower back (LB), and pelvis segments during sit-to-stand and stand-to-sit were recorded using a multi-segmental spine and pelvis models using a motion capture system. The coordination patterns and the variability of the adjacent segments (UT, LT, LB, and pelvis) were calculated using the modified vector coding method that was implemented through a custom MATLAB code. An independent sample t-test was utilized to assess the differences in the coordination pattern, and a statistical parametric mapping method was used to quantify the differences in coordination variability between the two groups. The results indicate that there are some differences in coordination patterns between groups during sit-to-stand and stand-to-sit. However, a significant difference in coordination variability was only observed during sit-to-stand. The results showed that LBP can alter the kinematics coordination even in the upper (pain-free) parts of the spine during sit-to-stand by changing the coordination between UT and LT in a way that can lead to an increase in the loading on these segments. Additionally, people with LBP showed more coordination variability during sit-to-stand, which can be associated with a coordination strategy that facilitates an optimal and possibly pain-free coordination pattern.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S16",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.3390/app122211796",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Comparison of Spine\u2013Pelvis Kinematics Variability during Sit-to-Stand and Stand-to-Sit in People with &amp; without Chronic Low Back Pain: A Vector Coding and Statistical Parametric Mapping Approach",
+    "year": 2022,
+    "journal": "Applied Sciences",
+    "retracted": false
+   }
+  }
+ ],
+ "evidence": [
+  {
+   "relevant": true,
+   "stance": "supports",
+   "finding": "In a randomised trial of 46 office employees with chronic low back pain, those given a sit-stand workstation reported significant reductions in current and worst low back pain over a 3-month period compared with the delayed-access group.",
+   "quote": "Participants who were given access to a SSW reported a significant reduction in current (P = 0.02) and worst (P = 0.04) LBP over time.",
+   "study_type": "randomised experiment",
+   "sample_size": 46,
+   "year": null,
+   "numeric_claim": "Current LBP reduction P = 0.02; worst LBP reduction P = 0.04",
+   "limitations": "Small sample (n=46); only university employees with chronic LBP; self-reported outcomes; no effect sizes or confidence intervals reported in the abstract; the comparison is delayed-access versus early access over time, not explicitly a seated-desk control group.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Low back pain intensity (current and worst LBP) in sit-stand vs seated workstation users over time",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S1",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "objective outcome: no"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E1",
+   "effect_pass": true,
+   "stance_second": "supports",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "This Cochrane review examines workplace interventions to reduce sitting time at work. Its primary outcome is objectively or self-reported sitting time, not low back pain intensity or incidence. It reports that sit-stand desks did not have a considerable effect on musculoskeletal symptoms, but it does not give pain intensity results for office workers compared with seated desks.",
+   "quote": "Sit\u2010stand desks did not have a considerable effect on work performance, musculoskeletal symptoms or sick leave.",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": 2180,
+   "year": 2016,
+   "numeric_claim": null,
+   "limitations": "Primary outcome is sitting time, not back pain; musculoskeletal symptoms are only a secondary, unquantified mention; very low to low quality evidence; no long-term data.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S2",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "some concerns",
+    "why": [
+     "objective outcome: no"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "supports",
+   "finding": "A meta-analysis of eight studies found a small standardised mean difference favouring sit-stand workstations for low back discomfort among a pain-free population, though the authors note the evidence base is limited and lacks studies in people with existing low back pain.",
+   "quote": "Among a pain-free population, the standardised mean difference was -0.230 for low back discomfort with use of sit-stand workstations.",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": "SMD -0.230 for low back discomfort with sit-stand use in pain-free population; range -0.30 to -0.51 on 10-point scales",
+   "limitations": "Only eight studies with mean (SD) results included; population lacks people with pre-existing low back pain; dosage not well addressed; no confidence interval reported in the abstract; comparator is not clearly described as seated desks.",
+   "effect_metric": "standardised mean difference",
+   "effect_value": -0.23,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Low back discomfort/pain intensity with sit-stand workstations vs seated desks (pain-free population)",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S3",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "objective outcome: no"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E2",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "neutral",
+   "finding": "Press release on a Cochrane review of workplace sitting-reduction interventions. It reports that sit-stand desks reduce sitting time, and that standing did not produce harms such as musculoskeletal pain, but it gives no lower back pain intensity or incidence results comparing sit-stand with seated desks.",
+   "quote": "Standing more did not produce harmful effects in the studies, such as musculoskeletal pain, varicose veins or a decrease in productivity.",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": 2174,
+   "year": 2016,
+   "numeric_claim": "Twenty studies with 2,174 participants; sit-stand desk users sat 30 minutes to two hours less than conventional desk users; evidence rated very low to low quality.",
+   "limitations": "Press release summary only; evidence rated low or very low quality; studies poorly designed and small; the review's main outcome was sitting time, not back pain.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Lower back pain intensity with sit-stand desks vs seated desks (H1); source reports no back pain effect size or CI, only that standing did not produce harms such as musculoskeletal pain",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "no",
+   "source": "S4",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "some concerns",
+    "why": [
+     "6 items not stated"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "no"
+    }
+   },
+   "effect": null,
+   "eid": "E3",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "A vendor blog summarises a small 2012 Take-a-Stand study (24 office workers, 4 weeks) reporting 54% less upper back and neck pain with a sit-stand device, but not lower back pain; it also says evidence on lower back pain itself is limited and short term, and that the Cochrane review rated evidence on sit-stand desks as very low quality.</finding>\n<parameter name=\"quote\">the 24 people given a sit-stand device for 4 weeks sat 66 minutes less per day and reported 54% less upper back and neck pain.",
+   "quote": "Evidence on lower back pain itself is limited and short term, so use it together with the changes below.",
+   "study_type": "expert opinion, news or blog",
+   "sample_size": 24,
+   "year": 2020,
+   "numeric_claim": "54% less upper back and neck pain in 24 people using a sit-stand device for 4 weeks (Take-a-Stand Project, 2012)",
+   "limitations": "Source is a commercial vendor blog that secondhand-reports studies; the cited study measured upper back and neck pain, not lower back pain; no effect size with confidence interval for lower back pain; small sample; gains reversed within 2 weeks after devices removed.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "",
+   "source": "S5",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "not a study"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": null,
+   "eid": "E4",
+   "stance_second": "neutral",
+   "study": "E4",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "neutral",
+   "finding": "News article reporting the 2016 Cochrane review of workplace sitting-reduction interventions (including sit-stand desks). It says evidence is inconclusive and of very low to low quality, and does not report any lower back pain intensity outcome or a sit-stand vs seated comparison for back pain.",
+   "quote": "At present there is very low to low quality evidence that sit-stand desks may decrease workplace sitting between thirty minutes to two hours per day without having adverse effects at the short or medium term,\u201d scientists wrote in an updated Cochrane Database of Systematic Reviews study released on Thursday.",
+   "study_type": "expert opinion, news or blog",
+   "sample_size": 2174,
+   "year": 2016,
+   "numeric_claim": "Cochrane review of 20 studies with 2,174 participants; evidence very low to low quality.",
+   "limitations": "Secondary news report; does not report back pain outcomes; reviewed studies described as too small or poorly designed and short in duration.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S6",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "not a study"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E5",
+   "stance_second": "neutral",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "A consumer-facing review of sit-stand desks summarises small trials suggesting less back pain with sit-stand use, but describes the evidence as thin and of low certainty; a 2016 randomised trial of 46 chronic low back pain employees reported less pain after receiving a sit-stand workstation, and a 2019 pilot found similar pain reductions in both desk-plus-advice and desk-plus-exercise groups with no group lacking a desk.",
+   "quote": "In a randomized trial of 46 university employees with chronic low back pain, those given a sit-stand workstation reported significantly less current and worst back pain over three months than colleagues still waiting for theirs.",
+   "study_type": "expert opinion, news or blog",
+   "sample_size": null,
+   "year": 2026,
+   "numeric_claim": "Worst pain reduced with sit-stand workstation in 46-person trial; 2019 pilot (n=29) peak pain fell about 1.3 points out of 10 in both groups; Cochrane review of 34 studies rated musculoskeletal evidence low quality.",
+   "limitations": "Secondary commercial source (sells standing desks, earns commissions); summarises small trials second-hand; no effect sizes with confidence intervals; reviews rate certainty as low; the 2016 trial's sample is chronic LBP only, not a general office population.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S7",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "not a study"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": null,
+   "eid": "E6",
+   "stance_second": "supports",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Systematic review of laboratory studies on prolonged uninterrupted standing (\u226520 min) and musculoskeletal symptoms; it does not compare sit-stand desks with seated desks in office workers or measure changes in back pain over at least 4 weeks.",
+   "quote": "We systematically reviewed evidence from laboratory studies on musculoskeletal symptom development during prolonged (\u226520min) uninterrupted standing, quantified acute dose-response associations and described underlying mechanisms.",
+   "study_type": "meta-analysis or systematic review",
+   "sample_size": 591,
+   "year": null,
+   "numeric_claim": "Clinically relevant low back symptoms reached after 71 min of prolonged standing, 42 min in pain developers.",
+   "limitations": "Acute laboratory studies of uninterrupted standing; not sit-stand desk interventions; no long-term follow-up of office workers.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S8",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "In a randomised trial of 56 desk-based workers with lower back pain, a fixed 30:15 sit-stand ratio reduced worst and average LBP over 3 months, but the comparison was between two sit-stand ratio arms, not against a seated-desk control, so it does not directly test sit-stand versus seated desks.",
+   "quote": "After 3 months, fixed ratio participants experienced reduced worst (-1.33 points/10) and average LBP (-0.83 points/10); personalised ratio participants experienced reduced worst LBP only (-0.69 points/10).",
+   "study_type": "randomised experiment",
+   "sample_size": 56,
+   "year": null,
+   "numeric_claim": "Fixed ratio: worst LBP -1.33 points/10, average LBP -0.83 points/10 at 3 months; personalised ratio: worst LBP -0.69 points/10.",
+   "limitations": "Compares two sit-stand ratio arms rather than sit-stand versus seated desks; no seated control arm; small sample; no confidence intervals reported in the abstract; adherence and pain measured via app.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Change in worst lower back pain intensity (0-10 scale) with fixed sit-stand ratio vs personalised ratio (no seated-desk comparator); no 95% CI reported",
+   "rob_randomised": "yes",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S9",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "control group: no",
+     "objective outcome: no"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E7",
+   "effect_pass": true,
+   "stance_second": "mixed",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Compares inter-joint movement coordination during sit-to-stand and stand-to-sit between 15 healthy adults and 15 adults with chronic low back pain; does not involve sit-stand desks, office workers, pain intensity change, or a follow-up period.",
+   "quote": "The purpose of this study was to compare the inter-joint coordination during sit-to-stand (STD) and stand-to-sit (SIT) execution between healthy people and people with low back pain.",
+   "study_type": "observational study",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Cross-sectional kinematic comparison; no sit-stand desk intervention, no office workers, no pain intensity outcome, no follow-up.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S10",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": false,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "neutral",
+   "finding": "In a small randomised trial of desk workers with chronic low back pain, a 6-month sedentary behaviour reduction intervention reduced sitting time and improved some SF-36 subscales including pain, but it did not compare sit-stand desks with seated desks and did not report a direct low back pain intensity (VAS/NRS) outcome.",
+   "quote": "SF-36 subscales of energy/fatigue, social functioning, and pain improved, and sleep disturbance was reduced among intervention participants.",
+   "study_type": "randomised experiment",
+   "sample_size": 24,
+   "year": null,
+   "numeric_claim": "Intervention group reported 1.5 hours/day less sitting time (p < 0.001) compared to controls at 6 months.",
+   "limitations": "Very small sample (n=24); intervention was a general sedentary behaviour reduction rather than sit-stand desks; pain measured via SF-36 subscale not VAS/NRS intensity; population restricted to chronic LBP.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Low back pain intensity (sit-stand vs seated desks) - not reported in source; source is a sedentary behavior reduction trial with outcomes GPAQ, SPS, POMS, HWQ, SF-36, PSQI, and no back pain intensity effect size with CI given",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S11",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "objective outcome: no"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E8",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Cross-sectional biomechanical analysis of sit-to-stand and stand-to-sit movement patterns in CNLBP patients stratified by age; it does not compare sit-stand desks with seated desks or measure pain intensity change over time.",
+   "quote": "This cross-sectional study analyzed baseline data from a registered randomized controlled trial.",
+   "study_type": "observational study",
+   "sample_size": 120,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Cross-sectional baseline data; exploratory secondary analysis; no sit-stand desk intervention or pain outcome reported.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S12",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "control group: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "In a small 6-month RCT of desk workers with chronic LBP, a multicomponent intervention (sit-stand desk attachment, activity prompter, behavioural counselling, CBT) did not significantly reduce LBP intensity on VAS versus control (small-to-moderate effect sizes favouring intervention), though it significantly reduced ODI disability. The intervention was multicomponent, not a sit-stand desk alone, so it only partly tests H1.",
+   "quote": "LBP from VAS was not significantly reduced in intervention versus control, though small-to-moderate effect sizes favouring the intervention were observed (Cohen's d ranged from 0.22 to 0.42).",
+   "study_type": "randomised experiment",
+   "sample_size": 27,
+   "year": 2018,
+   "numeric_claim": "Cohen's d 0.22 to 0.42 for LBP VAS (non-significant); ODI 8 points lower in intervention (P=0.001)",
+   "limitations": "Very small sample (n=27), underpowered for pain outcome; multicomponent intervention confounds sit-stand effect; self-reported outcomes; non-blinded randomisation and assessment; 93% questionnaire completion; pre-results registration.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Low back pain intensity (VAS): not significantly reduced in intervention vs control; only Cohen's d values (0.22 to 0.42 / 0.22 to 0.52) reported, no confidence intervals",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "no",
+   "rob_attrition_reported": "yes",
+   "rob_preregistered": "",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S13",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full text",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "some concerns",
+    "why": [
+     "blinded: no"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "no",
+     "attrition_reported": "yes",
+     "preregistered": "",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": null,
+   "eid": "E9",
+   "effect_pass": true,
+   "stance_second": "mixed",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Kinematic study comparing movement patterns during sit-to-stand and stand-to-sit between women with low back pain subgroups and healthy women; it does not involve sit-stand desks, office workers, or pain intensity change over time.",
+   "quote": "The purpose of study was to compare the kinematic patterns of the thoracic, lumbar, and pelvis segments and hip joints between 2 low back pain subgroups and healthy women during sit-to-stand and stand-to-sit.",
+   "study_type": "observational study",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Cross-sectional kinematic comparison; no sit-stand desk intervention, no office workers, no pain intensity outcome over time.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S14",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "mixed",
+   "finding": "A 6-month cluster RCT of sit-stand desks in office workers found within-group reductions in overall musculoskeletal discomfort and post-work fatigue in the intervention group, but no time*group interactions, so the between-group difference was not significant; low back pain intensity was not measured as a separate outcome.",
+   "quote": "The intervention group reduced overall MD (p = 0.018) and PWF (p = 0.013), while the control group showed no changes. However, no time*group interactions were found (p > 0.05).",
+   "study_type": "randomised experiment",
+   "sample_size": 38,
+   "year": null,
+   "numeric_claim": "Intervention group reduced overall musculoskeletal discomfort (p = 0.018); no time*group interactions (p > 0.05).",
+   "limitations": "Small sample (38 participants) in a cluster design; outcome is overall regional musculoskeletal discomfort rather than lower back pain intensity; no significant time*group interaction; self-reported questionnaire outcomes.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Lower back pain intensity (H1) not reported; source reports overall musculoskeletal discomfort and post-work fatigue with p-values only, no effect size with 95% CI",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "yes",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S15",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "objective outcome: no"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "yes",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E10",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "study": "E4",
+   "set": "validation"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Laboratory kinematic study comparing spine-pelvis coordination variability during sit-to-stand and stand-to-sit in 10 people with chronic low back pain history and 10 without; it does not compare sit-stand desks with seated desks, nor measure pain intensity change in office workers over 4 weeks.",
+   "quote": "Ten healthy individuals with a history of LBP and ten individuals without history of LBP participated in this study.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Small laboratory sample; cross-sectional kinematic measures; no desk intervention or pain-intensity outcome over time.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S16",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": false,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  }
+ ],
+ "frame": {
+  "research_question": "Does using a sit-stand desk change lower back pain intensity in office workers compared with conventional seated desks?",
+  "question_type": "causal",
+  "hypothesis": "Office workers using sit-stand desks report greater reductions in lower back pain intensity than those using seated desks over at least 4 weeks.",
+  "null_hypothesis": "Sit-stand desk use produces no difference in lower back pain intensity compared with conventional seated desks.",
+  "definitions": [
+   {
+    "term": "Standing desk",
+    "definition": "A height-adjustable sit-stand or fixed standing workstation used for part of the workday."
+   },
+   {
+    "term": "Lower back pain",
+    "definition": "Self-reported pain in the lumbar region, measured by VAS, NRS, or similar validated scale."
+   },
+   {
+    "term": "Office worker",
+    "definition": "Adult employed in predominantly desk-based computer work."
+   }
+  ],
+  "population": "Adult office workers, with or without existing lower back pain.",
+  "outcome": "Change in self-reported lower back pain intensity (VAS/NRS) or incidence, from baseline to follow-up.",
+  "falsification": "Randomized or controlled studies and meta-analyses showing no difference, or worse pain, with sit-stand desks versus seated desks.",
+  "queries_for": [
+   "standing desk lower back pain office workers",
+   "sit-stand workstation back pain intervention",
+   "height-adjustable desk musculoskeletal pain trial"
+  ],
+  "queries_against": [
+   "standing desk no effect back pain",
+   "prolonged standing low back pain risk",
+   "sit-stand desk systematic review inconclusive evidence"
+  ],
+  "scholarly_queries": [
+   "sit-stand desk low back pain randomized",
+   "workplace sitting reduction musculoskeletal systematic review"
+  ],
+  "needs_academic": true,
+  "has_numeric_claims": false,
+  "biomedical": true,
+  "recency_years": null
+ },
+ "analysis": {
+  "supports": 2,
+  "contradicts": 0,
+  "studies": 9,
+  "mixed": 7,
+  "sign_test_p": 0.5,
+  "weighted_supports": 9,
+  "weighted_contradicts": 0,
+  "discovery": 9,
+  "validation": 1,
+  "second_read_agree": 8,
+  "second_read_n": 10,
+  "second_read_opposite": 0,
+  "vote_fragile": false,
+  "effects": [],
+  "effects_found": 0,
+  "pooled": null,
+  "validation_studies": 1,
+  "validation_agrees": null
+ },
+ "data_test": null,
+ "synthesis": {
+  "verdict": "insufficient",
+  "answer": "The evidence is insufficient to confirm or reject H1. One small randomised trial (E1) found reduced low back pain with a sit-stand workstation. The meta-analysis (E2) found a small benefit only in pain-free people, and it measured discomfort, not pain intensity. A multicomponent trial (E9) found no significant reduction in pain intensity. The remaining sources don't test sit-stand versus seated desks directly.",
+  "claims": [
+   {
+    "text": "Only one direct randomised comparison in people with chronic low back pain (n=46, 3 months) favoured sit-stand workstations for current and worst pain. It was read from the abstract only and its risk of bias is unclear. The comparison group was delayed-access.",
+    "evidence": [
+     "E1"
+    ]
+   },
+   {
+    "text": "The pooled evidence is a small standardised mean difference (-0.23) for low back discomfort in pain-free people. That is not pain intensity in people with existing pain, and the authors say the evidence base is limited.",
+    "evidence": [
+     "E2"
+    ]
+   },
+   {
+    "text": "A 6-month multicomponent trial that included a sit-stand attachment did not significantly reduce VAS low back pain intensity versus control. It did show small-to-moderate effect sizes favouring the intervention (d 0.22\u20130.42), and it significantly reduced disability. It cannot isolate the effect of the desk.",
+    "evidence": [
+     "E9"
+    ]
+   },
+   {
+    "text": "The Cochrane review coverage reports that sit-stand desks reduce sitting time without harm, including no musculoskeletal pain increase. It rates the evidence as very low to low quality and gives no low back pain intensity comparison.",
+    "evidence": [
+     "E3",
+     "E5"
+    ]
+   },
+   {
+    "text": "Other sources don't test sit-stand versus seated desks. E7 compared two sit-stand ratios. E8 did not report a low back pain intensity outcome. E4 and E6 are low-quality secondary sources that describe the evidence as thin or short term.",
+    "evidence": [
+     "E7",
+     "E8",
+     "E4",
+     "E6"
+    ]
+   },
+   {
+    "text": "The 2-for/0-against vote count is not informative. It is based on very few studies, and the sign test gives p = 0.5.",
+    "evidence": [
+     "E1",
+     "E2"
+    ]
+   }
+  ],
+  "limitations": [
+   "Few direct trials, all small (n=24\u201356).",
+   "Several sources are abstracts only or low-quality secondary sources such as press releases and vendor blogs.",
+   "Control conditions are heterogeneous: delayed access, usual care, or multicomponent comparisons.",
+   "No evidence was shown on durable effects beyond 3\u20136 months.",
+   "The meta-analysis outcome (discomfort in pain-free people) differs from the target outcome (pain intensity in people with existing pain)."
+  ],
+  "would_change_mind": "Several adequately powered RCTs, or a pooled analysis, comparing a sit-stand desk alone with a seated control. They should measure low back pain intensity (VAS/NRS) over 4 weeks or more in workers with and without existing pain. A consistent effect above the minimal clinically important difference would support H1. Consistently null results would favour H0.",
+  "unresolved": [],
+  "minor": [
+   "The answer says E2 found 'a small benefit only in pain-free people'. That reads as if a benefit was looked for and not found in people with existing pain. E2 actually says there were no studies in that group. Also, the target population covers workers with or without existing pain. A limitation then treats 'pain intensity in people with existing pain' as the only target outcome, which narrows the population set by the question.",
+   "E1's quote reports a significant reduction 'over time' in the sit-stand group. That may be a within-group change, not a significant between-group difference. Calling it a comparison that 'favoured' the sit-stand desk over control may overstate what the abstract shows.",
+   "The limitations call the control conditions 'usual care', but none of the evidence entries says that. E9's control is just called 'control'."
+  ]
+ },
+ "grade": {
+  "level": 2,
+  "label": "Low",
+  "why": [
+   "best design: meta-analysis or systematic review",
+   "the evidence found doesn't directly answer the question",
+   "same verdict in 3 independent runs"
+  ]
+ },
+ "bias": [
+  {
+   "check": "Source diversity",
+   "ok": true,
+   "detail": "6 different sites among kept evidence"
+  },
+  {
+   "check": "Peer-reviewed share",
+   "ok": true,
+   "detail": "5 of 10 kept sources are papers"
+  },
+  {
+   "check": "Both sides searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches"
+  },
+  {
+   "check": "Contradicting evidence considered",
+   "ok": true,
+   "detail": "0 contradicting source(s)"
+  },
+  {
+   "check": "Commercial sources",
+   "ok": true,
+   "detail": "0 of 10 look like vendor or blog pages"
+  },
+  {
+   "check": "Neutral framing",
+   "ok": true,
+   "detail": "final framing passed the leading-wording check (earlier rounds may have been sent back)"
+  }
+ ],
+ "report": {
+  "references": [
+   {
+    "eid": "E1",
+    "ref": "Grant T Ognibene, Wilson Torres et al. (2016). Impact of a Sit-Stand Workstation on Chronic Low Back Pain: Results of a Randomized Trial. Journal of occupational and environmental medicine. https://doi.org/10.1097/JOM.0000000000000615",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/26735316/",
+    "verified": true
+   },
+   {
+    "eid": "E2",
+    "ref": "Shuchi Agarwal, Craig Steinmaus et al. (2018). Sit-stand workstations and impact on low back discomfort: a systematic review and meta-analysis. Ergonomics. https://doi.org/10.1080/00140139.2017.1402960",
+    "url": "https://www.researchgate.net/publication/320938172_Sit-Stand_Workstations_and_Impact_on_Low_Back_Discomfort_A_Systematic_Review_and_Meta-Analysis",
+    "verified": true
+   },
+   {
+    "eid": "E3",
+    "ref": "eurekalert.org (2016). Health effects of sit-stand desks, interventions aimed to reduce sitting at work are still unproven. https://www.eurekalert.org/news-releases/482889",
+    "url": "https://www.eurekalert.org/news-releases/482889",
+    "verified": true
+   },
+   {
+    "eid": "E4",
+    "ref": "mount-it.com (2020). Does a Standing Desk Help Back Pain?. https://www.mount-it.com/blogs/articles/how-to-reduce-back-pain-from-sitting-at-a-desk",
+    "url": "https://www.mount-it.com/blogs/articles/how-to-reduce-back-pain-from-sitting-at-a-desk",
+    "verified": true
+   },
+   {
+    "eid": "E5",
+    "ref": "fortune.com (2016). standing desks study. https://fortune.com/2016/03/18/standing-desks-study",
+    "url": "https://fortune.com/2016/03/18/standing-desks-study",
+    "verified": true
+   },
+   {
+    "eid": "E6",
+    "ref": "mydeskdoctor.com (2026). Is a Standing Desk Better for Lower Back Pain? What the Research Says. https://mydeskdoctor.com/blogs/desk-setup/standing-desks-low-back-pain-research",
+    "url": "https://mydeskdoctor.com/blogs/desk-setup/standing-desks-low-back-pain-research",
+    "verified": true
+   },
+   {
+    "eid": "E7",
+    "ref": "Charlotte L Brakenridge, Venerina Johnston et al. (2026). Do fixed or personalised sit-stand desk ratios improve lower back pain? A randomised trial. Applied ergonomics. https://doi.org/10.1016/j.apergo.2025.104670",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/41124790/",
+    "verified": true
+   },
+   {
+    "eid": "E8",
+    "ref": "Andrea Hergenroeder, Tyler D Quinn et al. (2022). Effect of a 6-month sedentary behavior reduction intervention on well-being and workplace health in desk workers with low back pain. Work (Reading, Mass.). https://doi.org/10.3233/WOR-205178",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35253686/",
+    "verified": true
+   },
+   {
+    "eid": "E9",
+    "ref": "Bethany Barone Gibbs, Andrea L Hergenroeder et al. (2018). Reducing sedentary behaviour to decrease chronic low back pain: the stand back randomised trial. Occupational and environmental medicine. https://doi.org/10.1136/oemed-2017-104732",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/29330230/",
+    "verified": true
+   },
+   {
+    "eid": "E10",
+    "ref": "H\u00e9lio Silva, Pedro G F Ramos et al. (2025). Impact of a 6-month sit-stand desk-based intervention on regional musculoskeletal discomfort and overall post-work fatigue in office workers: a cluster randomised controlled trial. Ergonomics. https://doi.org/10.1080/00140139.2024.2414197",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39404230/",
+    "verified": true
+   }
+  ],
+  "flow": {
+   "identified": 16,
+   "unreadable": 0,
+   "not relevant": 6,
+   "failed a check": 0,
+   "included": 10,
+   "independent studies": 9,
+   "abstract only": 5
+  },
+  "validator_passed": 48,
+  "validator_flagged": 11,
+  "fix_rounds": 0
+ },
+ "log": [
+  {
+   "t": 24.8,
+   "what": "searched",
+   "queries_for": [
+    "standing desk lower back pain office workers",
+    "sit-stand workstation back pain intervention",
+    "height-adjustable desk musculoskeletal pain trial"
+   ],
+   "queries_against": [
+    "standing desk no effect back pain",
+    "prolonged standing low back pain risk",
+    "sit-stand desk systematic review inconclusive evidence"
+   ],
+   "scholarly": [
+    "sit-stand desk low back pain randomized",
+    "workplace sitting reduction musculoskeletal systematic review"
+   ],
+   "n": 16
+  },
+  {
+   "t": 45.9,
+   "what": "effect pass",
+   "looked": 7,
+   "found": 0
+  }
+ ],
+ "done": true,
+ "search_rounds": 1,
+ "secs": 70.9,
+ "model_calls": 87,
+ "stability": {
+  "runs": [
+   {
+    "id": "20261202-181645-2600",
+    "verdict": "insufficient",
+    "certainty": "Low",
+    "overlap": 1.0
+   },
+   {
+    "id": "20261202-181645-2b5d",
+    "verdict": "insufficient",
+    "certainty": "Low",
+    "overlap": 0.29
+   },
+   {
+    "id": "20261202-181645-a835",
+    "verdict": "insufficient",
+    "certainty": "Low",
+    "overlap": 0.19
+   }
+  ],
+  "same_verdict": 3,
+  "finished": 3,
+  "stable": true
+ },
+ "short": "Standing desks and back pain"
+}

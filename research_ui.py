@@ -5,7 +5,7 @@ import json
 E = html.escape
 
 CSS = """<style>
-.rx-head{border-left:8px solid var(--c,#57534e);background:#f9fafb;padding:12px 18px;margin:10px 0 12px}
+.rx-head{border-left:8px solid var(--c,#5b6478);background:#fbf8f1;padding:12px 18px;margin:10px 0 12px}
 .rx-head .q{font:400 1.5rem/1.2 'Inter',system-ui,sans-serif}
 .rx-head .m{font:.72rem 'IBM Plex Mono',monospace;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
 .rx-v{font:400 2rem/1.1 'Inter',system-ui,sans-serif;color:var(--c)}
@@ -20,7 +20,7 @@ CSS = """<style>
 .rx-dot.flagged{background:var(--amber);border-color:var(--amber)}
 .rx-dot.running{border-color:var(--amber);animation:pulse 1s infinite}
 .rx-dot.todo{border-color:var(--rule)}
-.rx-stage b{font-weight:600;font-size:.9rem}.rx-stage .d{font-size:.8rem;color:#3b3833}
+.rx-stage b{font-weight:600;font-size:.9rem}.rx-stage .d{font-size:.8rem;color:#2b3a5c}
 .rx-fix{font:.66rem 'IBM Plex Mono',monospace;background:var(--amber);color:#fff;padding:1px 6px;white-space:nowrap}
 .rx-feed{max-height:420px;overflow:auto;border-left:2px solid var(--ink);padding-left:12px}
 .rx-chk{display:grid;grid-template-columns:20px 1fr;gap:6px;font-size:.8rem;padding:4px 0;border-bottom:1px dotted var(--rule);animation:rise .3s ease both}
@@ -51,29 +51,61 @@ CSS = """<style>
 .rx-head{border-left:0;background:transparent;padding:0;margin:0 0 18px}
 .rx-head .q{font:600 1.7rem/1.25 'Inter',sans-serif;letter-spacing:-.02em;margin-bottom:10px}
 .rx-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.rx-chip{font:500 .78rem 'Inter',sans-serif;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;color:#374151;background:#fff}
+.rx-chip{font:500 .78rem 'Inter',sans-serif;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;color:#2b3a5c;background:#fff}
 .rx-chip.v{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
-.rx-grade i{border-radius:2px;border-color:#9ca3af}.rx-grade i.on{background:var(--ink);border-color:var(--ink)}
+.rx-grade i{border-radius:2px;border-color:#b9a98a}.rx-grade i.on{background:var(--ink);border-color:var(--ink)}
 .rx-ans{font:400 1.05rem/1.6 'Inter',sans-serif;margin:2px 0 14px;color:var(--ink)}
 .rx-claim{border-bottom:1px solid var(--rule);padding:8px 0;line-height:1.5}
-.rx-e{background:#eef2ff;color:#3730a3;border-radius:4px;padding:1px 5px;font-weight:500}
+.rx-e{background:#ece3d0;color:#14213d;border-radius:4px;padding:1px 5px;font-weight:500}
 .rx-k{letter-spacing:.05em;font-family:'Inter',sans-serif}
 .rx-src{display:block;border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin-bottom:6px;text-decoration:none!important;color:var(--ink)!important;background:#fff}
-.rx-src:hover{border-color:#9ca3af}
+.rx-src:hover{border-color:#b9a98a}
 .rx-src .t{font-size:.82rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rx-src .m{font:.68rem 'IBM Plex Mono',monospace;color:var(--muted);margin-top:3px}
 .rx-src .d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .rx-ev .id{font:600 1rem 'Inter',sans-serif;color:var(--muted)}
-.rx-ev .qt{font:400 .95rem/1.5 'Inter',sans-serif;border-left:3px solid var(--rule);padding-left:10px;color:#374151}
+.rx-ev .qt{font:400 .95rem/1.5 'Inter',sans-serif;border-left:3px solid var(--rule);padding-left:10px;color:#2b3a5c}
 .rx-st{border-radius:4px}.rx-tool{border-radius:6px;border-color:var(--rule)}.rx-tool.on{border-color:var(--ink)}
 .rx-feed{border-left:1px solid var(--rule)}.rx-fix{border-radius:4px}
 .rx-frame div{border-top:1px solid var(--rule)}.rx-bias div{border-top-width:2px}
 .rx-run{font:500 .9rem 'Inter',sans-serif;color:var(--ink);margin:8px 0}
 svg{border-radius:10px}
+/* navy and sand theme: cards, visuals, motion */
+.rx-head .q{font:500 2rem/1.2 var(--serif);letter-spacing:-.01em}
+.rx-in{animation:rise .5s ease both}.rx-in.d1{animation-delay:.08s}.rx-in.d2{animation-delay:.16s}
+.rx-chip{background:var(--card)}
+.rx-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 4px}
+.rx-tile{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;transition:transform .2s ease,box-shadow .2s ease}
+.rx-tile:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,33,61,.08)}
+.rx-tile .l{font:600 .64rem 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rx-tile .n{font:500 1.5rem/1.2 var(--serif);margin:2px 0 8px}.rx-tile .n small{font:400 .78rem 'Inter',sans-serif;color:var(--muted)}
+.rx-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--sand);transform-origin:left;animation:grow .8s .2s cubic-bezier(.2,.7,.2,1) both}
+.rx-bar i{display:block;height:100%}
+.rx-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font:.68rem 'IBM Plex Mono',monospace;color:var(--muted);margin-top:6px}
+.rx-leg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.rx-fun{display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;align-items:center;font:.68rem 'IBM Plex Mono',monospace;color:var(--muted)}
+.rx-fun span.b{height:6px;border-radius:99px;background:var(--ink);transform-origin:left;animation:grow .8s .2s cubic-bezier(.2,.7,.2,1) both}
+details.rx-claim summary{cursor:pointer;list-style:none;display:block;transition:color .15s ease}
+details.rx-claim summary::-webkit-details-marker{display:none}
+details.rx-claim summary::before{content:"›";display:inline-block;width:14px;color:var(--brass);font-weight:600;transition:transform .2s ease}
+details.rx-claim[open] summary::before{transform:rotate(90deg)}
+details.rx-claim summary:hover{color:var(--navy2)}
+details.rx-claim .pf{margin:8px 0 4px 14px;padding:8px 12px;background:var(--card);border-left:2px solid var(--brass);border-radius:0 8px 8px 0;font-size:.86rem;color:#2b3a5c;animation:rise .3s ease both}
+details.rx-claim .pf small{display:block;font:.66rem 'IBM Plex Mono',monospace;color:var(--muted);margin-top:3px}
+a.rx-e{text-decoration:none!important;color:var(--ink)!important;transition:background .15s ease}a.rx-e:hover{background:var(--brass);color:#fff!important}
+.rx-src{background:var(--card);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;scroll-margin-top:80px}
+.rx-src:hover{transform:translateX(3px);border-color:var(--brass);box-shadow:0 6px 18px rgba(20,33,61,.07)}
+.rx-src:target{border-color:var(--brass);animation:flash 1.6s ease}
+.rx-ev{transition:background .2s ease}.rx-ev:hover{background:rgba(236,227,208,.45)}
+.rx-dot.running{box-shadow:0 0 0 0 rgba(176,141,87,.5);animation:ring 1.4s ease-out infinite}
+.pz-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--brass);animation:ring 1.4s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(176,141,87,.55)}100%{box-shadow:0 0 0 9px rgba(176,141,87,0)}}
+@keyframes flash{0%,60%{background:var(--hl)}100%{background:var(--card)}}
+@media (max-width:760px){.rx-tiles{grid-template-columns:1fr}}
 @media (max-width:760px){.rx-cols,.rx-frame{grid-template-columns:1fr}.rx-bias{grid-template-columns:1fr 1fr}}
 </style>"""
 
-VCOL = {"supported": "#1f6f43", "refuted": "#b42318", "mixed": "#b4470c", "insufficient": "#57534e"}
+VCOL = {"supported": "#2f6b4f", "refuted": "#a63a2b", "mixed": "#a8702a", "insufficient": "#5b6478"}
 VTXT = {"supported": "Supported", "refuted": "Refuted", "mixed": "Mixed evidence", "insufficient": "Not enough evidence"}
 PLAN = [("frame", "Frame the question"), ("search", "Search for and against"), ("read", "Read and quote every source"),
         ("trace", "Trace statistics to their origin"), ("data", "Analyse your data"),
@@ -104,23 +136,49 @@ def head_html(r, status=""):
         chips.append(f'<span class="rx-chip">same verdict in {st_["same_verdict"]} of {st_["finished"]} runs</span>')
     if r.get("secs"):
         chips.append(f'<span class="rx-chip">{r["secs"]:.0f} s</span>')
-    return f'<div class="rx-head"><div class="q">{E(r["question"])}</div><div class="rx-chips">{"".join(chips)}</div></div>'
+    return (f'<div class="rx-head{" rx-in" if v else ""}"><div class="q">{E(r["question"])}</div>'
+            f'<div class="rx-chips">{"".join(chips)}</div>{tiles_html(r) if v else ""}</div>')
+
+
+def tiles_html(r):
+    """Three small visuals from numbers the run already holds: which way the studies point, how sources were filtered, checks."""
+    a, rep_ = r.get("analysis") or {}, r.get("report") or {}
+    parts = [("supports", a.get("supports", 0), "#2f6b4f"), ("contradicts", a.get("contradicts", 0), "#a63a2b"), ("mixed", a.get("mixed", 0), "#b9a98a")]
+    n = sum(x[1] for x in parts)
+    bal = (f'<div class="rx-tile"><div class="l">Where the studies point</div><div class="n">{n} <small>independent studies</small></div>'
+           '<div class="rx-bar">' + "".join(f'<i style="width:{100 * c / max(1, n):.1f}%;background:{col}"></i>' for _, c, col in parts) + '</div>'
+           '<div class="rx-leg">' + "".join(f'<span><i style="background:{col}"></i>{c} {k}</span>' for k, c, col in parts) + '</div></div>')
+    fl = rep_.get("flow") or {}
+    fun = ""
+    if fl.get("identified"):
+        steps = [("found", fl["identified"]), ("readable", fl["identified"] - fl.get("unreadable", 0)),
+                 ("relevant", fl["identified"] - fl.get("unreadable", 0) - fl.get("not relevant", 0)), ("kept", fl.get("included", 0))]
+        fun = ('<div class="rx-tile"><div class="l">Sources, filtered</div>'
+               f'<div class="n">{fl.get("included", 0)} <small>of {fl["identified"]} kept</small></div><div class="rx-fun">'
+               + "".join(f'<span>{k}</span><span class="b" style="width:{max(2, 100 * c / fl["identified"]):.0f}%"></span><span>{c}</span>' for k, c in steps)
+               + '</div></div>')
+    ok, bad = rep_.get("validator_passed", 0), rep_.get("validator_flagged", 0)
+    chk = (f'<div class="rx-tile"><div class="l">Validator checks</div><div class="n">{ok} <small>passed · {bad} flagged</small></div>'
+           f'<div class="rx-bar"><i style="width:{100 * ok / max(1, ok + bad):.1f}%;background:var(--ink)"></i>'
+           f'<i style="width:{100 * bad / max(1, ok + bad):.1f}%;background:var(--brass)"></i></div>'
+           f'<div class="rx-leg"><span>{rep_.get("fix_rounds", 0)} fix round(s) · open the Activity tab for each check</span></div></div>')
+    return f'<div class="rx-tiles">{bal}{fun}{chk}</div>'
 
 
 def sources_html(r):
     """Compact source list beside the answer: stance dot, title, where it was read from."""
     srcs = {s["id"]: s for s in r.get("sources", [])}
-    col = {"supports": "#1f6f43", "contradicts": "#b42318"}
+    col = {"supports": "#2f6b4f", "contradicts": "#a63a2b"}
     rows = []
     for e in r.get("evidence", []):
         if not e.get("included"):
             continue
         s = srcs[e["source"]]
-        rows.append(f'<a class="rx-src" href="{E(s["url"])}" target="_blank" rel="noopener" title="{E(e["finding"])}">'
+        rows.append(f'<a class="rx-src" id="src-{E(e["eid"])}" href="{E(s["url"])}" target="_blank" rel="noopener" title="{E(e["finding"])}">'
                     f'<div class="t"><b>{E(e["eid"])}</b> {E(s.get("title") or s["site"])}</div>'
-                    f'<div class="m"><span class="d" style="background:{col.get(e["stance"], "#9ca3af")}"></span>{E(e["stance"])} · '
+                    f'<div class="m"><span class="d" style="background:{col.get(e["stance"], "#b9a98a")}"></span>{E(e["stance"])} · '
                     f'{E(s["site"])} · {E(e.get("basis", ""))}</div></a>')
-    return f'<div class="rx-k"><span>Sources</span><span>{len(rows)}</span></div>' + "".join(rows)
+    return f'<div class="rx-in d2"><div class="rx-k"><span>Sources</span><span>{len(rows)}</span></div>' + "".join(rows) + "</div>"
 
 
 def tools_html(r):
@@ -183,7 +241,7 @@ def evidence_map(r):
         return ""
     W, H = 760, 150
     xpos = {"contradicts": 0.16, "mixed": 0.5, "neutral": 0.5, "supports": 0.84}
-    col = {"contradicts": "#b42318", "supports": "#1f6f43", "mixed": "#57534e", "neutral": "#8a8478"}
+    col = {"contradicts": "#a63a2b", "supports": "#2f6b4f", "mixed": "#5b6478", "neutral": "#8a8478"}
     seen, dots = {}, []
     for e in ev:
         st = e["stance"]
@@ -202,10 +260,10 @@ def evidence_map(r):
     a = r.get("analysis") or {}
     return (f'<div class="rx-k"><span>Evidence map · size = strength of study design · dashed ring = held-out validation set</span>'
             f'<span>{a.get("contradicts", 0)} against · {a.get("mixed", 0)} mixed · {a.get("supports", 0)} for</span></div>'
-            f'<svg viewBox="0 0 {W} {H}" width="100%" style="background:#f9fafb;border:1px solid var(--rule)">'
-            f'<line x1="{W/2}" y1="14" x2="{W/2}" y2="{H - 6}" stroke="#e5e7eb" stroke-dasharray="3 4"/>'
-            f'<text x="12" y="22" font-size="11" font-family="IBM Plex Mono" fill="#b42318">← AGAINST H1</text>'
-            f'<text x="{W - 12}" y="22" text-anchor="end" font-size="11" font-family="IBM Plex Mono" fill="#1f6f43">FOR H1 →</text>'
+            f'<svg viewBox="0 0 {W} {H}" width="100%" style="background:#fbf8f1;border:1px solid var(--rule)">'
+            f'<line x1="{W/2}" y1="14" x2="{W/2}" y2="{H - 6}" stroke="#dfd3bd" stroke-dasharray="3 4"/>'
+            f'<text x="12" y="22" font-size="11" font-family="IBM Plex Mono" fill="#a63a2b">← AGAINST H1</text>'
+            f'<text x="{W - 12}" y="22" text-anchor="end" font-size="11" font-family="IBM Plex Mono" fill="#2f6b4f">FOR H1 →</text>'
             + "".join(dots) + "</svg>")
 
 
@@ -218,18 +276,18 @@ def _forest(rows, null, pooled=None):
 
     def X(v):
         return L + (W - L - 160) * (v - lo) / (hi - lo)
-    g = [f'<line x1="{X(null):.0f}" y1="10" x2="{X(null):.0f}" y2="{H - 18}" stroke="#111827" stroke-dasharray="3 3"/>',
-         f'<text x="{X(null):.0f}" y="{H - 4}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono" fill="#6b7280">no effect ({null:g})</text>']
+    g = [f'<line x1="{X(null):.0f}" y1="10" x2="{X(null):.0f}" y2="{H - 18}" stroke="#14213d" stroke-dasharray="3 3"/>',
+         f'<text x="{X(null):.0f}" y="{H - 4}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono" fill="#66708a">no effect ({null:g})</text>']
     for i, x in enumerate(rows):
         y, last = 24 + 26 * i, x["id"] == "Pooled"
-        col = "#b4470c" if last else "#111827"
+        col = "#a8702a" if last else "#14213d"
         g.append(f'<g><title>{E(x.get("outcome", "") + " · " + x.get("design", ""))}</title>'
                  f'<text x="8" y="{y + 4}" font-size="12" font-family="IBM Plex Mono" font-weight="{600 if last else 400}" fill="{col}">{E(x["id"])}</text>'
                  f'<line x1="{X(x["lo"]):.0f}" y1="{y}" x2="{X(x["hi"]):.0f}" y2="{y}" stroke="{col}" stroke-width="{3 if last else 1.5}"/>'
                  + (f'<path d="M{X(x["value"]) - 8:.0f} {y} L{X(x["value"]):.0f} {y - 7} L{X(x["value"]) + 8:.0f} {y} L{X(x["value"]):.0f} {y + 7}Z" fill="{col}"/>'
                     if last else f'<rect x="{X(x["value"]) - 4:.0f}" y="{y - 4}" width="8" height="8" fill="{col}"/>')
                  + f'<text x="{W - 150}" y="{y + 4}" font-size="11" font-family="IBM Plex Mono" fill="{col}">{x["value"]:.2f} [{x["lo"]:.2f}, {x["hi"]:.2f}]</text></g>')
-    return f'<svg viewBox="0 0 {W} {H}" width="100%" style="background:#f9fafb;border:1px solid var(--rule)">{"".join(g)}</svg>'
+    return f'<svg viewBox="0 0 {W} {H}" width="100%" style="background:#fbf8f1;border:1px solid var(--rule)">{"".join(g)}</svg>'
 
 
 def forest_html(r):
@@ -239,7 +297,7 @@ def forest_html(r):
     pl, effs = a.get("pooled"), a.get("effects")
     if effs is None and not pl:
         return ""
-    effs = effs or pl["studies"]
+    effs = effs or (pl["studies"] if pl else [])   # older saved runs only list the pooled studies
     if not effs:
         return ('<div class="rx-claim"><b>No effect sizes to show:</b> no kept source stated an effect size with a 95% interval. '
                 'The vote count is direction only.</div>')
@@ -271,8 +329,14 @@ def answer_html(r):
     syn = r.get("synthesis")
     if not syn:
         return ""
-    claims = "".join(f'<div class="rx-claim">{E(c["text"])}' + "".join(f'<span class="rx-e">{E(x)}</span>' for x in c.get("evidence", []))
-                     + "</div>" for c in syn.get("claims", []))
+    ev = {e["eid"]: e for e in r.get("evidence", []) if e.get("eid")}
+    site = {s["id"]: s["site"] for s in r.get("sources", [])}
+    claims = "".join(
+        f'<details class="rx-claim"><summary>{E(c["text"])}'
+        + "".join(f'<a class="rx-e" href="#src-{E(x)}">{E(x)}</a>' if x in ev else f'<span class="rx-e">{E(x)}</span>' for x in c.get("evidence", []))
+        + "</summary>" + ("".join(f'<div class="pf">“{E(ev[x]["quote"][:300])}”<small>{E(x)} · {E(site.get(ev[x]["source"], ""))} · quote found on the source</small></div>'
+                                  for x in c.get("evidence", []) if x in ev) or '<div class="pf">From your own data (see the Analysis tab).</div>')
+        + "</details>" for c in syn.get("claims", []))
     lim = syn.get("limitations", []) + syn.get("minor", [])
     un = syn.get("unresolved") or []
     a = r.get("analysis") or {}
@@ -282,11 +346,12 @@ def answer_html(r):
     elif "validation_agrees" in a:
         val = (f'<div class="rx-claim"><b>{"✓ Holds" if a["validation_agrees"] else "✗ Does not hold"} on the held-out set</b> '
                f'({a["validation"]} sources the synthesis never saw; evidence direction {a.get("direction_validation", 0):+.2f})</div>')
-    return (f'<div class="rx-ans">{E(syn["answer"])}</div>{claims}{val}'
+    return (f'<div class="rx-in d1"><div class="rx-ans">{E(syn["answer"])}</div>'
+            f'<div class="rx-k" style="margin-top:14px"><span>Claims · click one to see the quotes behind it</span></div>{claims}{val}'
             + (f'<div class="rx-claim" style="color:var(--red)"><b>Unresolved after {2} fix rounds:</b> '
                + "; ".join(E(i["problem"]) for i in un) + "</div>" if un else "")
             + (f'<div class="rx-claim"><b>Limitations.</b> {E(" ".join(lim))}</div>' if lim else "")
-            + f'<div class="rx-claim"><b>What would change this.</b> {E(syn.get("would_change_mind", ""))}</div>')
+            + f'<div class="rx-claim"><b>What would change this.</b> {E(syn.get("would_change_mind", ""))}</div></div>')
 
 
 def evidence_html(r):

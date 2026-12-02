@@ -1,0 +1,3205 @@
+{
+ "id": "20261202-181839-e067",
+ "question": "Does hyoscine produce more extra sleep than hyoscyamine?",
+ "started": "2026-12-02T18:18:39+05:30",
+ "models": {
+  "lead": "claude-sonnet-5-5",
+  "reader": "claude-haiku-5-5",
+  "blind_reader": "claude-sonnet-5-5",
+  "reviewer": "openai/gpt-oss-120b"
+ },
+ "has_data": true,
+ "tools": [
+  {
+   "key": "frame",
+   "name": "Frame hypotheses",
+   "what": "Turn the question into H1/H0, definitions and what would refute it",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "web_search",
+   "name": "Web search",
+   "what": "Find sources on the open web",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "scholar",
+   "name": "Scholarly search",
+   "what": "Find peer-reviewed papers (OpenAlex): DOIs, years, citation counts",
+   "on": true,
+   "why": "comparative question: peer-reviewed studies needed"
+  },
+  {
+   "key": "pubmed",
+   "name": "PubMed + PMC full text",
+   "what": "Biomedical literature via NCBI's API: indexed study designs, retraction flags, open full text",
+   "on": true,
+   "why": "health or life-science question: PubMed has the trials and reviews, with indexed study designs"
+  },
+  {
+   "key": "counter",
+   "name": "Counter-evidence search",
+   "what": "Search for evidence AGAINST the hypothesis (anti-confirmation bias)",
+   "on": true,
+   "why": "always: searching only for support is confirmation bias"
+  },
+  {
+   "key": "read",
+   "name": "Read, quote, re-read blind",
+   "what": "Every quote checked on the page by code; stance re-read blind by a second model",
+   "on": true,
+   "why": "always: every source is opened and quoted"
+  },
+  {
+   "key": "trace",
+   "name": "Trace statistics",
+   "what": "Follow numeric claims back to their origin (Patient Zero)",
+   "on": true,
+   "why": "numbers will be cited: trace them to their origin"
+  },
+  {
+   "key": "doi",
+   "name": "Verify citations",
+   "what": "Every DOI exists and matches its title (Crossref); retracted papers excluded",
+   "on": true,
+   "why": "scholarly sources have DOIs to verify"
+  },
+  {
+   "key": "holdout",
+   "name": "Hold-out validation set",
+   "what": "Keep some evidence unseen, then test the conclusion on it",
+   "on": true,
+   "why": "needs 4+ sources: decided after search"
+  },
+  {
+   "key": "signtest",
+   "name": "Meta-analysis + vote count",
+   "what": "Pools effect sizes that share a measure and outcome (random effects, I\u00b2, leave-one-out); vote count otherwise",
+   "on": true,
+   "why": "needs evidence with a direction: decided after reading"
+  },
+  {
+   "key": "data",
+   "name": "Analyse your data",
+   "what": "Configure and run a statistical test on an uploaded CSV",
+   "on": true,
+   "why": "you uploaded a dataset"
+  },
+  {
+   "key": "review",
+   "name": "Independent peer review",
+   "what": "Two reviewers that did not write it: an open model on Groq and a different Claude model",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "grade",
+   "name": "Grade certainty",
+   "what": "GRADE-style certainty from study designs, consistency and validation",
+   "on": true,
+   "why": "always"
+  },
+  {
+   "key": "bias",
+   "name": "Bias audit + risk of bias",
+   "what": "Per-study risk-of-bias checklist; source diversity, balance, commercial sources, framing",
+   "on": true,
+   "why": "always"
+  }
+ ],
+ "stages": [
+  {
+   "key": "frame",
+   "title": "Frame the question",
+   "status": "done",
+   "detail": "Hyoscine produces significantly greater increases in total sleep time than hyoscyamine at comparable doses in humans.",
+   "rounds": 0,
+   "t": 9.9
+  },
+  {
+   "key": "search",
+   "title": "Search for and against",
+   "status": "done",
+   "detail": "28 sources \u00b7 13 papers \u00b7 9 from counter-searches",
+   "rounds": 1,
+   "t": 58.2
+  },
+  {
+   "key": "data",
+   "title": "Analyse your data",
+   "status": "done",
+   "detail": "Paired t-test: p = 0.00283",
+   "rounds": 0,
+   "t": 15.0
+  },
+  {
+   "key": "read",
+   "title": "Read and quote every source",
+   "status": "done",
+   "detail": "5 of 28 sources kept \u00b7 every kept quote verified on the source",
+   "rounds": 0,
+   "t": 72.9
+  },
+  {
+   "key": "trace",
+   "title": "Trace statistics to their origin",
+   "status": "done",
+   "detail": "2 statistics traced",
+   "rounds": 0,
+   "t": 84.5
+  },
+  {
+   "key": "analysis",
+   "title": "Hold out a validation set; test the hypothesis",
+   "status": "done",
+   "detail": "0 for \u00b7 2 against \u00b7 sign test p = 0.5 \u00b7 2 held out",
+   "rounds": 0,
+   "t": 89.3
+  },
+  {
+   "key": "synthesis",
+   "title": "Synthesize from the discovery set",
+   "status": "done",
+   "detail": "H1 insufficient",
+   "rounds": 0,
+   "t": 101.1
+  }
+ ],
+ "validator": [
+  {
+   "stage": "frame",
+   "check": "Falsifiable, with H0",
+   "ok": true,
+   "detail": "H1 can be refuted and H0 is its negation",
+   "severity": "ok",
+   "fix": "",
+   "t": 7.2
+  },
+  {
+   "stage": "frame",
+   "check": "Searches both sides",
+   "ok": true,
+   "detail": "3 counter-evidence queries planned",
+   "severity": "ok",
+   "fix": "",
+   "t": 7.2
+  },
+  {
+   "stage": "frame",
+   "check": "Neutral wording",
+   "ok": true,
+   "detail": "no loaded or leading terms",
+   "severity": "ok",
+   "fix": "",
+   "t": 9.9
+  },
+  {
+   "stage": "frame",
+   "check": "Testable",
+   "ok": true,
+   "detail": "H1 can be tested with evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 9.9
+  },
+  {
+   "stage": "data",
+   "check": "Test configuration (round 1)",
+   "ok": true,
+   "detail": "paired: This looks like the classic sleep dataset. Each patient has a patient ID and appears to have been measured under both dr",
+   "severity": "ok",
+   "fix": "",
+   "t": 15.0
+  },
+  {
+   "stage": "data",
+   "check": "Sample size",
+   "ok": true,
+   "detail": "n = [10]",
+   "severity": "ok",
+   "fix": "",
+   "t": 15.0
+  },
+  {
+   "stage": "data",
+   "check": "Effect size reported",
+   "ok": true,
+   "detail": "d = 1.28",
+   "severity": "ok",
+   "fix": "",
+   "t": 15.0
+  },
+  {
+   "stage": "search",
+   "check": "Paper index",
+   "ok": false,
+   "detail": "OpenAlex unavailable (HTTP 429): used Crossref's search instead",
+   "severity": "minor",
+   "fix": "fallback index; fewer abstracts",
+   "t": 27.8
+  },
+  {
+   "stage": "search",
+   "check": "Counter-evidence searched",
+   "ok": true,
+   "detail": "4 sources came from counter-evidence searches",
+   "severity": "ok",
+   "fix": "",
+   "t": 27.8
+  },
+  {
+   "stage": "search",
+   "check": "Enough sources",
+   "ok": true,
+   "detail": "16 sources (8 papers, 8 web)",
+   "severity": "ok",
+   "fix": "",
+   "t": 27.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S3 quote on source",
+   "ok": true,
+   "detail": "encyclopedia.pub: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 31.9
+  },
+  {
+   "stage": "evidence",
+   "check": "S6 readable",
+   "ok": false,
+   "detail": "pubmed.ncbi.nlm.nih.gov: could not read the source",
+   "severity": "minor",
+   "fix": "not used",
+   "t": 31.9
+  },
+  {
+   "stage": "evidence",
+   "check": "S7 readable",
+   "ok": false,
+   "detail": "ncbi.nlm.nih.gov: could not read the source",
+   "severity": "minor",
+   "fix": "not used",
+   "t": 32.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S4 readable",
+   "ok": false,
+   "detail": "ncbi.nlm.nih.gov: could not read the source",
+   "severity": "minor",
+   "fix": "not used",
+   "t": 32.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S5 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 32.9
+  },
+  {
+   "stage": "citations",
+   "check": "S5 DOI verified",
+   "ok": true,
+   "detail": "10.1093/sleep/22.4.515: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 33.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S1 readable",
+   "ok": false,
+   "detail": "ncbi.nlm.nih.gov: could not read the source",
+   "severity": "minor",
+   "fix": "not used",
+   "t": 33.9
+  },
+  {
+   "stage": "evidence",
+   "check": "S9 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 35.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S11 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 35.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S10 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 35.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S13 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 35.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S8 quote on source",
+   "ok": true,
+   "detail": "semanticscholar.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.4
+  },
+  {
+   "stage": "citations",
+   "check": "S10 DOI verified",
+   "ok": true,
+   "detail": "10.1016/0014-5793(93)80187-y: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.5
+  },
+  {
+   "stage": "citations",
+   "check": "S9 DOI verified",
+   "ok": false,
+   "detail": "10.1177/089198879400700102: title doesn't match the DOI",
+   "severity": "major",
+   "fix": "citation excluded",
+   "t": 36.5
+  },
+  {
+   "stage": "citations",
+   "check": "S11 DOI verified",
+   "ok": true,
+   "detail": "10.1111/j.1530-0277.2009.01076.x: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.5
+  },
+  {
+   "stage": "citations",
+   "check": "S13 DOI verified",
+   "ok": true,
+   "detail": "10.1016/0006-8993(91)90114-b: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.5
+  },
+  {
+   "stage": "evidence",
+   "check": "S2 quote on source",
+   "ok": true,
+   "detail": "differencebetween.net: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.9
+  },
+  {
+   "stage": "evidence",
+   "check": "S14 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 36.9
+  },
+  {
+   "stage": "citations",
+   "check": "S8 DOI verified",
+   "ok": true,
+   "detail": "10.1007/BF00196106: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 37.3
+  },
+  {
+   "stage": "citations",
+   "check": "S14 DOI verified",
+   "ok": true,
+   "detail": "10.1093/jaoac/80.2.331: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 37.9
+  },
+  {
+   "stage": "evidence",
+   "check": "S12 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 38.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S15 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 38.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S16 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 38.9
+  },
+  {
+   "stage": "citations",
+   "check": "S12 DOI verified",
+   "ok": true,
+   "detail": "10.1002/chin.200106245: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 39.4
+  },
+  {
+   "stage": "citations",
+   "check": "S16 DOI verified",
+   "ok": true,
+   "detail": "10.1515/znc-1986-0404: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 39.9
+  },
+  {
+   "stage": "search",
+   "check": "Enough usable evidence",
+   "ok": false,
+   "detail": "only 1 usable sources: First round found mostly chemistry papers and unreadable old hypnotic sources; need clinical sleep studies, historical trial terms and different drug names (atr",
+   "severity": "major",
+   "fix": "second search round with new queries",
+   "t": 44.3
+  },
+  {
+   "stage": "search",
+   "check": "Paper index",
+   "ok": false,
+   "detail": "OpenAlex unavailable (HTTP 429): used Crossref's search instead",
+   "severity": "minor",
+   "fix": "fallback index; fewer abstracts",
+   "t": 58.2
+  },
+  {
+   "stage": "search",
+   "check": "Counter-evidence searched",
+   "ok": true,
+   "detail": "9 sources came from counter-evidence searches",
+   "severity": "ok",
+   "fix": "",
+   "t": 58.2
+  },
+  {
+   "stage": "search",
+   "check": "Enough sources",
+   "ok": true,
+   "detail": "28 sources (13 papers, 15 web)",
+   "severity": "ok",
+   "fix": "",
+   "t": 58.2
+  },
+  {
+   "stage": "evidence",
+   "check": "S20 readable",
+   "ok": false,
+   "detail": "sciencedirect.com: could not read the source",
+   "severity": "minor",
+   "fix": "not used",
+   "t": 59.2
+  },
+  {
+   "stage": "evidence",
+   "check": "S18 quote on source",
+   "ok": true,
+   "detail": "henriettes-herb.com: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 62.3
+  },
+  {
+   "stage": "evidence",
+   "check": "S19 readable",
+   "ok": false,
+   "detail": "ncbi.nlm.nih.gov: could not read the source",
+   "severity": "minor",
+   "fix": "not used",
+   "t": 62.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S25 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 62.8
+  },
+  {
+   "stage": "citations",
+   "check": "S25 DOI verified",
+   "ok": true,
+   "detail": "10.1111/j.1476-5381.1986.tb10278.x: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 64.1
+  },
+  {
+   "stage": "evidence",
+   "check": "S23 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 64.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S26 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 65.3
+  },
+  {
+   "stage": "citations",
+   "check": "S23 DOI verified",
+   "ok": true,
+   "detail": "10.1007/BF00196106: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 65.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S27 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 65.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S28 quote on source",
+   "ok": true,
+   "detail": "doi.org: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 65.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S28 numbers in summary",
+   "ok": false,
+   "detail": "doi.org: the summary stated a number the source doesn't",
+   "severity": "major",
+   "fix": "summary replaced by the verified quote",
+   "t": 65.8
+  },
+  {
+   "stage": "evidence",
+   "check": "S21 quote on source",
+   "ok": true,
+   "detail": "academic.oup.com: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 66.3
+  },
+  {
+   "stage": "citations",
+   "check": "S26 DOI verified",
+   "ok": true,
+   "detail": "10.1093/jaoac/58.5.884: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 66.3
+  },
+  {
+   "stage": "citations",
+   "check": "S27 DOI verified",
+   "ok": true,
+   "detail": "10.1159/000137518: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 66.9
+  },
+  {
+   "stage": "citations",
+   "check": "S28 DOI verified",
+   "ok": true,
+   "detail": "10.1084/jem.2.3.233: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 66.9
+  },
+  {
+   "stage": "citations",
+   "check": "S21 DOI verified",
+   "ok": true,
+   "detail": "10.1093/sleep/22.4.515: exists in Crossref, title matches",
+   "severity": "ok",
+   "fix": "",
+   "t": 67.6
+  },
+  {
+   "stage": "evidence",
+   "check": "S22 quote on source",
+   "ok": true,
+   "detail": "pubmed.ncbi.nlm.nih.gov: quote verified word for word after a retry",
+   "severity": "ok",
+   "fix": "",
+   "t": 68.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S17 quote on source",
+   "ok": true,
+   "detail": "jhanley.biostat.mcgill.ca: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 71.4
+  },
+  {
+   "stage": "evidence",
+   "check": "S24 quote on source",
+   "ok": true,
+   "detail": "ijpp.com: quote verified word for word",
+   "severity": "ok",
+   "fix": "",
+   "t": 72.4
+  },
+  {
+   "stage": "trace",
+   "check": "S8 statistic traced",
+   "ok": false,
+   "detail": "\u201cDesired sleep time 516 min after scopolamine-TTS vs 511 min \u201d: Blocked at page 1",
+   "severity": "minor",
+   "fix": "down-weighted: the number's origin could not be confirmed",
+   "t": 84.5
+  },
+  {
+   "stage": "trace",
+   "check": "S17 statistic traced",
+   "ok": false,
+   "detail": "\u201cCushny and Peebles trial: hyoscyamine 0.6 mg judged of no va\u201d: Evidence stops: no source given on page 1",
+   "severity": "major",
+   "fix": "down-weighted: the number's origin could not be confirmed",
+   "t": 84.5
+  },
+  {
+   "stage": "evidence",
+   "check": "E1 stance needs context",
+   "ok": false,
+   "detail": "reader said 'contradicts'; the quote alone reads as 'neutral'",
+   "severity": "minor",
+   "fix": "kept; shown on the evidence card",
+   "t": 87.1
+  },
+  {
+   "stage": "evidence",
+   "check": "E3 stance needs context",
+   "ok": false,
+   "detail": "reader said 'contradicts'; the quote alone reads as 'neutral'",
+   "severity": "minor",
+   "fix": "kept; shown on the evidence card",
+   "t": 87.1
+  },
+  {
+   "stage": "evidence",
+   "check": "E4 stance needs context",
+   "ok": false,
+   "detail": "reader said 'contradicts'; the quote alone reads as 'neutral'",
+   "severity": "minor",
+   "fix": "kept; shown on the evidence card",
+   "t": 87.1
+  },
+  {
+   "stage": "evidence",
+   "check": "Blind second read",
+   "ok": true,
+   "detail": "1 of 5 stances confirmed by a second model that saw only the quotes; 0 opposite",
+   "severity": "ok",
+   "fix": "",
+   "t": 87.1
+  },
+  {
+   "stage": "analysis",
+   "check": "Independent studies",
+   "ok": false,
+   "detail": "E1, E4 report the same study (Transdermal scopolamine 1.5 mg vs placebo in six healthy men, subjecti)",
+   "severity": "minor",
+   "fix": "counted once; kept on the same side of the hold-out split",
+   "t": 89.3
+  },
+  {
+   "stage": "analysis",
+   "check": "Independent studies",
+   "ok": false,
+   "detail": "E3, E5 report the same study (IV hyoscine butylbromide 10 mg vs atropine 0.4 mg vs saline in 10 heal)",
+   "severity": "minor",
+   "fix": "counted once; kept on the same side of the hold-out split",
+   "t": 89.3
+  },
+  {
+   "stage": "analysis",
+   "check": "Validation set held out",
+   "ok": true,
+   "detail": "3 discovery \u00b7 2 held out, unseen by the synthesis",
+   "severity": "ok",
+   "fix": "",
+   "t": 89.3
+  },
+  {
+   "stage": "analysis",
+   "check": "Sign test (vote count)",
+   "ok": true,
+   "detail": "0 studies support vs 2 contradict (each study counted once) \u00b7 exact two-sided p = 0.5 \u00b7 direction only: ignores effect size and study size",
+   "severity": "ok",
+   "fix": "",
+   "t": 89.3
+  },
+  {
+   "stage": "analysis",
+   "check": "Vote count sensitivity",
+   "ok": true,
+   "detail": "the leading side stays ahead when any one study is removed",
+   "severity": "ok",
+   "fix": "",
+   "t": 89.3
+  },
+  {
+   "stage": "analysis",
+   "check": "Meta-analysis",
+   "ok": false,
+   "detail": "0 primary study states an effect size with a 95% CI: nothing to pool",
+   "severity": "minor",
+   "fix": "effect sizes shown as reported; vote count for direction",
+   "t": 89.3
+  },
+  {
+   "stage": "synthesis",
+   "check": "Numbers match cited evidence (round 1)",
+   "ok": true,
+   "detail": "every number in every claim is in the evidence it cites",
+   "severity": "ok",
+   "fix": "",
+   "t": 98.1
+  },
+  {
+   "stage": "synthesis",
+   "check": "Verdict matches the counts; limits stated (round 1)",
+   "ok": true,
+   "detail": "label agrees with the evidence counts and limitations are stated",
+   "severity": "ok",
+   "fix": "",
+   "t": 98.1
+  },
+  {
+   "stage": "synthesis",
+   "check": "Every claim cited (round 1)",
+   "ok": true,
+   "detail": "all claims cite verified evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 98.1
+  },
+  {
+   "stage": "review",
+   "check": "Peer review (round 1)",
+   "ok": true,
+   "detail": "no issues: conclusion matches the evidence (reviewer: openai/gpt-oss-120b)",
+   "severity": "ok",
+   "fix": "",
+   "t": 101.1
+  },
+  {
+   "stage": "validation",
+   "check": "Conclusion holds on held-out evidence",
+   "ok": false,
+   "detail": "only 1 held-out study: too few to test the conclusion",
+   "severity": "minor",
+   "fix": "reported as not testable",
+   "t": 101.1
+  },
+  {
+   "stage": "grade",
+   "check": "Certainty graded",
+   "ok": true,
+   "detail": "Very low: best design: randomised experiment; your data: Paired t-test, p = 0.0028; your data is small (n = 10); the evidence found doesn't directly answer the question; a key statistic couldn't be traced to its origin",
+   "severity": "ok",
+   "fix": "",
+   "t": 101.1
+  },
+  {
+   "stage": "bias",
+   "check": "Source diversity",
+   "ok": true,
+   "detail": "4 different sites among kept evidence",
+   "severity": "ok",
+   "fix": "",
+   "t": 101.1
+  },
+  {
+   "stage": "bias",
+   "check": "Peer-reviewed share",
+   "ok": true,
+   "detail": "2 of 5 kept sources are papers",
+   "severity": "ok",
+   "fix": "",
+   "t": 101.1
+  },
+  {
+   "stage": "bias",
+   "check": "Both sides searched",
+   "ok": true,
+   "detail": "9 sources came from counter-evidence searches",
+   "severity": "ok",
+   "fix": "",
+   "t": 101.1
+  },
+  {
+   "stage": "bias",
+   "check": "Contradicting evidence considered",
+   "ok": true,
+   "detail": "2 contradicting source(s)",
+   "severity": "ok",
+   "fix": "",
+   "t": 101.1
+  },
+  {
+   "stage": "bias",
+   "check": "Commercial sources",
+   "ok": true,
+   "detail": "0 of 5 look like vendor or blog pages",
+   "severity": "ok",
+   "fix": "",
+   "t": 101.1
+  },
+  {
+   "stage": "bias",
+   "check": "Neutral framing",
+   "ok": true,
+   "detail": "final framing passed the leading-wording check (earlier rounds may have been sent back)",
+   "severity": "ok",
+   "fix": "",
+   "t": 101.1
+  }
+ ],
+ "sources": [
+  {
+   "kind": "web",
+   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9094973/",
+   "title": "Hyoscine Hydrobromate as a Hypnotic.",
+   "snippet": "Hyoscine will produce sleep and\n\nsleep, which lasts from four to eight hours, and a sleep so profound\n\nmaniacal and sleepless patients improve in a fe...",
+   "found_by": "for",
+   "id": "S1",
+   "site": "ncbi.nlm.nih.gov",
+   "round": 1,
+   "published": "",
+   "retracted": false,
+   "year": 1889,
+   "doi": "",
+   "authors": [
+    "E B Potter"
+   ],
+   "venue": "PubMed Central",
+   "kind_note": "abstract only",
+   "via": "abstract via OpenAlex (page: the site's robots.txt asks automated tools not to fetch this page)"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.differencebetween.net/science/difference-between-hyoscine-and-hyoscyamine/",
+   "title": "Difference between hyoscine and hyoscyamine.",
+   "snippet": "Hyoscine is a stronger central nervous depressant and amnesic whereas hyoscyamine is more excitatory as compared to hyoscine. ",
+   "found_by": "against",
+   "id": "S2",
+   "site": "differencebetween.net",
+   "round": 1,
+   "published": "",
+   "via": "live"
+  },
+  {
+   "kind": "web",
+   "url": "https://encyclopedia.pub/entry/36553",
+   "title": "Hyoscine",
+   "snippet": "When used by injection, effects begin after about 20 minutes and last for up to 8 hours.  ",
+   "found_by": "for",
+   "id": "S3",
+   "site": "encyclopedia.pub",
+   "round": 1,
+   "published": "",
+   "via": "saved copy (live, fetched 2026-12-02 17:45)"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9625966/",
+   "title": "Scopolamine as a Hypnotic and Sedative in Mental Diseases",
+   "snippet": "In from ten to thirty minutes after the injection, the\npatient went to sleep, and remained so for from five to eight hours.\n",
+   "found_by": "against",
+   "id": "S4",
+   "site": "ncbi.nlm.nih.gov",
+   "round": 1,
+   "published": "",
+   "via": "could not open (the site's robots.txt asks automated tools not to fetch this page)"
+  },
+  {
+   "kind": "paper",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/10389227/",
+   "title": "Transdermal scopolamine alters phasic REM activity in normal young adults.",
+   "snippet": "We studied eight young healthy male adults polysomnographically for three nights including one adaptation night in a double blind crossover design and...",
+   "found_by": "for",
+   "id": "S5",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "year": 1999,
+   "doi": "https://doi.org/10.1093/sleep/22.4.515",
+   "pmid": "10389227",
+   "pmcid": "",
+   "venue": "Sleep",
+   "authors": [
+    "E J Kim",
+    "D U Jeong"
+   ],
+   "oa_url": "",
+   "abstract": "Transdermal scopolamine has been widely used for the prevention of motion-sickness by travelers due to its potent anticholinergic effects and the ease of administration. Nevertheless, its effects on sleep physiology are not known, despite the wellknown fact that the administration of scopolamine as an injection or an oral form could influence the sleep architecture, especially prolonging rapid eye movement (REM) sleep latency and shortening duration of REM sleep. This study aimed to measure the influence of transdermal scopolamine on REM sleep in order to examine whether it affects REM sleep as in the previous studies. We studied eight young healthy male adults polysomnographically for three nights including one adaptation night in a double blind crossover design and compared REM sleep-related variables between sleeps with and without scopolamine patch of 1.5 mg. We found no differences in tonic REM sleep measures such as REM duration and REM latency, but phasic REM sleep measures such as total REM activity (p < 0.05) and total REM density (p < 0.05) were significantly suppressed by the transdermal scopolamine; REM densities of the first (p < 0.05) and the second (p < 0.05) REM sleep periods as well as REM activity of the fourth REM sleep period (p < 0.05) were decreased significantly on the scopolamine patch nights compared with placebo patch nights. These results suggest that phasic REM components reflect cholinergic mechanism in the central nervous system (CNS) even at the lowest commercial dose, and could be useful markers of CNS cholinergic activities in the future research.",
+   "pub_types": [
+    "Journal Article"
+   ],
+   "indexed_design": null,
+   "retracted": false,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1093/sleep/22.4.515",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Transdermal Scopolamine Alters Phasic REM Activity in Normal Young Adults",
+    "year": 1999,
+    "journal": "Sleep",
+    "retracted": false
+   }
+  },
+  {
+   "kind": "web",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/233155/",
+   "title": "Scopolamine-induced muscarinic supersensitivity in normal man: changes in sleep - PubMed",
+   "snippet": "In addition, total sleep time and sleep efficiency were reduced, and sleep latency was increased. ",
+   "found_by": "against",
+   "id": "S6",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "published": "",
+   "via": "could not open (page has almost no text (it may need JavaScript))"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5041631/",
+   "title": "Observations on Some of the New Hypnotics",
+   "snippet": "In giving hyoscyamine you must select your cases.\n\n",
+   "found_by": "for",
+   "id": "S7",
+   "site": "ncbi.nlm.nih.gov",
+   "round": 1,
+   "published": "",
+   "via": "could not open (the site's robots.txt asks automated tools not to fetch this page)"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.semanticscholar.org/paper/The-effects-of-transdermal-scopolamine-on-autonomic-Alihanka-Lahdenper%C3%A4/515c60aecfed4695d0781f4c00bc8bfb6c823827",
+   "title": "The effects of transdermal scopolamine on autonomic nervous activity during sleep.",
+   "snippet": "The double-blind, randomized, crossover study was carried out in six healthy male volunteers by applying 1.5 mg scopolamine-TTS or placebo patch on th...",
+   "found_by": "against",
+   "id": "S8",
+   "site": "semanticscholar.org",
+   "round": 1,
+   "published": "",
+   "retracted": false,
+   "year": 1994,
+   "doi": "https://doi.org/10.1007/BF00196106",
+   "authors": [
+    "J Alihanka",
+    "A Lahdenper\u00e4",
+    "T Kaila"
+   ],
+   "venue": "European journal of clinical pharmacology",
+   "kind_note": "abstract only",
+   "via": "abstract via OpenAlex (page: page has almost no text (it may need JavaScript))",
+   "doi_check": {
+    "doi": "10.1007/BF00196106",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "The effects of transdermal scopolamine on autonomic nervous activity during sleep",
+    "year": 1994,
+    "journal": "European Journal of Clinical Pharmacology",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Treatment of depression.",
+   "year": 1994,
+   "doi": "https://doi.org/10.1177/089198879400700102",
+   "pmid": "7857505",
+   "pmcid": "",
+   "venue": "Journal of geriatric psychiatry and neurology",
+   "authors": [
+    "T R Payk"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/7857505/",
+   "oa_url": "",
+   "abstract": "Depressions are the most common psychiatric diseases. For treatment, plant extracts have been used for thousands of years: examples are extracts from the (sleeping) poppy (opium), deadly nightshade (Atropa belladonna), Indian hemp (hashish), henbane (hyoscyamine), thorn apple (scopolamine), and St. John's wort (hypericum oil). In addition, psychotherapeutic measures, like playing music, dancing, playing theatre, and also the temple sleep, were used. In the 19th century, the introduction of brome (1826), codeine (1832), chloral hydrate (1869), and paraldehyde (1882), as well as the barbiturates (at the turn of the century) introduced significant improvements in pharmacotherapy. The modern thymoleptica therapy started in 1957 with the introduction of imipramine. Now about 40 active antidepressants are marketed. New drug developments should be characterized mainly by an improvement in tolerance.",
+   "pub_types": [
+    "Historical Article",
+    "Journal Article"
+   ],
+   "indexed_design": null,
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S9",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1177/089198879400700102",
+    "exists": true,
+    "title_match": false,
+    "crossref_title": "A Case of Organic Mania Associated with Open Heart Surgery",
+    "year": 1994,
+    "journal": "Journal of Geriatric Psychiatry and Neurology",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Two\u2010step epoxidation of hyoscyamine to scopolamine is catalyzed by bifunctional hyoscyamine 6\u03b2\u2010hydroxylase",
+   "year": 1993,
+   "doi": "https://doi.org/10.1016/0014-5793(93)80187-y",
+   "cites": 135,
+   "type": "journal-article",
+   "venue": "FEBS Letters",
+   "authors": [
+    "Takashi Hashimoto",
+    "Jun Matsuda",
+    "Yasuyuki Yamada"
+   ],
+   "url": "https://doi.org/10.1016/0014-5793(93)80187-y",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "In several solanaceous plants, hyoscyamine is first hydroxylated at the 6\u03b2\u2010position, and then epoxidized to scopolamine. We expressed hyoscyamine 6\u03b2\u2010hydroxylase (H6H) in Escherichia coli as a fusion protein with maltose\u2010binding protein. The crude cell extract from the bacterium that expressed the soluble fusion protein showed a strong hydroxylase activity and a weak epoxidase activity. When 100 \u03bcM of hyoscyamine was fed to the recombinant bacterium, the alkaloid was first converted to 6\u03b2\u2010hydroxyhyoscyamine, and then to scopolamine, which was almost the only alkaloid found in the culture after one week. Therefore, H6H catalyzes two consecutive reactions that oxidize hyoscyamine to scopolamine.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S10",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1016/0014-5793(93)80187-y",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Two\u2010step epoxidation of hyoscyamine to scopolamine is catalyzed by bifunctional hyoscyamine 6\u03b2\u2010hydroxylase",
+    "year": 1993,
+    "journal": "FEBS Letters",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Systemic administration of arecoline reduces ethanol-induced sleeping through activation of central muscarinic receptor in mice.",
+   "year": 2010,
+   "doi": "https://doi.org/10.1111/j.1530-0277.2009.01076.x",
+   "pmid": "19860797",
+   "pmcid": "",
+   "venue": "Alcoholism, clinical and experimental research",
+   "authors": [
+    "Yan-Ping Sun",
+    "Qing Liu",
+    "Juan Luo"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/19860797/",
+   "oa_url": "",
+   "abstract": "Epidemiological evidence of co-use of alcohol and areca nuts suggests a potential central interaction between arecoline, a major alkaloid of areca and a muscarinic receptor agonist, and ethanol. Moreover, the central cholinergic system plays an important role in the depressant action of ethanol and barbiturates. The purpose of this study was to investigate the effects of arecoline on pentobarbital- and ethanol-induced hypnosis in mice. Male ICR mice were tested for locomotor activity following acute systemic administration of ethanol alone, arecoline alone, or ethanol plus arecoline. For the loss of the righting reflex (LORR) induced by pentobarbital and ethanol, sleep latency and sleeping duration were evaluated in mice treated with arecoline alone or the combination of arecoline and scopolamine or methscopolamine. Ethanol (1.0 to 3.0 g/kg, i.p.) reduced locomotor activity significantly and a declining trend was observed after treatment with arecoline (0.25 to 1.0 mg/kg, i.p.), but there were no synergistic effects of ethanol and arecoline on locomotor activity. The experiments on LORR demonstrated that arecoline (0.125 to 1.0 mg/kg, s.c.) shortened the duration of sleeping induced by ethanol (4.0 g/kg, i.p.), but not pentobarbital (45 mg/kg, i.p.). In addition, alterations of sleep latency were not obvious in both pentobarbital- and ethanol-induced LORR. Statistical analyses revealed that scopolamine (centrally acting), but not methscopolamine (peripherally acting), could antagonize the effect of arecoline on the duration of ethanol-induced LORR in mice. These results suggest that central muscarinic receptor is a pharmacological target for the action of arecoline to modulate ethanol-induced hypnosis.",
+   "pub_types": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "indexed_design": null,
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S11",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1111/j.1530-0277.2009.01076.x",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Systemic Administration of Arecoline Reduces Ethanol\u2010Induced Sleeping Through Activation of Central Muscarinic Receptor in Mice",
+    "year": 2009,
+    "journal": "Alcoholism: Clinical and Experimental Research",
+    "retracted": false
+   }
+  },
+  {
+   "title": "ChemInform Abstract: Chirality of Natural Products: Hyoscyamine and Scopolamine",
+   "year": 2001,
+   "doi": "https://doi.org/10.1002/chin.200106245",
+   "cites": 0,
+   "type": "journal-article",
+   "venue": "ChemInform",
+   "authors": [
+    "Isao Kitagawa",
+    "Takashi Ishizu",
+    "Kazuyoshi Ohashi"
+   ],
+   "url": "https://doi.org/10.1002/chin.200106245",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Abstract ChemInform is a weekly Abstracting Service, delivering concise information at a glance that was extracted from about 100 leading journals. To access a ChemInform Abstract of an article which was published elsewhere, please select a \u201cFull Text\u201d option. The original article is trackable via the \u201cReferences\u201d option.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S12",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1002/chin.200106245",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "ChemInform Abstract: Chirality of Natural Products: Hyoscyamine and Scopolamine",
+    "year": 2001,
+    "journal": "ChemInform",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Cholinergic modulation of responses to glutamate in the thalamic reticular nucleus of the anesthetized rat.",
+   "year": 1991,
+   "doi": "https://doi.org/10.1016/0006-8993(91)90114-b",
+   "pmid": "1684131",
+   "pmcid": "",
+   "venue": "Brain research",
+   "authors": [
+    "G A Marks",
+    "H P Roffwarg"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/1684131/",
+   "oa_url": "",
+   "abstract": "Neurons in the thalamic reticular nucleus (TRN) of the chloral hydrate-anesthetized rat were studied with extracellular recording and microiontophoretic application of cholinergic agents. In most cases (63%), the ejection of the agonist, carbachol, had no observable effect on spontaneous activity, and in an additional 33% of cases was observed to inhibit discharge rate. Carbachol ejections with identical current and duration parameters proved capable of antagonizing the uniformly facilitatory responses produced by glutamate ejection in these same cells. The muscarinic nature of cholinergic effects was documented by scopolamine's specific antagonism of the responses. The muscarinic antagonists, pirenzepine and AF-DX-116, both diminished the effects of carbachol. Application of muscarinic agonists, such as McN-A-343 and oxotremorine-M, yielded qualitatively the same results as carbachol, though, with current as a criterion, oxotremorine-M was slightly more and McN-A-343 much less potent than carbachol. The functional implications of cholinergic modulation of the facilitatory inputs to TRN are discussed, with particular emphasis on the role of acetylcholine and the TRN in the sleep/wake-related activity of thalamic neurons.",
+   "pub_types": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ],
+   "indexed_design": null,
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S13",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1016/0006-8993(91)90114-b",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Cholinergic modulation of responses to glutamate in the thalamic reticular nucleus of the anesthetized rat",
+    "year": 1991,
+    "journal": "Brain Research",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Liquid Chromatographic Determination of Scopolamine, Hyoscyamine, and Phenobarbital in Tablets",
+   "year": 1997,
+   "doi": "https://doi.org/10.1093/jaoac/80.2.331",
+   "cites": 5,
+   "type": "journal-article",
+   "venue": "Journal of AOAC INTERNATIONAL",
+   "authors": [
+    "Susan Ting"
+   ],
+   "url": "https://doi.org/10.1093/jaoac/80.2.331",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Abstract A liquid chromatographic method using a reversed- phase C18 column and octanesulfonic acid sodium salt-methanol as the mobile phase was developed for the simultaneous determination of phenobarbi- tal, scopolamine, and hyoscyamine in tablets. The mixture of the 3 drugs was resolved in &amp;lt;8 min. Detector responses were linear for 10 \u03bcL injections of the following: scopolamine hydrobromide, 8.25-206.3 \u03bcg/mL; hyoscyamine sulfate, 15.01-750.76 \u03bcg/mL; and phenobarbital, 250-751 \u03bcg/mL. Recoveries from tablets were 100.8% for scopolamine hydrobromide, 100.1% for hyoscyamine sulfate, and 100.3% for phenobarbital. Replicate injections of scopolamine hydrobromide, hyoscyamine sulfate, and phenobarbital gave an overall relative standard deviation of &amp;lt;1.0% (n = 10). The method detected as little as 3.3 ng scopolamine hydrobromide.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S14",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1093/jaoac/80.2.331",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Liquid Chromatographic Determination of Scopolamine, Hyoscyamine, and Phenobarbital in Tablets",
+    "year": 1997,
+    "journal": "Journal of AOAC INTERNATIONAL",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Some aspects of activity profile of sodium lawsonate in mice and rats.",
+   "year": 1986,
+   "doi": "",
+   "pmid": "3800512",
+   "pmcid": "",
+   "venue": "Archives internationales de pharmacodynamie et de therapie",
+   "authors": [
+    "V V Kelkar",
+    "V R Dhumal",
+    "V H Bhavsar"
+   ],
+   "url": "https://pubmed.ncbi.nlm.nih.gov/3800512/",
+   "oa_url": "",
+   "abstract": "Sodium lawsonate (SL: derivative of lawsone, hydroxy-1,4-naphthaquinone) was studied for its activity profile in mice and rats, with emphasis on actions on the central nervous system. The drug produced a cataleptic state, hypothermia and loss of active avoidance behaviour, but it did not augment barbiturate sleep. The catalepsy was prevented by hyoscine (mice) or by sodium salicylate (rats). SL did not affect apomorphine-sterotypy (a dopamine-mediated behaviour) but blocked the lithium-induced head twitches (a serotonin-mediated behavioural response). SL did not produce excitation, analgesia or exhibit anti-MES activity. All actions of SL were rapid in onset and brief in duration. In view of effective dose range (40-80 mg/kg, i.p.) and MLD 50 values (76 mg/kg, i.p., in mice; 122 mg/kg, i.p., in rats), safety index of SL appears to be low.",
+   "pub_types": [
+    "Journal Article"
+   ],
+   "indexed_design": null,
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S15",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 1,
+   "via": "abstract (PubMed)"
+  },
+  {
+   "title": "Determination of Hyoscyamine and Scopolamine in Datura innoxia Plants by High Performance Liquid Chromatography",
+   "year": 1986,
+   "doi": "https://doi.org/10.1515/znc-1986-0404",
+   "cites": 26,
+   "type": "journal-article",
+   "venue": "Zeitschrift f\u00fcr Naturforschung C",
+   "authors": [
+    "Karin-Heide Plank",
+    "Karl G. Wagner"
+   ],
+   "url": "https://doi.org/10.1515/znc-1986-0404",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "For the determination of the hyoscyamine-scopolamine content in small quantities of fresh plant tissue an HP LC assay was developed; with a sensitivity of about 20 ng alkaloid per run. Analysis of the different organs of Datura innoxia plants are in accord with the concept that hyoscyamine is synthesized in the roots, whereas transformation to scopolamine starts in these organs and proceeds in the aerial parts of the plant.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S16",
+   "site": "doi.org",
+   "round": 1,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1515/znc-1986-0404",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Determination of Hyoscyamine and Scopolamine in Datura innoxia Plants by High Performance Liquid Chromatography",
+    "year": 1986,
+    "journal": "Zeitschrift f\u00fcr Naturforschung C",
+    "retracted": false
+   }
+  },
+  {
+   "kind": "web",
+   "url": "https://jhanley.biostat.mcgill.ca/bios601/Mean-Quantile/First.t.test.pdf",
+   "title": "The first t-test",
+   "snippet": "As an instance of the kind of use which may be made of the tables, I take the following figures from a table by A. R. Cushny and A. R. Peebles in the ...",
+   "found_by": "for",
+   "id": "S17",
+   "site": "jhanley.biostat.mcgill.ca",
+   "round": 2,
+   "published": "",
+   "via": "live"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.henriettes-herb.com/eclectic/felter/hyoscyamus.html",
+   "title": "Hyoscyamus.",
+   "snippet": "Hyoscyamine is more hypnotic and less deliriant than atropine, but this is probably due to the presence of hyoscine in commercial hyoscyamine.\n\n",
+   "found_by": "against",
+   "id": "S18",
+   "site": "henriettes-herb.com",
+   "round": 2,
+   "published": "",
+   "via": "saved copy (saved copy (live, fetched 2026-12-02 17:32), fetched 2026-12-02 17:32)"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9095152/",
+   "title": "Abstracts and Gleanings.",
+   "snippet": "Sleep usually follows, which continues\nfrom one to five hours, if the dose is given in daytime and the\n\nThis amount, administered at night,\nwould be f...",
+   "found_by": "for",
+   "id": "S19",
+   "site": "ncbi.nlm.nih.gov",
+   "round": 2,
+   "published": "",
+   "retracted": false,
+   "year": 1886,
+   "doi": "",
+   "authors": [],
+   "venue": "PubMed Central",
+   "kind_note": "abstract only",
+   "via": "abstract via OpenAlex (page: the site's robots.txt asks automated tools not to fetch this page)"
+  },
+  {
+   "kind": "web",
+   "url": "https://www.sciencedirect.com/topics/neuroscience/hyoscyamine",
+   "title": "Hyoscyamine - an overview",
+   "snippet": "# Hyoscyamine\n## Drugs affecting the parasympathetic system\n### Atropine (Figure 7.5a)\nChemically, atropine consists of a racemic mixture of (+)- and ...",
+   "found_by": "against",
+   "id": "S20",
+   "site": "sciencedirect.com",
+   "round": 2,
+   "published": "",
+   "via": "could not open (HTTP 403)"
+  },
+  {
+   "kind": "web",
+   "url": "https://academic.oup.com/sleep/article-abstract/22/4/515/2726029",
+   "title": "Transdermal scopolamine alters phasic REM activity in normal young adults.",
+   "snippet": "Nevertheless, its effects on sleep physiology are not known, despite the well-known fact that the administration of scopolamine as an injection or an ...",
+   "found_by": "both",
+   "id": "S21",
+   "site": "academic.oup.com",
+   "round": 2,
+   "published": "",
+   "retracted": false,
+   "year": 1999,
+   "doi": "https://doi.org/10.1093/sleep/22.4.515",
+   "authors": [
+    "E J Kim",
+    "D U Jeong"
+   ],
+   "venue": "Sleep",
+   "kind_note": "abstract only",
+   "via": "abstract via OpenAlex (page: HTTP 403)",
+   "doi_check": {
+    "doi": "10.1093/sleep/22.4.515",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Transdermal Scopolamine Alters Phasic REM Activity in Normal Young Adults",
+    "year": 1999,
+    "journal": "Sleep",
+    "retracted": false
+   }
+  },
+  {
+   "kind": "paper",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/9741655/",
+   "title": "Comparative effects of hyoscine butylbromide and atropine sulphate on sleep architecture in healthy human volunteers.",
+   "snippet": "Atropine sulphate (0.4 mg) and HBB (10 mg) were given intravenously to ten adult healthy male volunteers before sleep onset.  ",
+   "found_by": "against",
+   "id": "S22",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 2,
+   "year": 1998,
+   "doi": "",
+   "pmid": "9741655",
+   "pmcid": "",
+   "venue": "Indian journal of physiology and pharmacology",
+   "authors": [
+    "G P Rauniar",
+    "B Gitanjali",
+    "C Shashindran"
+   ],
+   "oa_url": "",
+   "abstract": "The changes in sleep architecture, heart rate and respiratory rate to hyoscine butylbromide (HBB), a peripherally acting anticholinergic was studied. These effects were compared with that of atropine sulphate, a drug known to cross the blood brain barrier. The study followed a single blind cross over design with a one week washout period. Atropine sulphate (0.4 mg) and HBB (10 mg) were given intravenously to ten adult healthy male volunteers before sleep onset. Normal saline was used as control. All night sleep polysomnography was done with the standard montage for sleep staging. Respiration and airflow were also monitored. Rapid eye movement (REM) latency was significantly increased with both the drugs whereas the duration of REM sleep was decreased only with atropine. Slow wave sleep (SWS) was also increased significantly by atropine. There was no change in heart rate, or respiratory rate during any of the sleep stages. HBB affects the initiation of REM sleep whereas atropine affects both its initiation and maintenance.",
+   "pub_types": [
+    "Clinical Trial",
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ],
+   "indexed_design": "randomised experiment",
+   "retracted": false,
+   "via": "abstract (PubMed)"
+  },
+  {
+   "kind": "paper",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/7995316/",
+   "title": "The effects of transdermal scopolamine on autonomic nervous activity during sleep.",
+   "snippet": "**Scopolamine did not decrease the time the subjects desired to sleep** (516 min after TTS, 511 min after placebo) or the number of body movements of ...",
+   "found_by": "for",
+   "id": "S23",
+   "site": "pubmed.ncbi.nlm.nih.gov",
+   "round": 2,
+   "year": 1994,
+   "doi": "https://doi.org/10.1007/BF00196106",
+   "pmid": "7995316",
+   "pmcid": "",
+   "venue": "European journal of clinical pharmacology",
+   "authors": [
+    "J Alihanka",
+    "A Lahdenper\u00e4",
+    "T Kaila"
+   ],
+   "oa_url": "",
+   "abstract": "We studied the effect of transdermally applied scopolamine (scopolamine-TTS) on autonomic nervous activity during sleep. The double-blind, randomized, crossover study was carried out in six healthy male volunteers by applying 1.5 mg scopolamine-TTS or placebo patch on the retroauricular skin and by monitoring heart rate, cardiac ballistogram, respiration and body movements by using electrocardiogram and static charge sensitive bed. Scopolamine did not decrease the time the subjects desired to sleep (516 min after TTS, 511 min after placebo) or the number of body movements of 3-5 s duration the subjects spontaneously performed during sleep (47 after TTS, 58 after placebo). No adverse effects of scopolamine were reported spontaneously. Scopolamine-TTS slowed the mean heart rate during quiet sleep from 53.2 to 44.9 beats.min-1, and increased the duration of bradycardia in response to body movements (MIB-reflex) from 12.5 to 14.7 s with a significant difference between scopolamine and placebo effects. The bradycardias were not associated with disturbances in cardiorespiratory or central nervous system functions. The cardiac vagomimetic action of scopolamine-TTS could be explained by low plasma drug concentrations (175 pg/ml) primarily blocking only neuronal inhibitory prejunctional muscarinic receptors which regulate acetylcholine release from the autonomic ganglia and parasympathetic nerve-endings. Because of the central role of acetylcholine in the physiological regulation of sleep, the effect of scopolamine-TTS on sleep merits further investigations.",
+   "pub_types": [
+    "Clinical Trial",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ],
+   "indexed_design": "randomised experiment",
+   "retracted": false,
+   "via": "abstract (PubMed)",
+   "doi_check": {
+    "doi": "10.1007/BF00196106",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "The effects of transdermal scopolamine on autonomic nervous activity during sleep",
+    "year": 1994,
+    "journal": "European Journal of Clinical Pharmacology",
+    "retracted": false
+   }
+  },
+  {
+   "kind": "web",
+   "url": "https://ijpp.com/IJPP%20archives/1998_42_3/395-400.pdf",
+   "title": "COMPARATIVE EFFECTS OF HYOSCINE ...",
+   "snippet": "There was no difference in the\n\nTST and the SPT between the two drug\n\nlatency (elapsed time from sleep onset to\n\nthe\n\nfirst\n\nepoch was\n\nof sleep)\n\nREM...",
+   "found_by": "against",
+   "id": "S24",
+   "site": "ijpp.com",
+   "round": 2,
+   "published": "",
+   "via": "live"
+  },
+  {
+   "title": "The selectivity of the (\u2212)\u2010and (+)\u2010forms of hyoscine methiodide and of hyoscyamine camphorsulphonate for muscarinic (M<sub>2</sub>) receptors",
+   "year": 1986,
+   "doi": "https://doi.org/10.1111/j.1476-5381.1986.tb10278.x",
+   "cites": 5,
+   "type": "journal-article",
+   "venue": "British Journal of Pharmacology",
+   "authors": [
+    "R.B. Barlow",
+    "Sally Dawson"
+   ],
+   "url": "https://doi.org/10.1111/j.1476-5381.1986.tb10278.x",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "The affinities of (\u2212)\u2010S\u2010hyoscyamine (+)\u2010camphorsulphonate, (+)\u2010R\u2010hyoscyamine (\u2212)\u2010camphorsulphonate, (\u2212)\u2010S\u2010hyoscine methiodide and (+)\u2010R\u2010hyoscine methiodide for muscarinic acetylcholine receptors in guinea\u2010pig atria and ileum at 30\u00b0C and in ileum at 37\u00b0C have been measured in dose\u2010ratio experiments. The agonists were carbachol, arecaidine propargyl ester (APE) and ethoxyethyl trimethylammonium iodide (EOE). The effects produced by the agonists confirmed that, relative to carbachol, arecaidine propargyl ester is more active on atria than on ileum whereas ethoxyethyl trimethylammonium iodide is more active on ileum than on atria. There was no striking difference between estimates of affinity based on the effects of agonists on atrial size and the effects on atrial rate nor was there any striking difference between the affinities measured with the different agonists. With the isomers of hyoscyamine there was no striking difference between the affinity for receptors in atria and those in ileum, which is consistent with the low selectivity reported for atropine (racemic hyoscyamine). (\u2212)\u2010S\u2010Hyoscine methiodide had greater affinity for muscarinic receptors in ileum than for those in atria, though the difference is smaller than has been previously observed. (+)\u2010R\u2010Hyoscine methiodide had no detectable selectivity. The phenomenon of selectivity cannot be wholly ascribed to differences in physicochemical properties of the antagonists: the three\u2010dimensional structures with which the antagonists interact cannot be identical.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S25",
+   "site": "doi.org",
+   "round": 2,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1111/j.1476-5381.1986.tb10278.x",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "The selectivity of the (\u2212)\u2010and (+)\u2010forms of hyoscine methiodide and of hyoscyamine camphorsulphonate for muscarinic (M<sub>2</sub>) receptors",
+    "year": 1986,
+    "journal": "British Journal of Pharmacology",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Colorimetric and Gas-Liquid Chromatographic Determination of Atropine-Hyoscyamine and Hyoscine (Scopolamine) in Solanaceous Plants",
+   "year": 1975,
+   "doi": "https://doi.org/10.1093/jaoac/58.5.884",
+   "cites": 1,
+   "type": "journal-article",
+   "venue": "Journal of AOAC INTERNATIONAL",
+   "authors": [
+    "Mohamed S Karawya",
+    "Samia M Abdel-Wahab",
+    "Mohamed S Hifnawy"
+   ],
+   "url": "https://doi.org/10.1093/jaoac/58.5.884",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "Abstract Two colorimetric micromethods are described for the determination of atropine-hyoscyamine and hyoscine (scopolamine), using p-dimethylaminobenzaldehyde and citric acid-acetic anhydride as the color reagents. These methods are sensitive to 60-1200 and 10-360 \u03bcg alkaloid/10 ml. The colorimetric methods were also successfully applied after a preliminary thin layer chromatographic separation of the alkaloids. A gasliquid chromatographic procedure was also developed, which yielded comparable results with the colorimetric methods.",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S26",
+   "site": "doi.org",
+   "round": 2,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1093/jaoac/58.5.884",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Colorimetric and Gas-Liquid Chromatographic Determination of Atropine-Hyoscyamine and Hyoscine (Scopolamine) in Solanaceous Plants",
+    "year": 1975,
+    "journal": "Journal of AOAC INTERNATIONAL",
+    "retracted": false
+   }
+  },
+  {
+   "title": "Carnitine Optical Isomers\u2019 Action on the Epinephrine Stress Induced in the Isolated Perfused Rabbit Heart",
+   "year": 2008,
+   "doi": "https://doi.org/10.1159/000137518",
+   "cites": 1,
+   "type": "journal-article",
+   "venue": "Pharmacology",
+   "authors": [
+    "Ottorino Fanelli",
+    "Francesco Tenuta"
+   ],
+   "url": "https://doi.org/10.1159/000137518",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "A cardiac stress was performed in the isolated perfused rabbit heart by means of four injections of 0.5 \u00b5g epinephrine in the coronary vessels. The endogenous (\u2013)carnitine/acetyl(\u2013)carnitine ratio was also determined. The two exogenous optical isomers of carnitine possess a different pharmacological behavior on the epinephrine-induced stress. Exogenous (\u2013)carnitine reduces the epinephrine stimulating effect whereas exogenous (+)carnitine increases it, including coronary flow. Furthermore, the endogenous (\u2013)carnitine/acetyl(\u2013)carnitine ratio decreases significantly by ssthe stress. Exogenous (\u2013)carnitine restores this ratio to the normal value, whereas exogenous (+)carnitine does not. It is concluded that carnitine might represent an important natural way for organism safeguard in the epinephrine stress as occurs in various emotional states. In this respect the importance of exogenous (\u2013)carnitine as a therapeutic means remains to be investigated",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S27",
+   "site": "doi.org",
+   "round": 2,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1159/000137518",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "Carnitine Optical Isomers\u2019 Action on the Epinephrine Stress Induced in the Isolated Perfused Rabbit Heart",
+    "year": 2008,
+    "journal": "Pharmacology",
+    "retracted": false
+   }
+  },
+  {
+   "title": "ON THE ACTION OF SUBSTANCES OF THE DIGITALIS SERIES ON THE CIRCULATION IN MAMMALS",
+   "year": 1897,
+   "doi": "https://doi.org/10.1084/jem.2.3.233",
+   "cites": 41,
+   "type": "journal-article",
+   "venue": "Journal of Experimental Medicine",
+   "authors": [
+    "Arthur R. Cushny"
+   ],
+   "url": "https://doi.org/10.1084/jem.2.3.233",
+   "oa_url": "",
+   "index": "Crossref",
+   "abstract": "In summing up the contents of the preceding pages it may be stated that the action of digitalis has been divided into two stages according to the changes evinced by the ventricles under its influence; of these the first is characterized by marked inhibitory action together with modification of the cardiac muscle, while in the second the inhibitory action is less marked and the muscular action becomes the more prominent feature. The inhibitory action is due to direct stimulation by this series of the pneumogastric centrally in the medulla oblongata and peripherally in the heart. The extent to which the inhibitory mechanism is stimulated varies in different animals and with different members of the digitalis series. The muscular action of small quantities betrays itself in a tendency to increase the extent of the contraction, while in some cases the degree of relaxation reached in diastole is also lessened by it. In larger quantities the series increases the irritability of the cardiac muscle very considerably, and the spontaneous rhythm of the ventricles therefore becomes developed. Through the interaction of these two factors in the first stage the rhythm of the whole heart is slowed, the contraction of the ventricle is more complete, and the diastolic relaxation is generally increased, although it may be unchanged or lessened. The systolic pressure is increased and the fall from maximum to minimum pressure is slower than normal owing to the increased completeness and longer duration of systole (Rolleston). The auricles generally contract with less force and may relax more completely than normally. Sometimes, however, their contractions also are more complete than before the injection of the drug. This latter condition generally precedes the diminution of the force of the auricular contraction. This variation of the effects of digitalis in the auricle explains the changes in intra-auricular pressure noted by Kaufmann. The contraction volume of the ventricles is always much increased, and the output per unit of time is generally augmented, and this together with the contraction of the peripheral arterioles causes an increase in the tension in the systemic circulation, an acceleration of the circulation, and possibly a temporary increase in the pressure in the great veins and in the auricle and ventricle in diastole (Kaufmann). The pressure in the pulmonary artery is practically unaffected by some members of the series, while by others it is considerably increased. This difference in the reaction of the pulmonary circulation is due to the varying extent to which these drugs act on the peripheral arteries and not to any difference in their action on the two sides of the heart. If the inhibitory action be very strongly marked the slowing of the heart may be extreme, the ventricles assuming their own spontaneous rhythm and all connection with the auricles being lost. While the contraction volume of the ventricle is still greater than normal, their out",
+   "retracted": false,
+   "kind": "paper",
+   "found_by": "scholar",
+   "id": "S28",
+   "site": "doi.org",
+   "round": 2,
+   "via": "abstract (Crossref)",
+   "doi_check": {
+    "doi": "10.1084/jem.2.3.233",
+    "exists": true,
+    "title_match": true,
+    "crossref_title": "ON THE ACTION OF SUBSTANCES OF THE DIGITALIS SERIES ON THE CIRCULATION IN MAMMALS",
+    "year": 1897,
+    "journal": "Journal of Experimental Medicine",
+    "retracted": false
+   }
+  }
+ ],
+ "evidence": [
+  {
+   "source": "S1",
+   "included": false,
+   "why": "could not read the source",
+   "checks": {}
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "A general chemistry/pharmacology comparison webpage contrasting hyoscine (scopolamine) and hyoscyamine on names, structure, and adverse effects; it reports no sleep outcome, no total sleep time data, and no controlled trial.",
+   "quote": "Hyoscine is only a selective receptor blocker and will not affect all receptors.",
+   "study_type": "expert opinion, news or blog",
+   "sample_size": null,
+   "year": 2014,
+   "numeric_claim": null,
+   "limitations": "Non-scientific encyclopedic web article; no citations to primary studies; no sleep outcomes measured; contains inaccurate chemical formulas.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "no",
+   "rob_attrition_reported": "no",
+   "rob_preregistered": "no",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S2",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "not a study"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "no",
+     "attrition_reported": "no",
+     "preregistered": "no",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Encyclopedia overview of hyoscine (scopolamine) covering uses, adverse effects, pharmacology, history and research. It reports no comparison of total sleep time between hyoscine and hyoscyamine, and no sleep outcome data from polysomnography, actigraphy or diary.",
+   "quote": "Hyoscine is in the antimuscarinic family of medications and works by blocking some of the effects of acetylcholine within the nervous system.",
+   "study_type": "expert opinion, news or blog",
+   "sample_size": null,
+   "year": 2022,
+   "numeric_claim": null,
+   "limitations": "Encyclopedia entry compiled from secondary sources; no primary trial data; does not address total sleep time or hyoscyamine comparison.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S3",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "not a study"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "source": "S4",
+   "included": false,
+   "why": "could not read the source",
+   "checks": {}
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Study of transdermal scopolamine (1.5 mg patch) in eight healthy young men found no differences in tonic REM measures and suppressed phasic REM activity versus placebo; it does not compare hyoscine with hyoscyamine and does not report total sleep time.",
+   "quote": "We found no differences in tonic REM sleep measures such as REM duration and REM latency, but phasic REM sleep measures such as total REM activity (p < 0.05) and total REM density (p < 0.05) were significantly suppressed by the transdermal scopolamine",
+   "study_type": "randomised experiment",
+   "sample_size": 8,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Very small sample (n=8 young healthy men); no hyoscyamine arm; total sleep time not reported as an outcome in the abstract.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "yes",
+   "rob_blinded": "yes",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S5",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "yes",
+     "blinded": "yes",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "source": "S6",
+   "included": false,
+   "why": "could not read the source",
+   "checks": {}
+  },
+  {
+   "source": "S7",
+   "included": false,
+   "why": "could not read the source",
+   "checks": {}
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "In six healthy male volunteers, transdermal scopolamine (1.5 mg patch) did not decrease subjective desired sleep time compared with placebo (516 vs 511 min), and no comparison with hyoscyamine was made.",
+   "quote": "Scopolamine did not decrease the time the subjects desired to sleep (516 min after TTS, 511 min after placebo) or the number of body movements of 3-5 s duration the subjects spontaneously performed during sleep (47 after TTS, 58 after placebo).",
+   "study_type": "randomised experiment",
+   "sample_size": 6,
+   "year": null,
+   "numeric_claim": "Desired sleep time 516 min after scopolamine-TTS vs 511 min after placebo",
+   "limitations": "Very small sample (n=6 male volunteers); outcome is subjective desired sleep time rather than polysomnographic total sleep time; no hyoscyamine arm, so the comparison in H1 cannot be tested.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Total sleep time (desired sleep time) after scopolamine-TTS vs placebo; source reports no effect size with a confidence interval, and does not compare hyoscine with hyoscyamine",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "yes",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S8",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "objective outcome: no"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "yes",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E1",
+   "effect_pass": true,
+   "trace": {
+    "verdict": "Blocked at page 1",
+    "bucket": "unseen",
+    "pages": [
+     "semanticscholar.org"
+    ],
+    "trail_id": "20261202-181955-cf6a"
+   },
+   "weight_note": "statistic not traced to an original",
+   "stance_second": "neutral",
+   "study": "E1",
+   "set": "validation"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Historical review of plant extracts and drugs used to treat depression; mentions henbane (hyoscyamine) and thorn apple (scopolamine) only in passing as historical remedies. No sleep outcome, no comparison of hyoscine versus hyoscyamine, no trial data.",
+   "quote": "For treatment, plant extracts have been used for thousands of years: examples are extracts from the (sleeping) poppy (opium), deadly nightshade (Atropa belladonna), Indian hemp (hashish), henbane (hyoscyamine), thorn apple (scopolamine), and St. John's wort (hypericum oil).",
+   "study_type": "expert opinion, news or blog",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Historical narrative overview; no original data, no human sleep measurements, no controlled comparison.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S9",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "DOI does not exist or doesn't match the title",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "not a study"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is a biochemistry study of an enzyme (hyoscyamine 6\u03b2-hydroxylase) converting hyoscyamine to scopolamine in engineered E. coli; it does not involve humans, sleep, or any clinical outcome.",
+   "quote": "Therefore, H6H catalyzes two consecutive reactions that oxidize hyoscyamine to scopolamine.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Bacterial enzyme study; no human participants or sleep outcomes.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S10",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is a mouse study of arecoline reducing ethanol-induced loss of righting reflex duration; it does not compare hyoscine with hyoscyamine or measure human total sleep time.",
+   "quote": "Systemic administration of arecoline reduces ethanol-induced sleeping through activation of central muscarinic receptor in mice.",
+   "study_type": "randomised experiment",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Animal study (male ICR mice); outcome is loss of righting reflex, not human total sleep time; no hyoscine or hyoscyamine arms.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "yes",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S11",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "yes",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is a ChemInform abstract about the chirality of hyoscyamine and scopolamine (natural product chemistry). It reports no human sleep data, no comparison of hyoscine versus hyoscyamine on total sleep time, and no placebo comparison.",
+   "quote": "ChemInform Abstract: Chirality of Natural Products: Hyoscyamine and Scopolamine.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Abstract only, chemistry-focused; no clinical outcome data. Hyoscine is scopolamine, so the source concerns stereochemistry rather than sleep.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S12",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Animal electrophysiology study in anesthetised rats on cholinergic modulation of thalamic reticular neurons; does not involve humans, hyoscine, hyoscyamine, or total sleep time.",
+   "quote": "Neurons in the thalamic reticular nucleus (TRN) of the chloral hydrate-anesthetized rat were studied with extracellular recording and microiontophoretic application of cholinergic agents.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Animal study under chloral hydrate anesthesia; no human sleep outcomes.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S13",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is an analytical chemistry paper describing a liquid chromatography method for measuring scopolamine, hyoscyamine, and phenobarbital in tablets. It does not study human sleep or compare drug effects on sleep time.",
+   "quote": "A liquid chromatographic method using a reversed- phase C18 column and octanesulfonic acid sodium salt-methanol as the mobile phase was developed for the simultaneous determination of phenobarbi- tal, scopolamine, and hyoscyamine in tablets.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Analytical method validation only; no human participants or sleep outcomes.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S14",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is a preclinical study of sodium lawsonate in mice and rats; it does not compare hyoscine with hyoscyamine on sleep time in humans. Hyoscine is mentioned only as a agent that prevented catalepsy in mice.",
+   "quote": "The catalepsy was prevented by hyoscine (mice) or by sodium salicylate (rats).",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Animal study (mice and rats); no human participants; no sleep outcome for hyoscine or hyoscyamine.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S15",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is an analytical chemistry paper describing an HPLC method for measuring hyoscyamine and scopolamine in Datura innoxia plant tissue; it reports no human sleep outcomes.",
+   "quote": "For the determination of the hyoscyamine-scopolamine content in small quantities of fresh plant tissue an HP LC assay was developed; with a sensitivity of about 20 ng alkaloid per run.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Plant analytical study; no human participants or sleep outcomes.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "no",
+   "rob_attrition_reported": "no",
+   "rob_preregistered": "no",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S16",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "control group: no",
+     "blinded: no",
+     "attrition reported: no",
+     "preregistered: no",
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "no",
+     "attrition_reported": "no",
+     "preregistered": "no",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "neutral",
+   "finding": "A historical statistics paper re-examines the 1904 Cushny and Peebles Kalamazoo trial of hyoscine and hyoscyamine sleep effects. The trial was a small, non-randomised, unblinded crossover in asylum patients using no placebo. Cushny and Peebles concluded that hyoscyamine was of no hypnotic value while the laevorotatory and racemic hyoscine forms had about the same sleep-inducing influence. The source does not directly test the H1 claim that hyoscine produces greater sleep gains than hyoscyamine; it only reports a historical reanalysis and a mislabelling error in Student's and Fisher's use of the data.",
+   "quote": "From these results it is evident that hyoscyamine is of no value in the dose given as a hypnotic, while the laevorotatory and racemic forms of hyoscine have about the same influence in inducing sleep",
+   "study_type": "other",
+   "sample_size": 11,
+   "year": 1994,
+   "numeric_claim": "Cushny and Peebles trial: hyoscyamine 0.6 mg judged of no value; L- and R-hyoscine about the same effect; Student's reanalysis of mislabelled data gave mean difference 1.58 h (SD 1.17) for 'hyoscyamine' columns, which were actually hyoscine vs hyoscyamine.",
+   "limitations": "Historical reanalysis of a 1904 trial with 10-11 patients; no placebo control; non-randomised crossover with unequal observations per treatment; mislabelling of data; no direct hyoscine vs hyoscyamine test reported.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Increase in total sleep time, hyoscine (L- or R-hyoscine) vs hyoscyamine at comparable doses",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "",
+   "rob_attrition_reported": "",
+   "rob_preregistered": "",
+   "rob_objective_outcome": "",
+   "rob_conflict_of_interest": "",
+   "source": "S17",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "some concerns",
+    "why": [
+     "control group: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "",
+     "attrition_reported": "",
+     "preregistered": "",
+     "objective_outcome": "",
+     "conflict_of_interest": ""
+    }
+   },
+   "effect": null,
+   "eid": "E2",
+   "effect_pass": true,
+   "trace": {
+    "verdict": "Evidence stops: no source given on page 1",
+    "bucket": "nowhere",
+    "pages": [
+     "jhanley.biostat.mcgill.ca"
+    ],
+    "trail_id": "20261202-181955-58b7"
+   },
+   "weight_note": "statistic not traced to an original",
+   "stance_second": "supports",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "A 1922 Eclectic materia medica herbal entry describing Hyoscyamus and its alkaloids qualitatively; it asserts hyoscine is more hypnotic/depressant than hyoscyamine but reports no controlled trial, no sleep measurements, and no polysomnography, actigraphy, or diary data.",
+   "quote": "It is well-established knowledge that scopolamine is more depressant to the higher cerebral centers than either hyoscyamine or atropine, and that even smaller amounts act decidedly as a hypnotic.",
+   "study_type": "expert opinion, news or blog",
+   "sample_size": null,
+   "year": 1922,
+   "numeric_claim": null,
+   "limitations": "Historical traditional-herbalism text (Felter 1922) reposted on a herbal website; no human trial data, no sleep outcome measurements, no comparison at comparable doses, and no placebo control.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "no",
+   "rob_attrition_reported": "no",
+   "rob_preregistered": "no",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S18",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "not a study"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "no",
+     "attrition_reported": "no",
+     "preregistered": "no",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "source": "S19",
+   "included": false,
+   "why": "could not read the source",
+   "checks": {}
+  },
+  {
+   "source": "S20",
+   "included": false,
+   "why": "could not read the source",
+   "checks": {}
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "Study of transdermal scopolamine (1.5 mg patch) in eight healthy young men found no differences in tonic REM measures and suppressed phasic REM activity and density versus placebo; it does not compare hyoscine with hyoscyamine and does not report total sleep time.",
+   "quote": "We found no differences in tonic REM sleep measures such as REM duration and REM latency, but phasic REM sleep measures such as total REM activity (p < 0.05) and total REM density (p < 0.05) were significantly suppressed by the transdermal scopolamine",
+   "study_type": "randomised experiment",
+   "sample_size": 8,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Very small sample (eight young male adults); no hyoscyamine comparator; total sleep time not reported as an outcome.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "yes",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S21",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "yes",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "In 10 healthy male volunteers given IV hyoscine butylbromide (10 mg) or atropine (0.4 mg) versus saline, REM latency increased with both drugs, REM duration fell only with atropine, and slow wave sleep increased only with atropine; total sleep time was not reported as an outcome, and atropine (not hyoscine) showed the larger sleep-architecture changes.",
+   "quote": "Slow wave sleep (SWS) was also increased significantly by atropine.",
+   "study_type": "randomised experiment",
+   "sample_size": 10,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Very small sample (10 male volunteers); single-blind; crossover with one-week washout; total sleep time not reported as a primary outcome; atropine and HBB doses not clearly comparable; year not stated in the text.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Total sleep time (H1: hyoscine vs hyoscyamine/atropine effect on total sleep time)",
+   "rob_randomised": "not stated",
+   "rob_control_group": "yes",
+   "rob_blinded": "no",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S22",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": true,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "blinded: no"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "yes",
+     "blinded": "no",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E3",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "study": "E3",
+   "set": "discovery"
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "In six healthy men, transdermal scopolamine 1.5 mg did not change subjective desired sleep time compared with placebo (516 vs 511 min), and no hyoscyamine comparison was made.",
+   "quote": "Scopolamine did not decrease the time the subjects desired to sleep (516 min after TTS, 511 min after placebo) or the number of body movements of 3-5 s duration the subjects spontaneously performed during sleep (47 after TTS, 58 after placebo).",
+   "study_type": "randomised experiment",
+   "sample_size": 6,
+   "year": null,
+   "numeric_claim": "Desired sleep time 516 min after scopolamine-TTS vs 511 min after placebo",
+   "limitations": "Very small sample (n=6 healthy males); outcome is subjective desired sleep time rather than polysomnographic total sleep time; no hyoscyamine arm, so the comparison with hyoscyamine cannot be assessed.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Total sleep time (subjective desired sleep time) after transdermal scopolamine vs placebo; source reports 516 vs 511 min with no interval and no comparison to hyoscyamine",
+   "rob_randomised": "yes",
+   "rob_control_group": "yes",
+   "rob_blinded": "yes",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S23",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "abstract only",
+   "design_source": "PubMed index",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "objective outcome: no"
+    ],
+    "answers": {
+     "randomised": "yes",
+     "control_group": "yes",
+     "blinded": "yes",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E4",
+   "effect_pass": true,
+   "stance_second": "neutral",
+   "study": "E1",
+   "set": "validation"
+  },
+  {
+   "relevant": true,
+   "stance": "contradicts",
+   "finding": "In 10 healthy male volunteers given IV hyoscine butylbromide (10 mg), atropine (0.4 mg) or saline in a crossover design, total sleep time did not differ between either drug and placebo; hyoscine did not change total sleep time, and atropine's effect was on REM and NREM time rather than total sleep time.",
+   "quote": "There was no difference in the TST and the SPT between the two drug treatments and the placebo.",
+   "study_type": "randomised experiment",
+   "sample_size": 10,
+   "year": 1998,
+   "numeric_claim": "Sleep efficiency 94.98% saline, 96.33% atropine, 92.73% HBB; differences not statistically significant.",
+   "limitations": "Very small sample (n=10), single-blind, single IV dose per drug, only healthy young men; TST reported as no difference without numeric values or CIs.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "Total sleep time (TST) with hyoscine butylbromide vs hyoscyamine/atropine; source reports no TST difference between treatments and no effect size with CI",
+   "rob_randomised": "not stated",
+   "rob_control_group": "yes",
+   "rob_blinded": "yes",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "yes",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S24",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": true,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": true,
+   "why": "",
+   "basis": "full page",
+   "design_source": "model reading",
+   "rob": {
+    "level": "some concerns",
+    "why": [
+     "4 items not stated"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "yes",
+     "blinded": "yes",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "yes",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "eid": "E5",
+   "effect_pass": true,
+   "stance_second": "contradicts",
+   "study": "E3",
+   "set": "discovery"
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is an in vitro pharmacology study of muscarinic receptor affinity and selectivity for hyoscine and hyoscyamine isomers in guinea-pig atria and ileum; it does not study human sleep or total sleep time.",
+   "quote": "The selectivity of the (\u2212)\u2010and (+)\u2010forms of hyoscine methiodide and of hyoscyamine camphorsulphonate for muscarinic (M<sub>2</sub>) receptors.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "In vitro guinea-pig tissue study; no human participants, no sleep outcomes, and no comparison of total sleep time.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "no",
+   "rob_control_group": "no",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "no",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "no",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S25",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "high",
+    "why": [
+     "control group: no",
+     "attrition reported: no",
+     "objective outcome: no",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "no",
+     "control_group": "no",
+     "blinded": "not stated",
+     "attrition_reported": "no",
+     "preregistered": "not stated",
+     "objective_outcome": "no",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is an analytical chemistry paper describing colorimetric and gas-liquid chromatographic methods for measuring atropine-hyoscyamine and hyoscine (scopolamine) content in plants. It does not study sleep in humans or compare drug effects on total sleep time.",
+   "quote": "Two colorimetric micromethods are described for the determination of atropine-hyoscyamine and hyoscine (scopolamine), using p-dimethylaminobenzaldehyde and citric acid-acetic anhydride as the color reagents.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Analytical chemistry of plant alkaloids; no human participants or sleep outcomes.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S26",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "The source is an isolated perfused rabbit heart study of carnitine isomers under epinephrine-induced cardiac stress; it does not examine hyoscine, hyoscyamine, sleep, or any human population.",
+   "quote": "A cardiac stress was performed in the isolated perfused rabbit heart by means of four injections of 0.5 \u00b5g epinephrine in the coronary vessels.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Animal ex vivo preparation; unrelated to sleep, hyoscine, or hyoscyamine.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S27",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": true
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null
+  },
+  {
+   "relevant": false,
+   "stance": "neutral",
+   "finding": "ON THE ACTION OF SUBSTANCES OF THE DIGITALIS SERIES ON THE CIRCULATION IN MAMMALS.",
+   "quote": "ON THE ACTION OF SUBSTANCES OF THE DIGITALIS SERIES ON THE CIRCULATION IN MAMMALS.",
+   "study_type": "other",
+   "sample_size": null,
+   "year": null,
+   "numeric_claim": null,
+   "limitations": "Animal physiology study on digitalis cardiac effects; off-topic to the hypothesis.",
+   "effect_metric": "none",
+   "effect_value": null,
+   "effect_ci_low": null,
+   "effect_ci_high": null,
+   "effect_outcome": "",
+   "rob_randomised": "not stated",
+   "rob_control_group": "not stated",
+   "rob_blinded": "not stated",
+   "rob_attrition_reported": "not stated",
+   "rob_preregistered": "not stated",
+   "rob_objective_outcome": "not stated",
+   "rob_conflict_of_interest": "not stated",
+   "source": "S28",
+   "checks": {
+    "quote_on_source": true,
+    "sample_size_in_text": null,
+    "finding_numbers_in_source": false
+   },
+   "retried": false,
+   "included": false,
+   "why": "not relevant to H1",
+   "basis": "abstract only",
+   "design_source": "model reading",
+   "rob": {
+    "level": "unclear",
+    "why": [
+     "only the abstract was read: not enough to judge",
+     "not randomised: confounding possible"
+    ],
+    "answers": {
+     "randomised": "not stated",
+     "control_group": "not stated",
+     "blinded": "not stated",
+     "attrition_reported": "not stated",
+     "preregistered": "not stated",
+     "objective_outcome": "not stated",
+     "conflict_of_interest": "not stated"
+    }
+   },
+   "effect": null,
+   "finding_was": "The source is an early 20th-century physiology paper on digitalis-series substances and cardiac/circulatory effects in mammals; it does not address hyoscine, hyoscyamine, sleep, or total sleep time in humans."
+  }
+ ],
+ "frame": {
+  "research_question": "Does hyoscine (scopolamine) increase sleep duration more than hyoscyamine in humans?",
+  "question_type": "comparative",
+  "hypothesis": "Hyoscine produces significantly greater increases in total sleep time than hyoscyamine at comparable doses in humans.",
+  "null_hypothesis": "Hyoscine and hyoscyamine produce no difference in sleep duration at comparable doses.",
+  "definitions": [
+   {
+    "term": "hyoscine",
+    "definition": "Scopolamine, a tropane anticholinergic alkaloid, given systemically at a defined dose."
+   },
+   {
+    "term": "hyoscyamine",
+    "definition": "Levorotatory tropane alkaloid (atropine's active isomer), given systemically at a defined dose."
+   },
+   {
+    "term": "extra sleep",
+    "definition": "Increase in total sleep time versus placebo or baseline, by polysomnography or validated sleep diary."
+   }
+  ],
+  "population": "Human adults, healthy or with insomnia, in controlled trials or clinical studies.",
+  "outcome": "Total sleep time (minutes) measured by polysomnography, actigraphy or diary, compared between drugs and placebo.",
+  "falsification": "Head-to-head or placebo-controlled data showing equal or greater sleep gain with hyoscyamine, or no sleep increase with hyoscine.",
+  "queries_for": [
+   "hyoscine scopolamine sleep duration",
+   "hyoscyamine sleep effects hypnotic",
+   "scopolamine versus hyoscyamine sedation comparison"
+  ],
+  "queries_against": [
+   "hyoscyamine sedative equal scopolamine sleep",
+   "scopolamine no effect total sleep time",
+   "anticholinergic sleep disruption REM suppression insomnia"
+  ],
+  "scholarly_queries": [
+   "scopolamine hyoscyamine sleep",
+   "hyoscine hypnotic total sleep time"
+  ],
+  "needs_academic": true,
+  "has_numeric_claims": true,
+  "biomedical": true,
+  "recency_years": null
+ },
+ "analysis": {
+  "supports": 0,
+  "contradicts": 2,
+  "studies": 3,
+  "mixed": 1,
+  "sign_test_p": 0.5,
+  "weighted_supports": 0,
+  "weighted_contradicts": 16,
+  "discovery": 3,
+  "validation": 2,
+  "second_read_agree": 1,
+  "second_read_n": 5,
+  "second_read_opposite": 0,
+  "vote_fragile": false,
+  "effects": [],
+  "effects_found": 0,
+  "pooled": null,
+  "validation_studies": 1,
+  "validation_agrees": null
+ },
+ "data_test": {
+  "config": {
+   "test": "paired",
+   "value_col": "extra_sleep_hours",
+   "group_col": "drug",
+   "id_col": "patient",
+   "x_col": null,
+   "y_col": null,
+   "reason": "This looks like the classic sleep dataset. Each patient has a patient ID and appears to have been measured under both drugs. The two drug measurements come from the same subjects, so a paired test on extra_sleep_hours, matched by patient, is appropriate. I'm inferring the repeated patient IDs from the sample rows, which only show hyoscyamine."
+  },
+  "result": {
+   "test": "Paired t-test",
+   "t": 4.062127683382037,
+   "df": 9,
+   "p": 0.0028328901973842585,
+   "diff": 1.58,
+   "effect_d": 1.2845575625910546,
+   "n": [
+    10
+   ],
+   "groups": [
+    "hyoscine",
+    "hyoscyamine"
+   ],
+   "points": [
+    {
+     "id": "1",
+     "group": "hyoscine",
+     "value": 1.9
+    },
+    {
+     "id": "2",
+     "group": "hyoscine",
+     "value": 0.8
+    },
+    {
+     "id": "3",
+     "group": "hyoscine",
+     "value": 1.1
+    },
+    {
+     "id": "4",
+     "group": "hyoscine",
+     "value": 0.1
+    },
+    {
+     "id": "5",
+     "group": "hyoscine",
+     "value": -0.1
+    },
+    {
+     "id": "6",
+     "group": "hyoscine",
+     "value": 4.4
+    },
+    {
+     "id": "7",
+     "group": "hyoscine",
+     "value": 5.5
+    },
+    {
+     "id": "8",
+     "group": "hyoscine",
+     "value": 1.6
+    },
+    {
+     "id": "9",
+     "group": "hyoscine",
+     "value": 4.6
+    },
+    {
+     "id": "10",
+     "group": "hyoscine",
+     "value": 3.4
+    },
+    {
+     "id": "1",
+     "group": "hyoscyamine",
+     "value": 0.7
+    },
+    {
+     "id": "2",
+     "group": "hyoscyamine",
+     "value": -1.6
+    },
+    {
+     "id": "3",
+     "group": "hyoscyamine",
+     "value": -0.2
+    },
+    {
+     "id": "4",
+     "group": "hyoscyamine",
+     "value": -1.2
+    },
+    {
+     "id": "5",
+     "group": "hyoscyamine",
+     "value": -0.1
+    },
+    {
+     "id": "6",
+     "group": "hyoscyamine",
+     "value": 3.4
+    },
+    {
+     "id": "7",
+     "group": "hyoscyamine",
+     "value": 3.7
+    },
+    {
+     "id": "8",
+     "group": "hyoscyamine",
+     "value": 0.8
+    },
+    {
+     "id": "9",
+     "group": "hyoscyamine",
+     "value": 0.0
+    },
+    {
+     "id": "10",
+     "group": "hyoscyamine",
+     "value": 2.0
+    }
+   ]
+  }
+ },
+ "synthesis": {
+  "verdict": "insufficient",
+  "answer": "The evidence does not support H1, but it does not clearly refute it either. No included study directly compares hyoscine with hyoscyamine on total sleep time in a modern controlled design. The only direct comparison is a 1904 non-randomised crossover, and the user's own small dataset (D1) favours hyoscine.",
+  "claims": [
+   {
+    "text": "The only hyoscine-versus-hyoscyamine comparison is the historical Cushny and Peebles trial. It concluded that hyoscyamine had no hypnotic value and that hyoscine forms induced sleep. This is directionally consistent with H1. However, the design was weak (small, non-randomised, unblinded, no placebo) and the source is a reanalysis, not a direct test of H1.",
+    "evidence": [
+     "E2"
+    ]
+   },
+   {
+    "text": "Modern randomised crossover studies of hyoscine butylbromide found no change in total sleep time versus placebo. These studies used atropine, not hyoscyamine, as the comparator. They therefore do not test H1 directly, and they weaken the case for a hyoscine effect on total sleep time. Hyoscine butylbromide is also a poorly CNS-penetrant quaternary derivative, so it may not represent hyoscine (scopolamine) itself.",
+    "evidence": [
+     "E5",
+     "E3"
+    ]
+   },
+   {
+    "text": "The user's paired data show a large, statistically significant advantage for hyoscine (+1.58 mean difference, p=0.0028, d=1.28). The sample is only n=10, and the units, dose comparability, blinding and design are not stated. This is suggestive, not conclusive.",
+    "evidence": [
+     "D1"
+    ]
+   },
+   {
+    "text": "The vote count (0 for, 2 against) rests on studies that do not address the hyoscine-versus-hyoscyamine comparison. It should not be read as refuting H1.",
+    "evidence": [
+     "E3",
+     "E5"
+    ]
+   }
+  ],
+  "limitations": [
+   "No modern randomised trial compares scopolamine with hyoscyamine on total sleep time.",
+   "The historical trial has high risk of bias and is only secondarily reported.",
+   "The modern studies used hyoscine butylbromide and atropine, which are not the compounds in the question. Their samples were also small, and E3 was read from the abstract only.",
+   "D1 is small and its methods are undescribed. Doses, comparability, and whether the trial was randomised or blinded are unknown.",
+   "The evidence set is small, so there is no basis for judging publication bias or dose-response."
+  ],
+  "would_change_mind": "A randomised, blinded, placebo-controlled crossover trial of equivalent doses of scopolamine (hydrobromide) and hyoscyamine, with polysomnographic total sleep time, would settle this. A significant advantage for hyoscine would support H1. No difference would refute it. I would also want D1's methodology to be documented and the result replicated.",
+  "unresolved": [],
+  "minor": []
+ },
+ "grade": {
+  "level": 1,
+  "label": "Very low",
+  "why": [
+   "best design: randomised experiment",
+   "your data: Paired t-test, p = 0.0028",
+   "your data is small (n = 10)",
+   "the evidence found doesn't directly answer the question",
+   "a key statistic couldn't be traced to its origin"
+  ]
+ },
+ "bias": [
+  {
+   "check": "Source diversity",
+   "ok": true,
+   "detail": "4 different sites among kept evidence"
+  },
+  {
+   "check": "Peer-reviewed share",
+   "ok": true,
+   "detail": "2 of 5 kept sources are papers"
+  },
+  {
+   "check": "Both sides searched",
+   "ok": true,
+   "detail": "9 sources came from counter-evidence searches"
+  },
+  {
+   "check": "Contradicting evidence considered",
+   "ok": true,
+   "detail": "2 contradicting source(s)"
+  },
+  {
+   "check": "Commercial sources",
+   "ok": true,
+   "detail": "0 of 5 look like vendor or blog pages"
+  },
+  {
+   "check": "Neutral framing",
+   "ok": true,
+   "detail": "final framing passed the leading-wording check (earlier rounds may have been sent back)"
+  }
+ ],
+ "report": {
+  "references": [
+   {
+    "eid": "E1",
+    "ref": "J Alihanka, A Lahdenper\u00e4 et al. (1994). The effects of transdermal scopolamine on autonomic nervous activity during sleep. European journal of clinical pharmacology. https://doi.org/10.1007/BF00196106",
+    "url": "https://www.semanticscholar.org/paper/The-effects-of-transdermal-scopolamine-on-autonomic-Alihanka-Lahdenper%C3%A4/515c60aecfed4695d0781f4c00bc8bfb6c823827",
+    "verified": true
+   },
+   {
+    "eid": "E2",
+    "ref": "jhanley.biostat.mcgill.ca (1994). The first t-test. https://jhanley.biostat.mcgill.ca/bios601/Mean-Quantile/First.t.test.pdf",
+    "url": "https://jhanley.biostat.mcgill.ca/bios601/Mean-Quantile/First.t.test.pdf",
+    "verified": true
+   },
+   {
+    "eid": "E3",
+    "ref": "G P Rauniar, B Gitanjali et al. (1998). Comparative effects of hyoscine butylbromide and atropine sulphate on sleep architecture in healthy human volunteers. Indian journal of physiology and pharmacology. https://pubmed.ncbi.nlm.nih.gov/9741655/",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/9741655/",
+    "verified": true
+   },
+   {
+    "eid": "E4",
+    "ref": "J Alihanka, A Lahdenper\u00e4 et al. (1994). The effects of transdermal scopolamine on autonomic nervous activity during sleep. European journal of clinical pharmacology. https://doi.org/10.1007/BF00196106",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/7995316/",
+    "verified": true
+   },
+   {
+    "eid": "E5",
+    "ref": "ijpp.com (1998). COMPARATIVE EFFECTS OF HYOSCINE . https://ijpp.com/IJPP%20archives/1998_42_3/395-400.pdf",
+    "url": "https://ijpp.com/IJPP%20archives/1998_42_3/395-400.pdf",
+    "verified": true
+   }
+  ],
+  "flow": {
+   "identified": 28,
+   "unreadable": 6,
+   "not relevant": 17,
+   "failed a check": 0,
+   "included": 5,
+   "independent studies": 3,
+   "abstract only": 3
+  },
+  "validator_passed": 62,
+  "validator_flagged": 20,
+  "fix_rounds": 1
+ },
+ "log": [
+  {
+   "t": 27.8,
+   "what": "searched",
+   "queries_for": [
+    "hyoscine scopolamine sleep duration",
+    "hyoscyamine sleep effects hypnotic",
+    "scopolamine versus hyoscyamine sedation comparison"
+   ],
+   "queries_against": [
+    "hyoscyamine sedative equal scopolamine sleep",
+    "scopolamine no effect total sleep time",
+    "anticholinergic sleep disruption REM suppression insomnia"
+   ],
+   "scholarly": [
+    "scopolamine hyoscyamine sleep",
+    "hyoscine hypnotic total sleep time"
+   ],
+   "n": 16
+  },
+  {
+   "t": 44.3,
+   "what": "refined",
+   "queries_for": [
+    "hyoscine hydrobromide night sleep extra hours placebo trial",
+    "scopolamine increases sleep time insomnia polysomnography"
+   ],
+   "queries_against": [
+    "hyoscyamine atropine sleep prolongation similar to hyoscine",
+    "scopolamine REM latency total sleep time unchanged healthy volunteers"
+   ],
+   "scholarly_queries": [
+    "Cushny hyoscine hyoscyamine optical isomers pharmacological action central",
+    "Student's t-test sleep data hyoscyamine hyoscine Cushny Peebles"
+   ]
+  },
+  {
+   "t": 58.2,
+   "what": "searched",
+   "queries_for": [
+    "hyoscine hydrobromide night sleep extra hours placebo trial",
+    "scopolamine increases sleep time insomnia polysomnography"
+   ],
+   "queries_against": [
+    "hyoscyamine atropine sleep prolongation similar to hyoscine",
+    "scopolamine REM latency total sleep time unchanged healthy volunteers"
+   ],
+   "scholarly": [
+    "Cushny hyoscine hyoscyamine optical isomers pharmacological action central",
+    "Student's t-test sleep data hyoscyamine hyoscine Cushny Peebles"
+   ],
+   "n": 28
+  },
+  {
+   "t": 76.0,
+   "what": "effect pass",
+   "looked": 5,
+   "found": 0
+  }
+ ],
+ "done": true,
+ "search_rounds": 2,
+ "secs": 101.1,
+ "model_calls": 46,
+ "short": "Sleep drug trial (your CSV)"
+}

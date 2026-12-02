@@ -44,10 +44,11 @@ Fix loops are capped at two rounds on purpose: an agent that "loops until perfec
 
 | Question | Verdict on H1 · certainty | Sources → kept | Validator checks (✓ / flagged) | Fix rounds | What the validator caught | Time |
 |---|---|---|---|---|---|---|
-| Does working from home make employees more productive? | **Refuted** · Low | 14 → 10 | 39 / 9 | 0 | 2 sources blocked or unreadable (not used); quote not on the source (dropped); a statistic that couldn't be traced; same study reported twice (counted once) | 104 s |
-| Does heavy social media use cause depression in teenagers? | **Mixed** · Low | 14 → 8 | 41 / 9 | 0 | 4 sources blocked or unreadable (not used); quote not on the source (dropped); a statistic that changed on the way | 72 s |
-| Do standing desks reduce lower back pain in office workers? | **Mixed** · Low | 14 → 10 | 39 / 9 | 0 | 3 sources blocked or unreadable (not used); quote not on the source (dropped); same study reported twice (counted once) | 85 s |
-| Does hyoscine produce more extra sleep than hyoscyamine? (+ CSV) | **Insufficient** · Very low | 14 → 0 | 34 / 9 | 0 | 6 sources blocked or unreadable (not used) | 63 s |
+| Does working from home make employees more productive? | **Mixed** · Low | 16 → 11 | 48 / 7 | 1 | leading wording in H1 (fixed); quote not on the source (dropped) | 94 s |
+| Does heavy social media use cause depression in teenagers? | **Mixed** · Low | 16 → 15 | 47 / 13 | 0 | same study reported twice (counted once); peer-review issue (minor) | 77 s |
+| Do standing desks reduce lower back pain in office workers? | **Insufficient** · Low | 16 → 10 | 48 / 11 | 0 | same study reported twice (counted once); peer-review issue (minor) | 71 s |
+| Do statins reduce all-cause mortality in adults without cardiovascular disease? | **Insufficient** · Very low | 16 → 6 | 39 / 21 | 0 | 4 sources blocked or unreadable (not used); quote not on the source (dropped); a statistic that couldn't be traced; same study reported twice (counted once); peer-review issue (minor) | 83 s |
+| Does hyoscine produce more extra sleep than hyoscyamine? (+ CSV) | **Insufficient** · Very low | 28 → 5 | 62 / 20 | 1 | 6 sources blocked or unreadable (not used); a statistic that couldn't be traced; same study reported twice (counted once) | 101 s |
 
 Every run's JSON (queries, sources, quotes, checks, retries, models) is in `demo/`; Markdown reports export from the app.
 
@@ -59,9 +60,10 @@ Every run's JSON (queries, sources, quotes, checks, retries, models) is in `demo
 | Check | Planted faults caught | False alarms on clean controls |
 |---|---|---|
 | Code checks: invented quote, citation id that doesn't exist, invented number in a claim, DOI that doesn't exist | **10 of 10** | 0 of 3 |
-| Peer-review agent (Groq gpt-oss-120b in 11 of 12 reviews, Claude Opus in 1): verdict flipped, causal overclaim, "every study agrees" | **9 of 9** | 0 of 3 (the real conclusions pass) |
+| Review panel (Groq gpt-oss-120b and Claude Opus together, neither wrote the conclusion): verdict flipped, causal overclaim, "every study agrees" | **9 of 9** | 1 of 3 (one real conclusion was questioned) |
+| Subtle faults: verdict one notch too strong, one causal sentence added, limitations removed (panel plus two code checks on the conclusion) | **7 of 9** | same controls |
 
-The planted faults are deliberately blatant; subtle errors will be caught less often.
+The two subtle faults missed were both on the remote-work run: a verdict label one notch stronger than its text, and one added causal sentence. A single Groq reviewer alone caught 5 of 9 subtle faults; adding the second reviewer and the code checks raised that to 7, at the cost of one false alarm.
 
 ## Stability: the whole research repeated three times
 
@@ -69,9 +71,12 @@ Turn on "Stability check" and the agent repeats the entire research independentl
 
 | Question | Verdicts (run 1 · 2 · 3) | Same verdict | Share of sources in common with run 1 |
 |---|---|---|---|
-| Does working from home make employees more productive? | refuted · refuted · refuted | 3 of 3 | 0.17, 0.17 |
-| Does heavy social media use cause depression in teenagers? | mixed · mixed · mixed | 3 of 3 | 0.4, 0.27 |
-| Do standing desks reduce lower back pain in office workers? | mixed · insufficient · insufficient | 1 of 3 | 0.17, 0.12 |
+| Does working from home make employees more productive? | mixed · refuted · refuted | 1 of 3 | 0.09, 0.0 |
+| Does heavy social media use cause depression in teenagers? | mixed · mixed · mixed | 3 of 3 | 0.23, 0.23 |
+| Do standing desks reduce lower back pain in office workers? | insufficient · insufficient · insufficient | 3 of 3 | 0.29, 0.19 |
+| Do statins reduce all-cause mortality in adults without cardiovascular disease? | insufficient · mixed · mixed | 1 of 3 | 0.14, 0.07 |
+
+Two of the four questions gave the same verdict three times. Remote work and statins did not, so their certainty was lowered one level and the report says so.
 
 Independent runs share only a minority of their sources, so agreement between them is real evidence of a stable conclusion, and disagreement is real evidence of a fragile one.
 
@@ -80,23 +85,26 @@ Independent runs share only a minority of their sources, so agreement between th
 | Standard practice | What the agent does now |
 |---|---|
 | Support, not just existence, of a citation | A second model re-reads every quote blind; opposite readings count for neither side. Numbers in summaries and claims must be in the source (code). |
-| Independent review | The peer reviewer is a different model family (an open model on Groq), or a different Claude model if Groq is unavailable. Never the model that wrote the conclusion. |
-| Meta-analysis over vote counting (Cochrane ch. 12) | Effect sizes with 95% intervals are extracted, each number checked in the source, then pooled with a DerSimonian-Laird random-effects model (I², leave-one-out) only when 2+ independent studies share a measure and outcome. Otherwise the report says "not possible" and falls back to a labelled vote count. |
+| Independent review | A panel of two reviewers: an open model on Groq (a different model family) and a different Claude model. An issue from either counts. Neither is the model that wrote the conclusion. Code also checks that the verdict label matches the study counts and that limitations are stated. |
+| Meta-analysis over vote counting (Cochrane ch. 12) | Effect sizes with 95% intervals are extracted, each number checked in the source, then shown as a plot exactly as reported. Primary studies are pooled with a DerSimonian-Laird random-effects model (I², leave-one-out) only when 2+ share a measure and outcome. Published meta-analyses are never re-pooled, because their trials overlap. |
 | Risk of bias per study (RoB 2 / ROBINS-I) | A seven-item checklist per study (randomised, control group, blinding, attrition, pre-registration, objective outcome, conflict of interest); the model reads the answers, code scores them. Shown on each evidence card and used in grading. |
-| Full text, not abstracts | Open-access full text is fetched when the index lists one and the document really is that paper; each card says "full text", "full page" or "abstract only". |
+| Full text, not abstracts | PubMed Central full text through the NCBI API, or an open-access copy when the index lists one and the document really is that paper; each card says "full text", "full page" or "abstract only". |
 | Retractions | Papers flagged retracted in OpenAlex are excluded. |
 | PRISMA flow | Every report shows identified → unreadable → not relevant → failed a check → included → independent studies. |
 | Reproducibility | The stability check above. |
 
 ## Known limits
 
-- **Pooling is rare in practice.** In our four showcase runs no two independent studies stated comparable effect sizes with intervals, so each report says meta-analysis was not possible and uses the vote count. The pooling code is unit-tested against a hand calculation, not yet exercised on a live question.
+- **Pooling has not triggered on a live question.** In the five showcase runs no two primary studies stated comparable effect sizes with intervals. Reports show the effect sizes as reported (social media: 3, statins: 2) and use the vote count for direction. The pooling code is unit-tested against a hand calculation only.
+- **Verdicts can change between runs.** Remote work came out mixed, refuted, refuted; statins insufficient, mixed, mixed. Independent runs shared under 30% of their sources. Use the stability check for anything that matters.
+- **The agent is cautious to a fault.** On statins it answered "insufficient" although two meta-analyses it kept report a risk ratio near 0.9; it would not combine overlapping meta-analyses and one key statistic could not be traced.
 - **Risk-of-bias answers come from a model's reading of the text**, often an abstract. Published evaluations find LLM risk-of-bias judgments are often wrong, so treat them as a prompt to check, not a rating.
 - **Certainty is GRADE-style, not GRADE**: no publication-bias test, and study design is labelled by a model.
 - **Tiny hold-out.** With about 10 studies the held-out set is 1 to 3; with fewer than 2 we report "not testable".
-- **Search is web + OpenAlex only**; no PubMed-class database query, so coverage is not systematic.
+- **Search is web + OpenAlex + PubMed (biomedical questions)**, a few queries each, so coverage is not systematic. OpenAlex's free daily budget is shared per network and ran out during these runs; the agent then searches Crossref instead and records that in the report.
+- **Publisher pages that refuse automated readers are not used** (4 of 16 sources on statins). The agent reads the PubMed abstract or an open copy when one exists.
 - **Retractions** are checked through OpenAlex's flag only.
-- **The planted faults in the validator test are blatant**; subtle errors will be caught less often.
+- **Subtle errors still get through**: 2 of 9 in the test above, and the panel raised 1 false alarm in 3 clean conclusions.
 
 ---
 
