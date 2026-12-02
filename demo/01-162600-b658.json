@@ -1,0 +1,284 @@
+{
+ "id": "20261202-162600-b658",
+ "mode": "ask",
+ "started": "2026-12-02T16:26:00+05:30",
+ "models": {
+  "provider": "anthropic",
+  "ask": "claude-sonnet-5-5",
+  "read": "claude-haiku-5-5"
+ },
+ "steps": [
+  {
+   "n": 1,
+   "url": "https://gladstonedigital.com.au/blog/you-have-3-seconds",
+   "reached_by": {
+    "how": "cited by Claude"
+   },
+   "page": {
+    "url": "https://gladstonedigital.com.au/blog/you-have-3-seconds",
+    "final_url": "https://gladstonedigital.com.au/blog/you-have-3-seconds",
+    "ok": true,
+    "status": 200,
+    "kind": "html",
+    "title": "You Have 3 Seconds. Here's What Your Website Says About You. | Gladstone Digital",
+    "fetched_at": "2026-12-02T16:26:13+05:30",
+    "via": "live",
+    "error": "",
+    "redirected": false,
+    "archive_url": "",
+    "archived_on": "",
+    "published": "2026-04-22",
+    "secs": 7.8,
+    "n_links": 16,
+    "chars": 7917,
+    "domain": "gladstonedigital.com.au"
+   },
+   "tries": [
+    {
+     "via": "live",
+     "ok": true,
+     "error": "",
+     "status": 200
+    }
+   ],
+   "read": {
+    "reading": {
+     "figure_found": true,
+     "quote": "Google and SOASTA found that 53% of mobile site visitors leave if a page takes longer than 3 seconds to load [L2].",
+     "closest_quote": "",
+     "source_link": 2,
+     "named_source": "Google/SOASTA (via Marketing Dive)",
+     "is_original": false,
+     "method_quote": ""
+    },
+    "checks": {
+     "quote_on_page": true,
+     "quote_match": "exact",
+     "figure_in_quote": "exact",
+     "link_valid": true
+    },
+    "unresolved": [],
+    "retries": [],
+    "found": true,
+    "link": 2,
+    "named_source": "Google/SOASTA (via Marketing Dive)",
+    "original": false,
+    "secs": 1.9
+   },
+   "quote": "Google and SOASTA found that 53% of mobile site visitors leave if a page takes longer than 3 seconds to load.",
+   "context": "\u2026ere's What Your Website Says About You. Asher Roby\u00b722 April 2026\u00b75 min read Someone searches for a plumber in Gladstone at 7pm on a Tuesday with a burst pipe. They tap your Google listing on their phone. Your site starts loading. The clock is already ticking. Google and SOASTA found that 53% of mobile site visitors leave if a page takes longer than 3 seconds to load. That research is from 2017, when mobile connections were slower than they are today. But user patience hasn't gone up - if anything, people expect things to load faster now than they did then. And speed is only half the story. Users form a first impression of\u2026",
+   "link_url": "https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/",
+   "named_source": null,
+   "changes": [],
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true,
+    "claude_cited_text_on_page": true
+   }
+  },
+  {
+   "n": 2,
+   "url": "https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/",
+   "reached_by": {
+    "how": "link",
+    "n": 2,
+    "anchor": "53% of mobile site visitors leave if a page takes longer than 3 seconds to load",
+    "from": 1
+   },
+   "page": {
+    "url": "https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/",
+    "final_url": "https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/",
+    "ok": true,
+    "status": 200,
+    "kind": "html",
+    "title": "Google: 53% of mobile users abandon sites that take over 3 seconds to load",
+    "fetched_at": "2026-12-02T16:26:17+05:30",
+    "via": "live (curl)",
+    "error": "",
+    "redirected": false,
+    "archive_url": "",
+    "archived_on": "",
+    "published": "2016-09-12",
+    "secs": 0.6,
+    "n_links": 63,
+    "chars": 7550,
+    "domain": "marketingdive.com"
+   },
+   "tries": [
+    {
+     "via": "live (curl)",
+     "ok": true,
+     "error": "",
+     "status": 200
+    }
+   ],
+   "read": {
+    "reading": {
+     "figure_found": true,
+     "quote": "New research by Google [L9] has found that 53% of mobile website visitors will leave if a webpage doesn\u2019t load within three seconds.",
+     "closest_quote": "",
+     "source_link": 9,
+     "named_source": "Google",
+     "is_original": false,
+     "method_quote": ""
+    },
+    "checks": {
+     "quote_on_page": true,
+     "quote_match": "exact",
+     "figure_in_quote": "exact",
+     "link_valid": true
+    },
+    "unresolved": [],
+    "retries": [],
+    "found": true,
+    "link": 9,
+    "named_source": "Google",
+    "original": false,
+    "secs": 1.8
+   },
+   "quote": "New research by Google has found that 53% of mobile website visitors will leave if a webpage doesn\u2019t load within three seconds.",
+   "context": "\u2026n article from Dive Brief Google: 53% of mobile users abandon sites that take over 3 seconds to load Published Sept. 12, 2016 By David Kirkpatrick Contributing Editor Share Copy link Email LinkedIn X/Twitter Facebook Print License Add us on Google Dive Brief: New research by Google has found that 53% of mobile website visitors will leave if a webpage doesn\u2019t load within three seconds. The average load time for sites is 19 seconds on a 3G connection and 14 seconds on a 4G connection. The report, \u200b\u201cThe Need for Mobile Speed,\" found that mobile sites that loaded within five seconds performed much better than those that took 19 seconds to load\u2026",
+   "link_url": "https://www.doubleclickbygoogle.com/articles/mobile-speed-matters/",
+   "named_source": null,
+   "changes": [],
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   }
+  },
+  {
+   "n": 3,
+   "url": "https://www.doubleclickbygoogle.com/articles/mobile-speed-matters/",
+   "reached_by": {
+    "how": "link",
+    "n": 9,
+    "anchor": "research by Google",
+    "from": 2
+   },
+   "page": {
+    "url": "https://www.doubleclickbygoogle.com/articles/mobile-speed-matters/",
+    "final_url": "https://www.doubleclickbygoogle.com/articles/mobile-speed-matters/",
+    "ok": true,
+    "status": 200,
+    "kind": "html",
+    "title": "Mobile speed impacts publisher revenue - DoubleClick",
+    "fetched_at": "2026-12-02T16:26:33+05:30",
+    "via": "web archive",
+    "error": "",
+    "redirected": false,
+    "archive_url": "https://web.archive.org/web/20160912185617/https://www.doubleclickbygoogle.com/articles/mobile-speed-matters/",
+    "archived_on": "2016-09-12",
+    "published": "2016-09-08",
+    "secs": 6.8,
+    "n_links": 43,
+    "chars": 3591,
+    "domain": "doubleclickbygoogle.com"
+   },
+   "tries": [
+    {
+     "via": "live",
+     "ok": true,
+     "error": "",
+     "status": 200
+    },
+    {
+     "via": "web archive (page redirected)",
+     "ok": true,
+     "error": ""
+    }
+   ],
+   "read": {
+    "reading": {
+     "figure_found": true,
+     "quote": "In our new study, \u201cThe Need for Mobile Speed\u201d, we found that 53% of mobile site visits are abandoned if pages take longer than 3 seconds to load.",
+     "closest_quote": "",
+     "source_link": 3,
+     "named_source": "Google Data",
+     "is_original": true,
+     "method_quote": "Google Data, Aggregated, anonymized Google Analytics data from a sample of mWeb sites opted into sharing benchmark data, n=3.7K, Global, March 2016"
+    },
+    "checks": {
+     "quote_on_page": true,
+     "quote_match": "exact",
+     "figure_in_quote": "exact",
+     "link_valid": true,
+     "method_on_page": true
+    },
+    "unresolved": [],
+    "retries": [],
+    "found": true,
+    "link": 3,
+    "named_source": "Google Data",
+    "original": true,
+    "secs": 2.2
+   },
+   "quote": "In our new study, \u201cThe Need for Mobile Speed\u201d, we found that 53% of mobile site visits are abandoned if pages take longer than 3 seconds to load.",
+   "context": "\u2026d that most mobile sites don\u2019t meet this bar: The average load time for mobile sites is 19 seconds over 3G connections. 1 That\u2019s about as long as it takes to sing the entire alphabet song! 2 Slow loading sites frustrate users and negatively impact publishers. In our new study, \u201cThe Need for Mobile Speed\u201d, we found that 53% of mobile site visits are abandoned if pages take longer than 3 seconds to load. 3 Additionally, sites that load in 5 seconds vs 19 seconds observed: 25% higher ad viewability 4 70% longer average sessions 5 35% lower bounce rates 6 The study also explored the relationship between page speed and revenue. While there are several factors th\u2026",
+   "link_url": null,
+   "named_source": null,
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "53% of mobile site visits are abandoned",
+     "repeater_words": "53% of mobile website visitors will leave"
+    },
+    {
+     "kind": "certainty",
+     "source_words": "are abandoned if pages take longer than 3 seconds to load",
+     "repeater_words": "will leave if a webpage doesn\u2019t load within three seconds"
+    }
+   ],
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true,
+    "method_on_page": true
+   },
+   "redirected_to": "https://marketingplatform.google.com/about/resources/"
+  }
+ ],
+ "stop": {
+  "reason": "original",
+  "step": 3
+ },
+ "verdict": {
+  "key": "changed",
+  "label": "Changed on the way",
+  "bucket": "changed",
+  "changes": 2
+ },
+ "question": "What percentage of mobile site visitors leave if a page takes over 3 seconds to load?",
+ "answer": "**53%.** Google and SOASTA found that 53% of mobile site visitors leave if a page takes longer than 3 seconds to load. That research is from 2017, when mobile connections were slower than they are today. Other sources date the original Google study to 2016, so the year is unclear.\n\nSource: Gladstone Digital, citing Google/SOASTA (https://gladstonedigital.com.au/blog/you-have-3-seconds)",
+ "citations": [
+  {
+   "url": "https://gladstonedigital.com.au/blog/you-have-3-seconds",
+   "title": "You Have 3 Seconds. Here's What Your Website Says About You.",
+   "cited_text": "Google and SOASTA found that **53% of mobile site visitors leave if a page takes longer than 3 seconds to load**. ",
+   "sentence": "Google and SOASTA found that 53% of mobile site visitors leave if a page takes longer than 3 seconds to load."
+  }
+ ],
+ "claim": {
+  "figure": "53%",
+  "statement": "**53%.** Google and SOASTA found that 53% of mobile site visitors leave if a page takes longer than 3 seconds to load.",
+  "subject": "Share of mobile visitors who leave if a page takes over 3 seconds"
+ },
+ "claim_checks": {
+  "figure_in_answer": true,
+  "citation_backs_figure": true,
+  "figure_in_cited_text": true
+ },
+ "citation": {
+  "url": "https://gladstonedigital.com.au/blog/you-have-3-seconds",
+  "title": "You Have 3 Seconds. Here's What Your Website Says About You.",
+  "cited_text": "Google and SOASTA found that **53% of mobile site visitors leave if a page takes longer than 3 seconds to load**. ",
+  "sentence": "Google and SOASTA found that 53% of mobile site visitors leave if a page takes longer than 3 seconds to load."
+ },
+ "secs": 37.1,
+ "model_calls": 9,
+ "title": "\u201c53% of mobile visitors leave slow sites\u201d: the AI's source, traced back three pages to Google's 2016 study"
+}

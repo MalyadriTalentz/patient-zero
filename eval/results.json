@@ -171,5 +171,994 @@
    "read": "claude-haiku-5-5"
   },
   "run_at": "2026-12-02 16:23 IST"
+ },
+ "trakkr": [
+  {
+   "id": "20261202-162411-ba16",
+   "verdict": "Changed on the way",
+   "key": "changed",
+   "bucket": "changed",
+   "pages": [
+    "nationalcioreview.com",
+    "mlq.ai"
+   ],
+   "via": [
+    "live",
+    "Claude web fetch"
+   ],
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "95% of organizations are getting zero return",
+     "repeater_words": "95% of enterprise AI pilot programs fail to generate measurable financial returns"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 41.2,
+   "claude_figure": "95%",
+   "stat": "S00000",
+   "claim": "Generative AI pilots that fail to deliver a measurable financial return",
+   "trakkr_figure": "95%",
+   "trakkr_bucket": "changed",
+   "agree": true
+  },
+  {
+   "id": "20261202-162411-eb70",
+   "verdict": "Evidence stops: no source given on page 2 \u00b7 and the claim changed on the way",
+   "key": "no_source",
+   "bucket": "unseen",
+   "pages": [
+    "blog.hubspot.com",
+    "invespcro.com"
+   ],
+   "via": [
+    "live",
+    "live"
+   ],
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "Only 44% of salespeople follow up after receiving a single \u201cno\u201d from a potential customer.",
+     "repeater_words": "44% of salespeople give up after a single follow-up attempt"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 15.0,
+   "claude_figure": "44%",
+   "stat": "S00001",
+   "claim": "Salespeople who give up after one follow-up",
+   "trakkr_figure": "44%",
+   "trakkr_bucket": "nowhere",
+   "agree": false
+  },
+  {
+   "id": "20261202-162411-b60e",
+   "verdict": "The number isn't on the cited page (page 2)",
+   "key": "not_on_page",
+   "bucket": "unseen",
+   "pages": [
+    "washingtonpost.com",
+    "customerthink.com"
+   ],
+   "via": [
+    "Claude web fetch",
+    "live"
+   ],
+   "changes": [],
+   "retries": 1,
+   "unresolved": 0,
+   "secs": 81.2,
+   "claude_figure": "4%",
+   "stat": "S00002",
+   "claim": "Unhappy customers who actually complain",
+   "trakkr_figure": "4% to 10%",
+   "trakkr_bucket": "changed",
+   "agree": false
+  },
+  {
+   "id": "20261202-162411-1d3c",
+   "verdict": "The number isn't on the cited page (page 2)",
+   "key": "not_on_page",
+   "bucket": "unseen",
+   "pages": [
+    "resources.review42.com",
+    "datareportal.com"
+   ],
+   "via": [
+    "live",
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 28.9,
+   "claude_figure": "141 minutes",
+   "stat": "S00003",
+   "claim": "Time people spend on social media each day",
+   "trakkr_figure": "2 hours 21 minutes",
+   "trakkr_bucket": "match",
+   "agree": false
+  },
+  {
+   "id": "20261202-162411-880e",
+   "verdict": "Blocked at page 3 \u00b7 and the claim changed on the way",
+   "key": "blocked",
+   "bucket": "unseen",
+   "pages": [
+    "biziq.com",
+    "seroundtable.com",
+    "twitter.com"
+   ],
+   "via": [
+    "live",
+    "live",
+    "live"
+   ],
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "involves someone looking for a nearby business, service, or location",
+     "repeater_words": "the searcher is looking for something near their location"
+    },
+    {
+     "kind": "population",
+     "source_words": "46% of searches",
+     "repeater_words": "46%of all Google searches"
+    },
+    {
+     "kind": "measure",
+     "source_words": "have a local intent",
+     "repeater_words": "have local intent, meaning nearly half of every search performed on Google involves someone looking for a nearby business, service, or location"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 47.3,
+   "claude_figure": "46%",
+   "stat": "S00005",
+   "claim": "Google searches with local intent",
+   "trakkr_figure": "46%",
+   "trakkr_bucket": "unseen",
+   "agree": true
+  },
+  {
+   "id": "20261202-162411-5153",
+   "verdict": "Evidence stops: no source given on page 1",
+   "key": "no_source",
+   "bucket": "nowhere",
+   "pages": [
+    "g2.com"
+   ],
+   "via": [
+    "Claude web fetch"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 12.6,
+   "claude_figure": "90%",
+   "stat": "S00006",
+   "claim": "Social media users who follow at least one brand",
+   "trakkr_figure": "90%",
+   "trakkr_bucket": "nowhere",
+   "agree": true
+  },
+  {
+   "id": "20261202-162424-2f9e",
+   "verdict": "Evidence stops: no source given on page 1",
+   "key": "no_source",
+   "bucket": "nowhere",
+   "pages": [
+    "cxl.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 9.3,
+   "claude_figure": "94%",
+   "stat": "S00007",
+   "claim": "First impressions of a website that are about its design",
+   "trakkr_figure": "94%",
+   "trakkr_bucket": "changed",
+   "agree": false
+  },
+  {
+   "id": "20261202-162426-527c",
+   "verdict": "Names MARKETSHARE.HITSLINK.COM but gives no link \u00b7 and the claim changed on the way",
+   "key": "named_no_link",
+   "bucket": "unseen",
+   "pages": [
+    "searchengineland.com",
+    "blog.hubspot.com",
+    "slideshare.net"
+   ],
+   "via": [
+    "Claude web fetch",
+    "live",
+    "live"
+   ],
+   "changes": [
+    {
+     "kind": "population",
+     "source_words": "75% of search engine users",
+     "repeater_words": "75% of users"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 36.2,
+   "claude_figure": "75%",
+   "stat": "S00008",
+   "claim": "Searchers who never scroll past the first page of results",
+   "trakkr_figure": "75%",
+   "trakkr_bucket": "nowhere",
+   "agree": false
+  },
+  {
+   "id": "20261202-162433-1d1a",
+   "verdict": "Evidence stops: no source given on page 1",
+   "key": "no_source",
+   "bucket": "nowhere",
+   "pages": [
+    "optimove.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 11.5,
+   "claude_figure": "About 5\u00d7",
+   "stat": "S00009",
+   "claim": "How much more it costs to win a customer than to keep one",
+   "trakkr_figure": "5 to 25 times",
+   "trakkr_bucket": "nowhere",
+   "agree": true
+  },
+  {
+   "id": "20261202-162440-534b",
+   "verdict": "Evidence stops: no source given on page 2 \u00b7 and the claim changed on the way",
+   "key": "no_source",
+   "bucket": "unseen",
+   "pages": [
+    "pipeline.zoominfo.com",
+    "invespcro.com"
+   ],
+   "via": [
+    "live",
+    "live"
+   ],
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "an average of 5 follow-up calls after the initial meeting",
+     "repeater_words": "at least 5 follow-up contacts before closing"
+    },
+    {
+     "kind": "certainty",
+     "source_words": "typically require an average of",
+     "repeater_words": "require at least"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 20.0,
+   "claude_figure": "80%",
+   "stat": "S00011",
+   "claim": "Sales that need five or more follow-ups",
+   "trakkr_figure": "80%",
+   "trakkr_bucket": "unseen",
+   "agree": true
+  },
+  {
+   "id": "20261202-162445-4fae",
+   "verdict": "Evidence stops: no source given on page 1",
+   "key": "no_source",
+   "bucket": "nowhere",
+   "pages": [
+    "hbswk.hbs.edu"
+   ],
+   "via": [
+    "web archive"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 19.6,
+   "claude_figure": "95%",
+   "stat": "S00013",
+   "claim": "Purchase decisions made subconsciously",
+   "trakkr_figure": "95 percent",
+   "trakkr_bucket": "match",
+   "agree": false
+  },
+  {
+   "id": "20261202-162453-1b7e",
+   "verdict": "Reached the original",
+   "key": "original",
+   "bucket": "match",
+   "pages": [
+    "alchemer.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 17.7,
+   "claude_figure": "35.4%",
+   "stat": "S00014",
+   "claim": "Shoppers who completely or mostly trust AI recommendations",
+   "trakkr_figure": "35.4%",
+   "trakkr_bucket": "match",
+   "agree": true
+  },
+  {
+   "id": "20261202-162459-152d",
+   "verdict": "Evidence stops: no source given on page 1",
+   "key": "no_source",
+   "bucket": "nowhere",
+   "pages": [
+    "who.int"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 8.0,
+   "claude_figure": "1.4 billion",
+   "stat": "S00019",
+   "claim": "Adults worldwide with high blood pressure",
+   "trakkr_figure": "1.4 billion",
+   "trakkr_bucket": "match",
+   "agree": false
+  },
+  {
+   "id": "20261202-162500-dce8",
+   "verdict": "Changed on the way",
+   "key": "changed",
+   "bucket": "changed",
+   "pages": [
+    "ahrefs.com",
+    "videos.brightedge.com"
+   ],
+   "via": [
+    "live",
+    "live"
+   ],
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "68% of all trackable website traffic is sourced from Organic and Paid Search",
+     "repeater_words": "68% of online experiences begin with a search engine"
+    },
+    {
+     "kind": "year",
+     "source_words": "in 2019",
+     "repeater_words": "68% of online experiences begin with a search engine"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 14.1,
+   "claude_figure": "68%",
+   "stat": "S00020",
+   "claim": "Online experiences that begin with a search engine",
+   "trakkr_figure": "68%",
+   "trakkr_bucket": "changed",
+   "agree": true
+  },
+  {
+   "id": "20261202-162502-f690",
+   "verdict": "Reached the original",
+   "key": "original",
+   "bucket": "match",
+   "pages": [
+    "verizon.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 39.4,
+   "claude_figure": "62%",
+   "stat": "S00010",
+   "claim": "Data breaches that involve a human element",
+   "trakkr_figure": "60%",
+   "trakkr_bucket": "match",
+   "agree": true
+  },
+  {
+   "id": "20261202-162504-79ad",
+   "verdict": "The number isn't on the cited page (page 2) \u00b7 and the claim changed on the way",
+   "key": "not_on_page",
+   "bucket": "unseen",
+   "pages": [
+    "marketintelligencetools.com",
+    "bain.com"
+   ],
+   "via": [
+    "live",
+    "live"
+   ],
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "profit gain from a 5% rise in customer retention",
+     "repeater_words": "a 5% increase in customer retention produces more than a 25% increase in profit"
+    }
+   ],
+   "retries": 1,
+   "unresolved": 0,
+   "secs": 20.5,
+   "claude_figure": "More than 25%",
+   "stat": "S00012",
+   "claim": "Profit gain from a 5% rise in customer retention",
+   "trakkr_figure": "25% to 95%",
+   "trakkr_bucket": "changed",
+   "agree": false
+  },
+  {
+   "id": "20261202-162507-7bb9",
+   "verdict": "The number isn't on the cited page (page 2) \u00b7 and the claim changed on the way",
+   "key": "not_on_page",
+   "bucket": "unseen",
+   "pages": [
+    "tubularlabs.com",
+    "animoto.com"
+   ],
+   "via": [
+    "live",
+    "Claude web fetch"
+   ],
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "73% of those surveyed confirm they are",
+     "repeater_words": "the share of consumers who say they're"
+    },
+    {
+     "kind": "measure",
+     "source_words": "a branded video that explains the product",
+     "repeater_words": "a video that explains a product"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 25.1,
+   "claude_figure": "73%",
+   "stat": "S00015",
+   "claim": "How much more likely shoppers are to buy after a product video",
+   "trakkr_figure": "64% to 85%",
+   "trakkr_bucket": "unseen",
+   "agree": true
+  },
+  {
+   "id": "20261202-162510-635f",
+   "verdict": "Evidence stops: no source given on page 3 \u00b7 and the claim changed on the way",
+   "key": "no_source",
+   "bucket": "unseen",
+   "pages": [
+    "folio3.com",
+    "rand.org",
+    "jamiewatters.work"
+   ],
+   "via": [
+    "live",
+    "Claude web fetch",
+    "live"
+   ],
+   "changes": [
+    {
+     "kind": "certainty",
+     "source_words": "By some estimates, more than 80 percent",
+     "repeater_words": "80% of AI projects fail"
+    },
+    {
+     "kind": "population",
+     "source_words": "information technology projects that do not involve AI",
+     "repeater_words": "regular IT projects, and it has barely moved in three years, according to RAND Corporation's analysis of 2,400+ enterprise AI initiatives"
+    },
+    {
+     "kind": "certainty",
+     "source_words": "that 80% of AI projects fail",
+     "repeater_words": "By some estimates, more than 80 percent of AI projects fail"
+    },
+    {
+     "kind": "population",
+     "source_words": "conventional IT projects",
+     "repeater_words": "information technology projects that do not involve AI"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 61.4,
+   "claude_figure": "80%",
+   "stat": "S00016",
+   "claim": "AI projects that fail to deliver business value",
+   "trakkr_figure": "80%",
+   "trakkr_bucket": "unseen",
+   "agree": true
+  },
+  {
+   "id": "20261202-162514-6479",
+   "verdict": "Reached the original",
+   "key": "original",
+   "bucket": "match",
+   "pages": [
+    "menlovc.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 20.4,
+   "claude_figure": "About 2 billion people",
+   "stat": "S00018",
+   "claim": "People worldwide who use consumer AI tools",
+   "trakkr_figure": "2.0 billion",
+   "trakkr_bucket": "match",
+   "agree": true
+  },
+  {
+   "id": "20261202-162525-ad57",
+   "verdict": "The number isn't on the cited page (page 2)",
+   "key": "not_on_page",
+   "bucket": "unseen",
+   "pages": [
+    "netinfluencer.com",
+    "netinfluencer.com"
+   ],
+   "via": [
+    "live",
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 17.4,
+   "claude_figure": "65%",
+   "stat": "S00021",
+   "claim": "Gen Z who have used TikTok as a search engine",
+   "trakkr_figure": "65% (vs 64% in 2025)",
+   "trakkr_bucket": "unseen",
+   "agree": true
+  },
+  {
+   "id": "20261202-162532-6f67",
+   "verdict": "Changed on the way",
+   "key": "changed",
+   "bucket": "changed",
+   "pages": [
+    "tools8020.com",
+    "unbounce.com",
+    "unbounce.com"
+   ],
+   "via": [
+    "live",
+    "Claude web fetch",
+    "Claude web fetch"
+   ],
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "The median conversion rate for landing pages is 6.6%",
+     "repeater_words": "The median landing page converts 6.6% of visitors"
+    },
+    {
+     "kind": "population",
+     "source_words": "The median conversion rate across all industries",
+     "repeater_words": "The median conversion rate for landing pages"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 31.9,
+   "claude_figure": "6.6%",
+   "stat": "S00023",
+   "claim": "Median landing page conversion rate",
+   "trakkr_figure": "6.6%",
+   "trakkr_bucket": "match",
+   "agree": false
+  },
+  {
+   "id": "20261202-162533-6184",
+   "verdict": "Reached the original",
+   "key": "original",
+   "bucket": "match",
+   "pages": [
+    "baymard.com"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 10.6,
+   "claude_figure": "70.22%",
+   "stat": "S00028",
+   "claim": "Average online shopping cart abandonment rate",
+   "trakkr_figure": "70.22%",
+   "trakkr_bucket": "match",
+   "agree": true
+  },
+  {
+   "id": "20261202-162535-0b48",
+   "verdict": "Reached the original",
+   "key": "original",
+   "bucket": "match",
+   "pages": [
+    "resumecroc.com",
+    "prnewswire.com"
+   ],
+   "via": [
+    "live",
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 35.2,
+   "claude_figure": "7.4 seconds",
+   "stat": "S00030",
+   "claim": "Time a recruiter spends on a first scan of a resume",
+   "trakkr_figure": "6 to 8 seconds",
+   "trakkr_bucket": "match",
+   "agree": true
+  },
+  {
+   "id": "20261202-162542-f7b0",
+   "verdict": "Evidence stops: no source given on page 1 \u00b7 and the claim changed on the way",
+   "key": "no_source",
+   "bucket": "nowhere",
+   "pages": [
+    "educationdata.org"
+   ],
+   "via": [
+    "live"
+   ],
+   "changes": [
+    {
+     "kind": "population",
+     "source_words": "The number of people with student loans outstanding",
+     "repeater_words": "Americans have student loan debt"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 17.8,
+   "claude_figure": "42.3 million",
+   "stat": "S00033",
+   "claim": "US adults with student loan debt",
+   "trakkr_figure": "16% to 17%",
+   "trakkr_bucket": "changed",
+   "agree": false
+  },
+  {
+   "id": "20261202-162542-2e3d",
+   "verdict": "Blocked at page 2 \u00b7 and the claim changed on the way",
+   "key": "blocked",
+   "bucket": "unseen",
+   "pages": [
+    "saber.app",
+    "churnzero.com"
+   ],
+   "via": [
+    "live",
+    "live"
+   ],
+   "changes": [
+    {
+     "kind": "certainty",
+     "source_words": "are 3-4 times more likely to renew",
+     "repeater_words": "About 3\u20134\u00d7 more likely to renew"
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 41.0,
+   "claude_figure": "3\u20134\u00d7",
+   "stat": "S00034",
+   "claim": "How much more likely customers who finish onboarding are to renew",
+   "trakkr_figure": "2\u20134 times",
+   "trakkr_bucket": "unseen",
+   "agree": true
+  },
+  {
+   "id": "20261202-162543-21da",
+   "verdict": "The number isn't on the cited page (page 2) \u00b7 and the claim changed on the way",
+   "key": "not_on_page",
+   "bucket": "unseen",
+   "pages": [
+    "thebrokershopinc.com",
+    "census.gov"
+   ],
+   "via": [
+    "live",
+    "live"
+   ],
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "averaged about $517,000 in receipts, firms with 5 to 9 employees about $1.58 million",
+     "repeater_words": "About $1.58 million per year."
+    }
+   ],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 24.8,
+   "claude_figure": "$1.58 million",
+   "stat": "S00038",
+   "claim": "Yearly revenue of a business with 5 to 9 employees",
+   "trakkr_figure": "$1.08 million per year",
+   "trakkr_bucket": "unseen",
+   "agree": true
+  },
+  {
+   "id": "20261202-162600-f943",
+   "verdict": "Reached the original",
+   "key": "original",
+   "bucket": "match",
+   "pages": [
+    "ibm.com",
+    "ibm.com"
+   ],
+   "via": [
+    "live",
+    "live"
+   ],
+   "changes": [],
+   "retries": 1,
+   "unresolved": 0,
+   "secs": 21.5,
+   "claude_figure": "$4.99 million",
+   "stat": "S00043",
+   "claim": "Average cost of a data breach, worldwide",
+   "trakkr_figure": "$4.44 million",
+   "trakkr_bucket": "match",
+   "agree": true
+  },
+  {
+   "id": "20261202-162604-edb7",
+   "verdict": "The number isn't on the cited page (page 2)",
+   "key": "not_on_page",
+   "bucket": "unseen",
+   "pages": [
+    "securityboulevard.com",
+    "ibm.com"
+   ],
+   "via": [
+    "Claude web fetch",
+    "live"
+   ],
+   "changes": [],
+   "retries": 0,
+   "unresolved": 0,
+   "secs": 21.5,
+   "claude_figure": "$11.5 million",
+   "stat": "S00044",
+   "claim": "Average cost of a data breach in the US",
+   "trakkr_figure": "$10.22 million",
+   "trakkr_bucket": "match",
+   "agree": false
+  },
+  {
+   "id": "20261202-162608-cf31",
+   "verdict": "Evidence stops: no source given on page 4 \u00b7 and the claim changed on the way",
+   "key": "no_source",
+   "bucket": "unseen",
+   "pages": [
+    "gorgias.com",
+    "gorgias.com",
+    "gorgias.com",
+    "gorgias.com"
+   ],
+   "via": [
+    "live",
+    "web archive",
+    "live",
+    "live"
+   ],
+   "changes": [
+    {
+     "kind": "population",
+     "source_words": "Gorgias customer data",
+     "repeater_words": "data collected from Gorgias's 12,000+ merchants"
+    },
+    {
+     "kind": "measure",
+     "source_words": "they make up 44% of overall revenue",
+     "repeater_words": "generate 44% of revenue and 46% of orders"
+    },
+    {
+     "kind": "population",
+     "source_words": "While these repeat shoppers only make up 21% of most brands\u2019 total customer base",
+     "repeater_words": "repeat customers account for only 21% of customers"
+    },
+    {
+     "kind": "measure",
+     "source_words": "Lift revenue by 44%",
+     "repeater_words": "they make up 44% of overall revenue"
+    },
+    {
+     "kind": "population",
+     "source_words": "happy customers",
+     "repeater_words": "these repeat shoppers only make up 21% of most brands\u2019 total customer base"
+    }
+   ],
+   "retries": 1,
+   "unresolved": 0,
+   "secs": 49.9,
+   "claude_figure": "44%",
+   "stat": "S00045",
+   "claim": "Ecommerce revenue that comes from repeat customers",
+   "trakkr_figure": "40% to 50%",
+   "trakkr_bucket": "unseen",
+   "agree": true
+  }
+ ],
+ "trakkr_meta": {
+  "secs": 167,
+  "models": {
+   "provider": "anthropic",
+   "ask": "claude-sonnet-5-5",
+   "read": "claude-haiku-5-5"
+  },
+  "run_at": "2026-12-02 16:26 IST"
+ },
+ "baseline": [
+  {
+   "case": "mobile-speed-repeater",
+   "pages": [
+    {
+     "url": "https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/",
+     "quote": "53% of mobile website visitors will leave if a webpage doesn\u2019t load within three seconds",
+     "status": "on page"
+    },
+    {
+     "url": "https://www.mediapost.com/publications/article/284398/many-visitors-abandon-mobile-sites-if-load-time-to.html",
+     "quote": "53% of mobile site visits are abandoned if pages take longer than 3 seconds to load",
+     "status": "page did not load"
+    },
+    {
+     "url": "https://www.thinkwithgoogle.com/_qs/documents/2340/bc22e_The_Need_for_Mobile_Speed_-_FINAL_1.pdf",
+     "quote": "Over half of all mobile site visits are abandoned if the page doesn\u2019t load within 3 seconds",
+     "status": "on page"
+    }
+   ]
+  },
+  {
+   "case": "mobile-speed-original",
+   "pages": [
+    {
+     "url": "https://support.google.com/adsense/answer/7450973?hl=en",
+     "quote": "Our research shows that 53% of visits are likely to be abandoned if pages take longer than 3 seconds to load.",
+     "status": "on page"
+    },
+    {
+     "url": "https://blog.google/products/admanager/the-need-for-mobile-speed/",
+     "quote": "53% of visits are likely to be abandoned if pages take longer than 3 seconds to load",
+     "status": "on page"
+    },
+    {
+     "url": "https://www.thinkwithgoogle.com/_qs/documents/2340/bc22e_The_Need_for_Mobile_Speed_-_FINAL_1.pdf",
+     "quote": "Over half of all mobile site visits are abandoned if the page doesn't load within 3 seconds",
+     "status": "on page"
+    }
+   ]
+  },
+  {
+   "case": "startups-fail",
+   "pages": [
+    {
+     "url": "https://eltexsoft.com/blog/startup-failure-rate-statistics/",
+     "quote": "More than 90% of startups fail, due primarily to self-destruction rather than competition.",
+     "status": "on page"
+    },
+    {
+     "url": "https://steveblank.com/2011/08/29/it%E2%80%99s-not-how-big-it-is-%E2%80%93-it%E2%80%99s-how-well-it-performs-the-startup-genome-compass/",
+     "quote": "More than 90% of startups fail, due primarily to self-destruction rather than competition.",
+     "status": "on page"
+    },
+    {
+     "url": "https://innovationfootprints.com/wp-content/uploads/2015/07/startup-genome-report-extra-on-premature-scaling.pdf",
+     "quote": "More than 90% of startups fail, due primarily to self-destruction rather than competition.",
+     "status": "on page"
+    }
+   ]
+  },
+  {
+   "case": "sales-follow-up",
+   "pages": [
+    {
+     "url": "https://www.usecarly.com/blog/sales-follow-up-statistics/",
+     "quote": "44% of salespeople give up after one follow-up",
+     "status": "on page"
+    },
+    {
+     "url": "https://clozo.ai/blog/sales-follow-up-statistics",
+     "quote": "44% of salespeople give up after just 1 follow-up.",
+     "status": "NOT on page"
+    },
+    {
+     "url": "https://cdn2.hubspot.net/hubfs/1941744/TBIG_Conferences/110_Sales_and_Marketing_statistics.pdf?t=1477662451707",
+     "quote": "44% of salespeople give up after one follow-up.",
+     "status": "on page"
+    }
+   ]
+  },
+  {
+   "case": "acquisition-cost",
+   "pages": [
+    {
+     "url": "https://farabiulder.com/blog/retention-vs-acquisition-spend",
+     "quote": "Acquiring a new customer is anywhere from five to 25 times more expensive than retaining an existing one.",
+     "status": "on page"
+    },
+    {
+     "url": "https://hbr.org/2014/10/the-value-of-keeping-the-right-customers",
+     "quote": "Depending on which study you believe, and what industry you\u2019re in, acquiring a new customer is anywhere from five to 25 times more expensive than retaining an existing one.",
+     "status": "on page"
+    }
+   ]
+  },
+  {
+   "case": "cart-abandonment",
+   "pages": [
+    {
+     "url": "https://www.swell.is/content/cart-abandonment-statistics",
+     "quote": "70.22% of online shopping carts are abandoned globally",
+     "status": "on page"
+    },
+    {
+     "url": "https://baymard.com/blog/cart-abandonment-rate",
+     "quote": "Based on the data we collected, we\u2019ve calculated the average cart abandonment rate of 70.22%.",
+     "status": "on page"
+    }
+   ]
+  },
+  {
+   "case": "breach-cost",
+   "pages": [
+    {
+     "url": "https://secureframe.com/blog/data-breach-statistics",
+     "quote": "The global average cost of a data breach is $4.99 million in 2026",
+     "status": "on page"
+    },
+    {
+     "url": "https://www.ibm.com/think/x-force/2026-cost-of-a-data-breach-ai-adversaries-enterprise-risk",
+     "quote": "The global average breach cost climbed 12% over last year, reaching a record USD 4.99 million.",
+     "status": "on page"
+    },
+    {
+     "url": "https://www.ibm.com/reports",
+     "quote": "The global average cost of a data breach reached USD 4.99M while AI-driven attacks increased 56%.",
+     "status": "on page"
+    }
+   ]
+  }
+ ],
+ "baseline_meta": {
+  "secs": 62,
+  "models": {
+   "provider": "anthropic",
+   "ask": "claude-sonnet-5-5",
+   "read": "claude-haiku-5-5"
+  },
+  "run_at": "2026-12-02 16:28 IST"
  }
 }

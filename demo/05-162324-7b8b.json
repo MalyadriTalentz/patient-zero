@@ -1,0 +1,99 @@
+{
+ "id": "20261202-162324-7b8b",
+ "mode": "citation",
+ "started": "2026-12-02T16:23:24+05:30",
+ "models": {
+  "provider": "anthropic",
+  "ask": "claude-sonnet-5-5",
+  "read": "claude-haiku-5-5"
+ },
+ "steps": [
+  {
+   "n": 1,
+   "url": "https://baymard.com/lists/cart-abandonment-rate",
+   "reached_by": {
+    "how": "given"
+   },
+   "page": {
+    "url": "https://baymard.com/lists/cart-abandonment-rate",
+    "final_url": "https://baymard.com/blog/cart-abandonment-rate",
+    "ok": true,
+    "status": 200,
+    "kind": "html",
+    "title": "Cart Abandonment Rate: 50 Statistics & Why People Abandon (2026)",
+    "fetched_at": "2026-12-02T16:23:25+05:30",
+    "via": "live",
+    "error": "",
+    "redirected": true,
+    "archive_url": "",
+    "archived_on": "",
+    "published": "2026-10-28",
+    "secs": 1.7,
+    "n_links": 60,
+    "chars": 14759,
+    "domain": "baymard.com"
+   },
+   "tries": [
+    {
+     "via": "live",
+     "ok": true,
+     "error": "",
+     "status": 200
+    }
+   ],
+   "read": {
+    "reading": {
+     "figure_found": true,
+     "quote": "Average documented cart abandonment rate\n70.22%\nRoughly 7 in 10 online shopping carts are abandoned before purchase. Calculated as the unweighted average of 50 studies published 2006\u20132025.",
+     "closest_quote": "",
+     "source_link": null,
+     "named_source": null,
+     "is_original": true,
+     "method_quote": "Based on the data we collected, we\u2019ve calculated the average cart abandonment rate of 70.22%. This value is an average calculated based on 50 different studies containing statistics on ecommerce shopping cart abandonment."
+    },
+    "checks": {
+     "quote_on_page": true,
+     "quote_match": "exact",
+     "figure_in_quote": "exact",
+     "method_on_page": true
+    },
+    "unresolved": [],
+    "retries": [],
+    "found": true,
+    "link": null,
+    "named_source": null,
+    "original": true,
+    "secs": 2.6
+   },
+   "quote": "Average documented cart abandonment rate\n70.22%\nRoughly 7 in 10 online shopping carts are abandoned before purchase. Calculated as the unweighted average of 50 studies published 2006\u20132025.",
+   "context": "\u2026ndonment Rate: 50 Statistics & Why People Abandon (2026) A comprehensive list of 50 different ecommerce cart abandonment rate statistics, and large-scale qualitative survey results on why people abandon. Richard Lam\u00b7Oct 28, 2026Updated Oct 28, 2026\u00b75 min read Average documented cart abandonment rate 70.22% Roughly 7 in 10 online shopping carts are abandoned before purchase. Calculated as the unweighted average of 50 studies published 2006\u20132025. See all 50 studies \u2193 studies averaged 50 range across studies 55\u201384% conversion lift possible via checkout UX 35.26% recoverable orders, US & EU $260B Based on the data we collected, we\u2019ve calculated the average cart abandonment rate of 70.22%. This value is \u2026",
+   "link_url": null,
+   "named_source": null,
+   "changes": [],
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   }
+  }
+ ],
+ "stop": {
+  "reason": "original",
+  "step": 1
+ },
+ "verdict": {
+  "key": "original",
+  "label": "Reached the original",
+  "bucket": "match",
+  "changes": 0
+ },
+ "claim": {
+  "figure": "70.22%",
+  "statement": "70.22% of online shopping carts are abandoned",
+  "subject": ""
+ },
+ "secs": 4.3,
+ "model_calls": 7,
+ "title": "\u201c70.22% of carts are abandoned\u201d: reaches the original calculation"
+}

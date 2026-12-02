@@ -1,0 +1,203 @@
+{
+ "id": "20261202-162603-d4fc",
+ "mode": "ask",
+ "started": "2026-12-02T16:26:03+05:30",
+ "models": {
+  "provider": "anthropic",
+  "ask": "claude-sonnet-5-5",
+  "read": "claude-haiku-5-5"
+ },
+ "steps": [
+  {
+   "n": 1,
+   "url": "https://blog.hubspot.com/sales/sales-statistics",
+   "reached_by": {
+    "how": "cited by Claude"
+   },
+   "page": {
+    "url": "https://blog.hubspot.com/sales/sales-statistics",
+    "final_url": "https://blog.hubspot.com/sales/sales-statistics",
+    "ok": true,
+    "status": 200,
+    "kind": "html",
+    "title": "97 key sales statistics to help you sell smarter in 2025",
+    "fetched_at": "2026-12-02T16:26:10+05:30",
+    "via": "live",
+    "error": "",
+    "redirected": false,
+    "archive_url": "",
+    "archived_on": "",
+    "published": "2026-02-24",
+    "secs": 0.6,
+    "n_links": 50,
+    "chars": 24714,
+    "domain": "blog.hubspot.com"
+   },
+   "tries": [
+    {
+     "via": "live",
+     "ok": true,
+     "error": "",
+     "status": 200
+    }
+   ],
+   "read": {
+    "reading": {
+     "figure_found": true,
+     "quote": "44% of salespeople [L16] give up after a single follow-up attempt (Invesp [L17]).",
+     "closest_quote": "",
+     "source_link": 16,
+     "named_source": "Invesp",
+     "is_original": false,
+     "method_quote": ""
+    },
+    "checks": {
+     "quote_on_page": true,
+     "quote_match": "exact",
+     "figure_in_quote": "exact",
+     "link_valid": true
+    },
+    "unresolved": [],
+    "retries": [],
+    "found": true,
+    "link": 16,
+    "named_source": "Invesp",
+    "original": false,
+    "secs": 2.4
+   },
+   "quote": "44% of salespeople give up after a single follow-up attempt (Invesp).",
+   "context": "\u2026e sales process (HubSpot). 11. 60% of customers reject an offer four times before buying (Invesp). 12. 80% of successful sales take five or more follow-up calls (Invesp). 13. Nearly half of all salespeople (48%) never make any follow-up attempts (Invesp). 14. 44% of salespeople give up after a single follow-up attempt (Invesp). 15. The first follow-up email can increase reply rates by an impressive 49% (Belkins). 16. The ideal number of follow-ups for optimal results in a B2B outreach campaign is two emails (Belkins). 17. Cold email outreach campaigns using three email rounds typica\u2026",
+   "link_url": "https://www.invespcro.com/blog/sale-follow-ups/",
+   "named_source": null,
+   "changes": [],
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true,
+    "claude_cited_text_on_page": true
+   }
+  },
+  {
+   "n": 2,
+   "url": "https://www.invespcro.com/blog/sale-follow-ups/",
+   "reached_by": {
+    "how": "link",
+    "n": 16,
+    "anchor": "60% of customers",
+    "from": 1
+   },
+   "page": {
+    "url": "https://www.invespcro.com/blog/sale-follow-ups/",
+    "final_url": "https://www.invespcro.com/blog/sale-follow-ups/",
+    "ok": true,
+    "status": 200,
+    "kind": "html",
+    "title": "The Importance of Sale Follow-Ups \u2013 Statistics | Invesp",
+    "fetched_at": "2026-12-02T16:26:14+05:30",
+    "via": "live",
+    "error": "",
+    "redirected": false,
+    "archive_url": "",
+    "archived_on": "",
+    "published": "2019-06-08",
+    "secs": 0.5,
+    "n_links": 33,
+    "chars": 11157,
+    "domain": "invespcro.com"
+   },
+   "tries": [
+    {
+     "via": "live",
+     "ok": true,
+     "error": "",
+     "status": 200
+    }
+   ],
+   "read": {
+    "reading": {
+     "figure_found": true,
+     "quote": "Only 44% of salespeople follow up after receiving a single \u201cno\u201d from a potential customer.",
+     "closest_quote": "Nearly Half Give Up After First Contact: A staggering 48% of sales teams never even attempt a follow-up after an initial interaction, leaving valuable opportunities on the table.",
+     "source_link": null,
+     "named_source": null,
+     "is_original": false,
+     "method_quote": ""
+    },
+    "checks": {
+     "quote_on_page": true,
+     "quote_match": "exact",
+     "figure_in_quote": "exact"
+    },
+    "unresolved": [],
+    "retries": [],
+    "found": true,
+    "link": null,
+    "named_source": null,
+    "original": false,
+    "secs": 2.0
+   },
+   "quote": "Only 44% of salespeople follow up after receiving a single \u201cno\u201d from a potential customer.",
+   "context": "\u2026w Become Follow-Up Champions: Just 12% of salespeople demonstrate persistence by making three or more follow-ups, indicating a significant gap in effective sales practices. Persistence After Objections: Where Many Fall Short: 3. Initial \u201cNo\u201d Discourages Many: Only 44% of salespeople follow up after receiving a single \u201cno\u201d from a potential customer. This number dwindles further with each subsequent rejection, demonstrating a lack of resilience in the face of objections. These statistics paint a clear picture: sales success hinges on persistent follow-up. If you\u2019re a sales rep who gives up too early, reme\u2026",
+   "link_url": null,
+   "named_source": null,
+   "changes": [
+    {
+     "kind": "measure",
+     "source_words": "Only 44% of salespeople follow up after receiving a single \u201cno\u201d from a potential customer.",
+     "repeater_words": "44% of salespeople give up after a single follow-up attempt"
+    }
+   ],
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   }
+  }
+ ],
+ "stop": {
+  "reason": "no_source",
+  "step": 2
+ },
+ "verdict": {
+  "key": "no_source",
+  "label": "Evidence stops: no source given on page 2 \u00b7 and the claim changed on the way",
+  "bucket": "unseen",
+  "changes": 1
+ },
+ "question": "What percentage of salespeople give up after one follow-up?",
+ "answer": "**44%.** HubSpot's sales statistics roundup reports that 44% of salespeople give up after a single follow-up attempt, and it attributes the figure to Invesp.\n\nOther sites repeat the number, but some credit different original sources. ZoomInfo, for example, marks it as \"source pending verification\". Treat it as a widely cited industry statistic, not a rigorously verified one.\n\nSource: https://blog.hubspot.com/sales/sales-statistics",
+ "citations": [
+  {
+   "url": "https://blog.hubspot.com/sales/sales-statistics",
+   "title": "97 key sales statistics to help you sell smarter in 2025",
+   "cited_text": "** 44% of salespeople give up after a single follow-up attempt (Invesp).\n\n",
+   "sentence": "HubSpot's sales statistics roundup reports that 44% of salespeople give up after a single follow-up attempt"
+  },
+  {
+   "url": "https://pipeline.zoominfo.com/sales/sales-follow-up-statistics",
+   "title": "Sales Follow Up Statistics: 30+ Stats for 2026",
+   "cited_text": "**44% of salespeople give up after just one follow-up attempt** (source pending verification). ",
+   "sentence": "\"source pending verification\""
+  }
+ ],
+ "claim": {
+  "figure": "44%",
+  "statement": "**44%.** HubSpot's sales statistics roundup reports that 44% of salespeople give up after a single follow-up attempt, and it attributes the figure to Invesp.",
+  "subject": "Share of salespeople who give up after a single follow-up attempt"
+ },
+ "claim_checks": {
+  "figure_in_answer": true,
+  "citation_backs_figure": true,
+  "figure_in_cited_text": true
+ },
+ "citation": {
+  "url": "https://blog.hubspot.com/sales/sales-statistics",
+  "title": "97 key sales statistics to help you sell smarter in 2025",
+  "cited_text": "** 44% of salespeople give up after a single follow-up attempt (Invesp).\n\n",
+  "sentence": "HubSpot's sales statistics roundup reports that 44% of salespeople give up after a single follow-up attempt"
+ },
+ "secs": 14.5,
+ "model_calls": 6,
+ "title": "\u201c44% of salespeople give up after one follow-up\u201d: the source says something else"
+}

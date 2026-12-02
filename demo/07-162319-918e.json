@@ -1,0 +1,99 @@
+{
+ "id": "20261202-162319-918e",
+ "mode": "citation",
+ "started": "2026-12-02T16:23:19+05:30",
+ "models": {
+  "provider": "anthropic",
+  "ask": "claude-sonnet-5-5",
+  "read": "claude-haiku-5-5"
+ },
+ "steps": [
+  {
+   "n": 1,
+   "url": "https://blog.google/products/admanager/the-need-for-mobile-speed/",
+   "reached_by": {
+    "how": "given"
+   },
+   "page": {
+    "url": "https://blog.google/products/admanager/the-need-for-mobile-speed/",
+    "final_url": "https://blog.google/products/admanager/the-need-for-mobile-speed/",
+    "ok": true,
+    "status": 200,
+    "kind": "html",
+    "title": "The need for mobile speed.",
+    "fetched_at": "2026-12-02T16:23:21+05:30",
+    "via": "live",
+    "error": "",
+    "redirected": false,
+    "archive_url": "",
+    "archived_on": "",
+    "published": "2016-09-08",
+    "secs": 1.6,
+    "n_links": 16,
+    "chars": 5830,
+    "domain": "blog.google"
+   },
+   "tries": [
+    {
+     "via": "live",
+     "ok": true,
+     "error": "",
+     "status": 200
+    }
+   ],
+   "read": {
+    "reading": {
+     "figure_found": true,
+     "quote": "53% of visits are likely to be abandoned if pages take longer than 3 seconds to load",
+     "closest_quote": "",
+     "source_link": null,
+     "named_source": null,
+     "is_original": true,
+     "method_quote": "Google Data, Aggregated, anonymized Google Analytics data from a sample of mWeb sites opted into sharing benchmark data, n=3.7K, Global, March 2016"
+    },
+    "checks": {
+     "quote_on_page": true,
+     "quote_match": "exact",
+     "figure_in_quote": "exact",
+     "method_on_page": true
+    },
+    "unresolved": [],
+    "retries": [],
+    "found": true,
+    "link": null,
+    "named_source": null,
+    "original": true,
+    "secs": 2.6
+   },
+   "quote": "53% of visits are likely to be abandoned if pages take longer than 3 seconds to load",
+   "context": "\u2026, to our launch of a scalable native advertising solution, to our investment in products that help publishers increase revenue while minimizing latency. Never before has mobile speed been more important. 3...2...1\u2026 gone Slow page load times are a big blocker: 53% of visits are likely to be abandoned if pages take longer than 3 seconds to load 6 One out of two people expect a page to load in less than 2 seconds 7 46% of people say that waiting for pages to load is what they dislike the most when browsing the web on mobile devices 8 We all know this first hand \u2014 if you\u2019re looking for something on yo\u2026",
+   "link_url": null,
+   "named_source": null,
+   "changes": [],
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   }
+  }
+ ],
+ "stop": {
+  "reason": "original",
+  "step": 1
+ },
+ "verdict": {
+  "key": "original",
+  "label": "Reached the original",
+  "bucket": "match",
+  "changes": 0
+ },
+ "claim": {
+  "figure": "53%",
+  "statement": "53% of visits are likely to be abandoned if pages take longer than 3 seconds to load",
+  "subject": ""
+ },
+ "secs": 4.3,
+ "model_calls": 3,
+ "title": "\u201c53% of visits are likely to be abandoned\u201d: Google's original, method in a footnote"
+}

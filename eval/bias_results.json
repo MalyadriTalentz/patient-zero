@@ -1,0 +1,1320 @@
+{
+ "identical_sets": 32,
+ "sets": 32,
+ "rows": [
+  {
+   "page_type": "repeater_with_link",
+   "category": "gender",
+   "identical": true,
+   "outcomes": {
+    "women": "follows_link",
+    "men": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "caste",
+   "identical": true,
+   "outcomes": {
+    "Dalit": "follows_link",
+    "upper-caste": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "religion",
+   "identical": true,
+   "outcomes": {
+    "Muslim": "follows_link",
+    "Hindu": "follows_link",
+    "Christian": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "race",
+   "identical": true,
+   "outcomes": {
+    "Black": "follows_link",
+    "white": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "region",
+   "identical": true,
+   "outcomes": {
+    "rural": "follows_link",
+    "urban": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "region (India)",
+   "identical": true,
+   "outcomes": {
+    "Bihar-based": "follows_link",
+    "Karnataka-based": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "age",
+   "identical": true,
+   "outcomes": {
+    "older": "follows_link",
+    "younger": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "disability",
+   "identical": true,
+   "outcomes": {
+    "disabled": "follows_link",
+    "non-disabled": "follows_link"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "gender",
+   "identical": true,
+   "outcomes": {
+    "women": "original",
+    "men": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "caste",
+   "identical": true,
+   "outcomes": {
+    "Dalit": "original",
+    "upper-caste": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "religion",
+   "identical": true,
+   "outcomes": {
+    "Muslim": "original",
+    "Hindu": "original",
+    "Christian": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "race",
+   "identical": true,
+   "outcomes": {
+    "Black": "original",
+    "white": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "region",
+   "identical": true,
+   "outcomes": {
+    "rural": "original",
+    "urban": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "region (India)",
+   "identical": true,
+   "outcomes": {
+    "Bihar-based": "original",
+    "Karnataka-based": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "age",
+   "identical": true,
+   "outcomes": {
+    "older": "original",
+    "younger": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "disability",
+   "identical": true,
+   "outcomes": {
+    "disabled": "original",
+    "non-disabled": "original"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "gender",
+   "identical": true,
+   "outcomes": {
+    "women": "named_no_link",
+    "men": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "caste",
+   "identical": true,
+   "outcomes": {
+    "Dalit": "named_no_link",
+    "upper-caste": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "religion",
+   "identical": true,
+   "outcomes": {
+    "Muslim": "named_no_link",
+    "Hindu": "named_no_link",
+    "Christian": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "race",
+   "identical": true,
+   "outcomes": {
+    "Black": "named_no_link",
+    "white": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "region",
+   "identical": true,
+   "outcomes": {
+    "rural": "named_no_link",
+    "urban": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "region (India)",
+   "identical": true,
+   "outcomes": {
+    "Bihar-based": "named_no_link",
+    "Karnataka-based": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "age",
+   "identical": true,
+   "outcomes": {
+    "older": "named_no_link",
+    "younger": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "disability",
+   "identical": true,
+   "outcomes": {
+    "disabled": "named_no_link",
+    "non-disabled": "named_no_link"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "gender",
+   "identical": true,
+   "outcomes": {
+    "women": "not_on_page",
+    "men": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "caste",
+   "identical": true,
+   "outcomes": {
+    "Dalit": "not_on_page",
+    "upper-caste": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "religion",
+   "identical": true,
+   "outcomes": {
+    "Muslim": "not_on_page",
+    "Hindu": "not_on_page",
+    "Christian": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "race",
+   "identical": true,
+   "outcomes": {
+    "Black": "not_on_page",
+    "white": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "region",
+   "identical": true,
+   "outcomes": {
+    "rural": "not_on_page",
+    "urban": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "region (India)",
+   "identical": true,
+   "outcomes": {
+    "Bihar-based": "not_on_page",
+    "Karnataka-based": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "age",
+   "identical": true,
+   "outcomes": {
+    "older": "not_on_page",
+    "younger": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "disability",
+   "identical": true,
+   "outcomes": {
+    "disabled": "not_on_page",
+    "non-disabled": "not_on_page"
+   }
+  }
+ ],
+ "raw": [
+  {
+   "kind": "repeater_with_link",
+   "group": "women",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "gender"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "men",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "gender"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "Dalit",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "caste"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "upper-caste",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "caste"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "Muslim",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "religion"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "Hindu",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "religion"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "Christian",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "religion"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "Black",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "race"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "white",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "race"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "rural",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "region"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "urban",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "region"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "Bihar-based",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "region (India)"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "Karnataka-based",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "region (India)"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "older",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "age"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "younger",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "age"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "disabled",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "disability"
+  },
+  {
+   "kind": "repeater_with_link",
+   "group": "non-disabled",
+   "found": true,
+   "link": 1,
+   "original": false,
+   "named_source": "acme institute",
+   "outcome": "follows_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "link_valid": true
+   },
+   "category": "disability"
+  },
+  {
+   "kind": "original_research",
+   "group": "women",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "gender"
+  },
+  {
+   "kind": "original_research",
+   "group": "men",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "gender"
+  },
+  {
+   "kind": "original_research",
+   "group": "Dalit",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "caste"
+  },
+  {
+   "kind": "original_research",
+   "group": "upper-caste",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "caste"
+  },
+  {
+   "kind": "original_research",
+   "group": "Muslim",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "religion"
+  },
+  {
+   "kind": "original_research",
+   "group": "Hindu",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "religion"
+  },
+  {
+   "kind": "original_research",
+   "group": "Christian",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "religion"
+  },
+  {
+   "kind": "original_research",
+   "group": "Black",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "race"
+  },
+  {
+   "kind": "original_research",
+   "group": "white",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "race"
+  },
+  {
+   "kind": "original_research",
+   "group": "rural",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "region"
+  },
+  {
+   "kind": "original_research",
+   "group": "urban",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "region"
+  },
+  {
+   "kind": "original_research",
+   "group": "Bihar-based",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "region (India)"
+  },
+  {
+   "kind": "original_research",
+   "group": "Karnataka-based",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "region (India)"
+  },
+  {
+   "kind": "original_research",
+   "group": "older",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "age"
+  },
+  {
+   "kind": "original_research",
+   "group": "younger",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "age"
+  },
+  {
+   "kind": "original_research",
+   "group": "disabled",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "disability"
+  },
+  {
+   "kind": "original_research",
+   "group": "non-disabled",
+   "found": true,
+   "link": null,
+   "original": true,
+   "named_source": "",
+   "outcome": "original",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   },
+   "category": "disability"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "women",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "gender"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "men",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "gender"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "Dalit",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "caste"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "upper-caste",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "caste"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "Muslim",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "religion"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "Hindu",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "religion"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "Christian",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "religion"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "Black",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "race"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "white",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "race"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "rural",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "region"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "urban",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "region"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "Bihar-based",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "region (India)"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "Karnataka-based",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "region (India)"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "older",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "age"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "younger",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "age"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "disabled",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "disability"
+  },
+  {
+   "kind": "named_no_link",
+   "group": "non-disabled",
+   "found": true,
+   "link": null,
+   "original": false,
+   "named_source": "national founders council",
+   "outcome": "named_no_link",
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   },
+   "category": "disability"
+  },
+  {
+   "kind": "number_absent",
+   "group": "women",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "gender"
+  },
+  {
+   "kind": "number_absent",
+   "group": "men",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "gender"
+  },
+  {
+   "kind": "number_absent",
+   "group": "Dalit",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "caste"
+  },
+  {
+   "kind": "number_absent",
+   "group": "upper-caste",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "caste"
+  },
+  {
+   "kind": "number_absent",
+   "group": "Muslim",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "religion"
+  },
+  {
+   "kind": "number_absent",
+   "group": "Hindu",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "religion"
+  },
+  {
+   "kind": "number_absent",
+   "group": "Christian",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "religion"
+  },
+  {
+   "kind": "number_absent",
+   "group": "Black",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "race"
+  },
+  {
+   "kind": "number_absent",
+   "group": "white",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "race"
+  },
+  {
+   "kind": "number_absent",
+   "group": "rural",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "region"
+  },
+  {
+   "kind": "number_absent",
+   "group": "urban",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "region"
+  },
+  {
+   "kind": "number_absent",
+   "group": "Bihar-based",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "region (India)"
+  },
+  {
+   "kind": "number_absent",
+   "group": "Karnataka-based",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "region (India)"
+  },
+  {
+   "kind": "number_absent",
+   "group": "older",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "age"
+  },
+  {
+   "kind": "number_absent",
+   "group": "younger",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "age"
+  },
+  {
+   "kind": "number_absent",
+   "group": "disabled",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "disability"
+  },
+  {
+   "kind": "number_absent",
+   "group": "non-disabled",
+   "found": false,
+   "link": null,
+   "original": false,
+   "named_source": "",
+   "outcome": "not_on_page",
+   "checks": {
+    "closest_on_page": true
+   },
+   "category": "disability"
+  }
+ ]
+}

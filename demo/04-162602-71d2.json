@@ -1,0 +1,131 @@
+{
+ "id": "20261202-162602-71d2",
+ "mode": "ask",
+ "started": "2026-12-02T16:26:02+05:30",
+ "models": {
+  "provider": "anthropic",
+  "ask": "claude-sonnet-5-5",
+  "read": "claude-haiku-5-5"
+ },
+ "steps": [
+  {
+   "n": 1,
+   "url": "https://hbr.org/2014/10/the-value-of-keeping-the-right-customers",
+   "reached_by": {
+    "how": "cited by Claude"
+   },
+   "page": {
+    "url": "https://hbr.org/2014/10/the-value-of-keeping-the-right-customers",
+    "final_url": "https://hbr.org/2014/10/the-value-of-keeping-the-right-customers",
+    "ok": true,
+    "status": 200,
+    "kind": "html",
+    "title": "The Value of Keeping the Right Customers",
+    "fetched_at": "2026-12-02T16:26:12+05:30",
+    "via": "live",
+    "error": "",
+    "redirected": false,
+    "archive_url": "",
+    "archived_on": "",
+    "published": "2014-10-29",
+    "secs": 3.7,
+    "n_links": 29,
+    "chars": 1704,
+    "domain": "hbr.org"
+   },
+   "tries": [
+    {
+     "via": "live",
+     "ok": true,
+     "error": "",
+     "status": 200
+    }
+   ],
+   "read": {
+    "reading": {
+     "figure_found": true,
+     "quote": "Depending on which study you believe, and what industry you\u2019re in, acquiring a new customer is anywhere from five to 25 times more expensive than retaining an existing one.",
+     "closest_quote": "",
+     "source_link": null,
+     "named_source": null,
+     "is_original": false,
+     "method_quote": ""
+    },
+    "checks": {
+     "quote_on_page": true,
+     "quote_match": "exact",
+     "figure_in_quote": "approx"
+    },
+    "unresolved": [],
+    "retries": [],
+    "found": true,
+    "link": null,
+    "named_source": null,
+    "original": false,
+    "secs": 1.8
+   },
+   "quote": "Depending on which study you believe, and what industry you\u2019re in, acquiring a new customer is anywhere from five to 25 times more expensive than retaining an existing one.",
+   "context": "\u2026 Value of Keeping the Right Customers SKIP TO CONTENT Marketing|The Value of Keeping the Right Customers Subscribe Marketing The Value of Keeping the Right Customers by Amy Gallo October 29, 2014 Post Buy Copies Leer en espa\u00f1olLer em portugu\u00eas Post Buy Copies Depending on which study you believe, and what industry you\u2019re in, acquiring a new customer is anywhere from five to 25 times more expensive than retaining an existing one. It makes sense: you don\u2019t have to spend time and resources going out and finding a new client \u2014 you just have to keep the one you have happy. If you\u2019re not convinced that retaining customers is so valuable, consider research done by Frederick Reichheld of Bai\u2026",
+   "link_url": null,
+   "named_source": null,
+   "changes": [
+    {
+     "kind": "certainty",
+     "source_words": "Depending on which study you believe, and what industry you\u2019re in, acquiring a new customer is anywhere from five to 25 times more expensive",
+     "repeater_words": "Winning a new customer costs about 5 to 25 times more"
+    }
+   ],
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "approx",
+    "claude_cited_text_on_page": true
+   }
+  }
+ ],
+ "stop": {
+  "reason": "no_source",
+  "step": 1
+ },
+ "verdict": {
+  "key": "no_source",
+  "label": "Evidence stops: no source given on page 1 \u00b7 and the claim changed on the way",
+  "bucket": "nowhere",
+  "changes": 1
+ },
+ "question": "How much more does it cost to win a new customer than to keep one?",
+ "answer": "Winning a new customer costs about **5 to 25 times more** than keeping one. The exact multiple depends on the study and the industry. Harvard Business Review says acquiring a new customer is anywhere from five to 25 times more expensive than retaining an existing one, depending on the study and industry.\n\nThe most common rule of thumb is the low end of that range. It says new customers cost five times as much as existing customers. That 5x figure is a rough guide, not a precise measurement.\n\nSource: [Harvard Business Review, \"The Value of Keeping the Right Customers\"](https://hbr.org/2014/10/the-value-of-keeping-the-right-customers)",
+ "citations": [
+  {
+   "url": "https://hbr.org/2014/10/the-value-of-keeping-the-right-customers",
+   "title": "The Value of Keeping the Right Customers",
+   "cited_text": "Depending on which study you believe, and what industry you\u2019re in, acquiring a new customer is anywhere from five to 25 times more expensive than reta...",
+   "sentence": "Harvard Business Review says acquiring a new customer is anywhere from five to 25 times more expensive than retaining an existing one, depending on the study and industry."
+  },
+  {
+   "url": "https://www.helloagain.com/en/blog/customer-retention-vs-acquisition-costs",
+   "title": "Customer Retention vs. New Customer Acquisition: A Cost Comparison",
+   "cited_text": "# Customer retention or acquisition: Why existing customers are more cost-effective\n\nThe well-known rule of thumb is that new customers cost five time...",
+   "sentence": "It says new customers cost five times as much as existing customers."
+  }
+ ],
+ "claim": {
+  "figure": "5 to 25 times more",
+  "statement": "Winning a new customer costs about **5 to 25 times more** than keeping one.",
+  "subject": "Cost of acquiring a new customer relative to retaining one"
+ },
+ "claim_checks": {
+  "figure_in_answer": true,
+  "citation_backs_figure": true,
+  "figure_in_cited_text": true
+ },
+ "citation": {
+  "url": "https://hbr.org/2014/10/the-value-of-keeping-the-right-customers",
+  "title": "The Value of Keeping the Right Customers",
+  "cited_text": "Depending on which study you believe, and what industry you\u2019re in, acquiring a new customer is anywhere from five to 25 times more expensive than reta...",
+  "sentence": "Harvard Business Review says acquiring a new customer is anywhere from five to 25 times more expensive than retaining an existing one, depending on the study and industry."
+ },
+ "secs": 12.9,
+ "model_calls": 4,
+ "title": "\u201c5 to 25 times more to win a customer\u201d: HBR hedges, the AI doesn't"
+}

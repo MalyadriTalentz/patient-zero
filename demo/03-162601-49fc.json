@@ -1,0 +1,202 @@
+{
+ "id": "20261202-162601-49fc",
+ "mode": "ask",
+ "started": "2026-12-02T16:26:01+05:30",
+ "models": {
+  "provider": "anthropic",
+  "ask": "claude-sonnet-5-5",
+  "read": "claude-haiku-5-5"
+ },
+ "steps": [
+  {
+   "n": 1,
+   "url": "https://www.makerstations.io/startup-failure-rate-statistics/",
+   "reached_by": {
+    "how": "cited by Claude"
+   },
+   "page": {
+    "url": "https://www.makerstations.io/startup-failure-rate-statistics/",
+    "final_url": "https://www.makerstations.io/startup-failure-rate-statistics/",
+    "ok": true,
+    "status": 200,
+    "kind": "html",
+    "title": "Startup Failure Rate Statistics 2026: Business Survival Analysis And Data",
+    "fetched_at": "2026-12-02T16:26:08+05:30",
+    "via": "live",
+    "error": "",
+    "redirected": false,
+    "archive_url": "",
+    "archived_on": "",
+    "published": "2026-06-02",
+    "secs": 0.2,
+    "n_links": 21,
+    "chars": 8503,
+    "domain": "makerstations.io"
+   },
+   "tries": [
+    {
+     "via": "live",
+     "ok": true,
+     "error": "",
+     "status": 200
+    }
+   ],
+   "read": {
+    "reading": {
+     "figure_found": true,
+     "quote": "Roughly 90% of innovative startups fail.",
+     "closest_quote": "About 90% of innovative startups fail over their lifetime (Startup Genome).",
+     "source_link": null,
+     "named_source": "Startup Genome",
+     "is_original": false,
+     "method_quote": ""
+    },
+    "checks": {
+     "quote_on_page": true,
+     "quote_match": "exact",
+     "figure_in_quote": "exact"
+    },
+    "unresolved": [],
+    "retries": [],
+    "found": true,
+    "link": null,
+    "named_source": "Startup Genome",
+    "original": false,
+    "secs": 1.9
+   },
+   "quote": "Roughly 90% of innovative startups fail.",
+   "context": "Startup Failure Rate Statistics 2026: Business Survival Analysis And Data Close Menu Facebook X (Twitter) Instagram Threads X (Twitter) Startup Failure Rate Statistics 2026: Business Survival Analysis And Data By Francesco RiganeseJune 2, 20266 Mins Read Roughly 90% of innovative startups fail. For all new US businesses, 2024 Bureau of Labor Statistics data puts first-year failure at 20.4%, rising to 49.4% at five years and 65.3% at ten. This post covers startup failure rate statistics for 2026: survival by year, the reasons startups shut down, indu\u2026",
+   "link_url": null,
+   "named_source": "Startup Genome",
+   "changes": [],
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "claude_cited_text_on_page": true
+   },
+   "search": {
+    "named": "Startup Genome",
+    "candidates": [
+     "https://s3.amazonaws.com/startupcompass-public/StartupGenomeReport2_Why_Startups_Fail_v2.pdf",
+     "https://cdn.startupgenome.com/sites/62c58b4d00b3f50043b92724/content_entry62c58c4b00b3f50043b92770/62c59dedc7facc003e0be738/files/Startup_Genome_-_Why_Startups_Fail_-_Premature_Scaling.pdf",
+     "https://www.geekwire.com/2011/number-reason-startups-fail-premature-scaling/"
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "url": "https://s3.amazonaws.com/startupcompass-public/StartupGenomeReport2_Why_Startups_Fail_v2.pdf",
+   "reached_by": {
+    "how": "search",
+    "named": "Startup Genome",
+    "from": 1
+   },
+   "page": {
+    "url": "https://s3.amazonaws.com/startupcompass-public/StartupGenomeReport2_Why_Startups_Fail_v2.pdf",
+    "final_url": "https://s3.amazonaws.com/startupcompass-public/StartupGenomeReport2_Why_Startups_Fail_v2.pdf",
+    "ok": true,
+    "status": 200,
+    "kind": "pdf",
+    "title": "Startup Genome Report Extra - Premature Scaling version 2",
+    "fetched_at": "2026-12-02T16:26:37+05:30",
+    "via": "live",
+    "error": "",
+    "redirected": false,
+    "archive_url": "",
+    "archived_on": "",
+    "published": "",
+    "secs": 4.2,
+    "n_links": 70,
+    "chars": 92913,
+    "domain": "s3.amazonaws.com"
+   },
+   "tries": [
+    {
+     "via": "live",
+     "ok": true,
+     "error": "",
+     "status": 200
+    }
+   ],
+   "read": {
+    "reading": {
+     "figure_found": true,
+     "quote": "More than 90% of startups fail, due primarily to self-destruction rather than competition.",
+     "closest_quote": "",
+     "source_link": null,
+     "named_source": null,
+     "is_original": false,
+     "method_quote": ""
+    },
+    "checks": {
+     "quote_on_page": true,
+     "quote_match": "exact",
+     "figure_in_quote": "exact"
+    },
+    "unresolved": [],
+    "retries": [],
+    "found": true,
+    "link": null,
+    "named_source": null,
+    "original": false,
+    "secs": 1.8
+   },
+   "quote": "More than 90% of startups fail, due primarily to self-destruction rather than competition.",
+   "context": "\u2026 of today\u2019s young people, and catapulted Mark Zuckerberg to the same status as Gordon Gekko in Wall Street almost 25 years ago. But despite the increasing economic importance of scalable startups, we still don't understand the patterns of successful creation. More than 90% of startups fail, due primarily to self-destruction rather than competition. For the less than 10% of startups that do succeed, most encounter several near death experiences along the way. Simply put, we just are not very good at creating startups yet. Eight months ago we launched the Startup Genome Project, with the goal of increasin\u2026",
+   "link_url": null,
+   "named_source": null,
+   "changes": [
+    {
+     "kind": "population",
+     "source_words": "More than 90% of startups fail",
+     "repeater_words": "90% of innovative startups fail"
+    }
+   ],
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   }
+  }
+ ],
+ "stop": {
+  "reason": "no_source",
+  "step": 2
+ },
+ "verdict": {
+  "key": "no_source",
+  "label": "Evidence stops: no source given on page 2 \u00b7 and the claim changed on the way",
+  "bucket": "unseen",
+  "changes": 1
+ },
+ "question": "What percentage of startups fail?",
+ "answer": "The answer depends on how you define \"startup\":\n\n- **Innovative or venture-style startups:** about 90% fail. The 90% figure comes from Startup Genome and refers to innovative startups over their lifetime.\n- **All new US businesses:** the failure rate is much lower. Bureau of Labor Statistics (BLS) data from 2024 puts first-year failure at 20.4%, rising to 49.4% at five years and 65.3% at ten.\n\nSome sources say the 90% figure is misleading for the broader economy. The 20.4% figure covers all registered businesses, while the 90% figure applies only to scalable, innovative startups.\n\nSources: [Maker Stations](https://www.makerstations.io/startup-failure-rate-statistics/), which cites BLS and Startup Genome.",
+ "citations": [
+  {
+   "url": "https://www.makerstations.io/startup-failure-rate-statistics/",
+   "title": "Startup Failure Rate Statistics 2026: Business Survival Analysis And Data",
+   "cited_text": "- About 90% of innovative startups fail over their lifetime (Startup Genome).\n",
+   "sentence": "The 90% figure comes from Startup Genome and refers to innovative startups over their lifetime."
+  }
+ ],
+ "claim": {
+  "figure": "about 90%",
+  "statement": "**Innovative or venture-style startups:** about 90% fail. The 90% figure comes from Startup Genome and refers to innovative startups over their lifetime.",
+  "subject": "Failure rate of innovative or venture-style startups over their lifetime"
+ },
+ "claim_checks": {
+  "figure_in_answer": true,
+  "citation_backs_figure": true,
+  "figure_in_cited_text": true
+ },
+ "citation": {
+  "url": "https://www.makerstations.io/startup-failure-rate-statistics/",
+  "title": "Startup Failure Rate Statistics 2026: Business Survival Analysis And Data",
+  "cited_text": "- About 90% of innovative startups fail over their lifetime (Startup Genome).\n",
+  "sentence": "The 90% figure comes from Startup Genome and refers to innovative startups over their lifetime."
+ },
+ "secs": 39.3,
+ "model_calls": 7,
+ "title": "\u201c90% of startups fail\u201d: found by search, and the report gives no source"
+}

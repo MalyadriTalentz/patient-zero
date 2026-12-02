@@ -1,0 +1,97 @@
+{
+ "id": "20261202-162319-c7d2",
+ "mode": "citation",
+ "started": "2026-12-02T16:23:19+05:30",
+ "models": {
+  "provider": "anthropic",
+  "ask": "claude-sonnet-5-5",
+  "read": "claude-haiku-5-5"
+ },
+ "steps": [
+  {
+   "n": 1,
+   "url": "https://pipeline.zoominfo.com/sales/sales-follow-up-statistics",
+   "reached_by": {
+    "how": "given"
+   },
+   "page": {
+    "url": "https://pipeline.zoominfo.com/sales/sales-follow-up-statistics",
+    "final_url": "https://pipeline.zoominfo.com/sales/sales-follow-up-statistics",
+    "ok": true,
+    "status": 200,
+    "kind": "html",
+    "title": "Sales Follow Up Statistics: 30+ Stats for 2026",
+    "fetched_at": "2026-12-02T16:23:22+05:30",
+    "via": "live",
+    "error": "",
+    "redirected": false,
+    "archive_url": "",
+    "archived_on": "",
+    "published": "",
+    "secs": 2.1,
+    "n_links": 62,
+    "chars": 21067,
+    "domain": "pipeline.zoominfo.com"
+   },
+   "tries": [
+    {
+     "via": "live",
+     "ok": true,
+     "error": "",
+     "status": 200
+    }
+   ],
+   "read": {
+    "reading": {
+     "figure_found": true,
+     "quote": "44% of salespeople give up after just one follow-up attempt (source pending verification).",
+     "closest_quote": "44% of salespeople give up after just one follow-up attempt (source pending verification).",
+     "source_link": null,
+     "named_source": null,
+     "is_original": false,
+     "method_quote": ""
+    },
+    "checks": {
+     "quote_on_page": true,
+     "quote_match": "exact",
+     "figure_in_quote": "exact"
+    },
+    "unresolved": [],
+    "retries": [],
+    "found": true,
+    "link": null,
+    "named_source": null,
+    "original": false,
+    "secs": 2.1
+   },
+   "quote": "44% of salespeople give up after just one follow-up attempt (source pending verification).",
+   "context": "\u2026 contacts, yet 44% of reps quit after just one attempt. These sales follow up statistics on persistence are the most important numbers in this article. Here's the full picture: 80% of sales require at least 5 follow-up contacts before closing (invespcro.com). 44% of salespeople give up after just one follow-up attempt (source pending verification). 92% of reps have disengaged entirely by the fourth call, they've stopped trying. 60% of customers say no four times before saying yes (source pending verification). Only 12% of reps make three or more follow-up attempts, and those are the reps with a measurab\u2026",
+   "link_url": null,
+   "named_source": null,
+   "changes": [],
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact"
+   }
+  }
+ ],
+ "stop": {
+  "reason": "no_source",
+  "step": 1
+ },
+ "verdict": {
+  "key": "no_source",
+  "label": "Evidence stops: no source given on page 1",
+  "bucket": "nowhere",
+  "changes": 0
+ },
+ "claim": {
+  "figure": "44%",
+  "statement": "44% of salespeople give up after just one follow-up attempt",
+  "subject": ""
+ },
+ "secs": 4.3,
+ "model_calls": 3,
+ "title": "\u201c44% of salespeople give up\u201d: ZoomInfo says \u201csource pending verification\u201d"
+}

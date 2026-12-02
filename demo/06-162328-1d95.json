@@ -1,0 +1,99 @@
+{
+ "id": "20261202-162328-1d95",
+ "mode": "citation",
+ "started": "2026-12-02T16:23:28+05:30",
+ "models": {
+  "provider": "anthropic",
+  "ask": "claude-sonnet-5-5",
+  "read": "claude-haiku-5-5"
+ },
+ "steps": [
+  {
+   "n": 1,
+   "url": "https://www.ibm.com/reports/data-breach",
+   "reached_by": {
+    "how": "given"
+   },
+   "page": {
+    "url": "https://www.ibm.com/reports/data-breach",
+    "final_url": "https://www.ibm.com/reports/data-breach",
+    "ok": true,
+    "status": 200,
+    "kind": "html",
+    "title": "Cost of a Data Breach Report 2026 | IBM",
+    "fetched_at": "2026-12-02T16:23:30+05:30",
+    "via": "live",
+    "error": "",
+    "redirected": false,
+    "archive_url": "",
+    "archived_on": "",
+    "published": "2024-06-18",
+    "secs": 1.6,
+    "n_links": 14,
+    "chars": 3303,
+    "domain": "ibm.com"
+   },
+   "tries": [
+    {
+     "via": "live",
+     "ok": true,
+     "error": "",
+     "status": 200
+    }
+   ],
+   "read": {
+    "reading": {
+     "figure_found": true,
+     "quote": "4.99M\nThe global average cost of a data breach, in USD, a 12% increase over last year and a record high\u2014driven by higher detection, escalation and lost business costs.",
+     "closest_quote": "",
+     "source_link": null,
+     "named_source": "IBM and Ponemon Institute",
+     "is_original": true,
+     "method_quote": "New global research from IBM and Ponemon Institute reveals how AI-driven attacks are growing and how new threats from frontier AI models are forcing a global reckoning on security spending."
+    },
+    "checks": {
+     "quote_on_page": true,
+     "quote_match": "exact",
+     "figure_in_quote": "exact",
+     "method_on_page": true
+    },
+    "unresolved": [],
+    "retries": [],
+    "found": true,
+    "link": null,
+    "named_source": "IBM and Ponemon Institute",
+    "original": true,
+    "secs": 2.4
+   },
+   "quote": "4.99M\nThe global average cost of a data breach, in USD, a 12% increase over last year and a record high\u2014driven by higher detection, escalation and lost business costs.",
+   "context": "\u2026ch Report 2026 Download report Watch the webinar The AI tipping point New global research from IBM and Ponemon Institute reveals how AI-driven attacks are growing and how new threats from frontier AI models are forcing a global reckoning on security spending. 4.99M The global average cost of a data breach, in USD, a 12% increase over last year and a record high\u2014driven by higher detection, escalation and lost business costs. 56% Increase in AI-driven attacks, led by AI deepfake impersonations and AI-enabled malware, which drove the highest volume of those incidents. 6M The global average breach cost, in USD, of an AI model inversion attack, reflecting the growing difficulty of pr\u2026",
+   "link_url": null,
+   "named_source": null,
+   "changes": [],
+   "checks": {
+    "quote_on_page": true,
+    "quote_match": "exact",
+    "figure_in_quote": "exact",
+    "method_on_page": true
+   }
+  }
+ ],
+ "stop": {
+  "reason": "original",
+  "step": 1
+ },
+ "verdict": {
+  "key": "original",
+  "label": "Reached the original",
+  "bucket": "match",
+  "changes": 0
+ },
+ "claim": {
+  "figure": "$4.99 million",
+  "statement": "The global average cost of a data breach is $4.99 million",
+  "subject": ""
+ },
+ "secs": 4.0,
+ "model_calls": 8,
+ "title": "\u201cA data breach costs $4.99 million\u201d: reaches IBM's report"
+}
