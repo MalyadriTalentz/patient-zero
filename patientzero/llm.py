@@ -13,6 +13,7 @@ from .textcheck import MARKER, figure_in_text, figure_values, norm, quote_on_pag
 
 _client: anthropic.Anthropic | None = None
 _strict_ok = True  # flips to False if the API rejects strict tool schemas
+CALLS = 0          # model calls made in this process (shown on each trail)
 
 
 class NoKey(RuntimeError):
@@ -30,6 +31,8 @@ def client() -> anthropic.Anthropic:
 
 
 def _create(**kw):
+    global CALLS
+    CALLS += 1
     return client().messages.create(**kw)
 
 
