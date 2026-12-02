@@ -21,7 +21,7 @@ E = html.escape
 
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap');
-:root{--card:#fffdf8;--sand:#ece3d0;--brass:#b08d57;--navy2:#1d2d50;--serif:'Geist',system-ui,sans-serif;--ease:cubic-bezier(.22,1,.36,1);--ink:#14213d;--paper:#f6f1e7;--rule:#dfd3bd;--muted:#66708a;--hl:#ecd9a8;--red:#a63a2b;--amber:#a8702a;--green:#2f6b4f;--grey:#5b6478}
+:root{--card:#ffffff;--sand:#f4f4f5;--brass:#4f46e5;--navy2:#27272a;--serif:'Geist',system-ui,sans-serif;--ease:cubic-bezier(.22,1,.36,1);--ink:#0a0a0a;--paper:#ffffff;--rule:#e4e4e7;--muted:#71717a;--hl:#e0e7ff;--red:#dc2626;--amber:#d97706;--green:#15803d;--grey:#52525b}
 html,body,.stMarkdown,p,li,input,textarea,button,label{font-family:'Geist',system-ui,sans-serif}
 #MainMenu,footer,[data-testid="stToolbar"],[data-testid="stDecoration"]{visibility:hidden;height:0}
 header[data-testid="stHeader"]{background:transparent}
@@ -29,14 +29,14 @@ header[data-testid="stHeader"]{background:transparent}
 .mono{font-family:'Geist Mono',monospace}
 /* product shell */
 .block-container{max-width:1080px!important;padding-top:2.2rem!important}
-[data-testid="stSidebar"]{background:#fbf8f1;border-right:1px solid var(--rule)}
-[data-testid="stSidebar"] .stButton button{justify-content:flex-start;text-align:left;border:0;background:transparent;font-weight:400;color:#2b3a5c;padding:.3rem .6rem;min-height:0;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-[data-testid="stSidebar"] .stButton button:hover{background:#ece3d0;color:var(--ink)}
+[data-testid="stSidebar"]{background:#fafafa;border-right:1px solid var(--rule)}
+[data-testid="stSidebar"] .stButton button{justify-content:flex-start;text-align:left;border:0;background:transparent;font-weight:400;color:#3f3f46;padding:.3rem .6rem;min-height:0;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-testid="stSidebar"] .stButton button:hover{background:#f4f4f5;color:var(--ink)}
 [data-testid="stSidebar"] .stButton button[kind="primary"]{background:var(--ink);color:#fff;justify-content:center;font-weight:500;padding:.5rem .6rem;border-radius:8px;margin-bottom:.4rem}
 [data-testid="stSidebar"] [role="radiogroup"] label{padding:.28rem .5rem;border-radius:6px;width:100%}
-[data-testid="stSidebar"] [role="radiogroup"] label:hover{background:#ece3d0}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover{background:#f4f4f5}
 [data-testid="stSidebar"] [role="radiogroup"] label>div:first-child{display:none!important}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:#dfd3bd;font-weight:600}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:#e4e4e7;font-weight:600}
 .pz-brand{font:600 1.02rem 'Geist',sans-serif;letter-spacing:-.01em;margin:0 0 14px 4px}
 .pz-brand span{display:block;font:400 .72rem 'Geist',sans-serif;color:var(--muted);margin-top:1px}
 .pz-side{font:600 .68rem 'Geist',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px 6px}
@@ -45,8 +45,8 @@ header[data-testid="stHeader"]{background:transparent}
 .pz-hello h1{font:600 2rem/1.2 'Geist',sans-serif;letter-spacing:-.02em;margin:0 0 8px;padding:0}
 .pz-hello p{color:var(--muted);font-size:.98rem;line-height:1.5;margin:0}
 .pz-hello.sm{text-align:left;margin:0 0 18px;max-width:none}.pz-hello.sm h1{font-size:1.5rem}
-.stMain .stButton button{border-radius:10px;border:1px solid var(--rule);font-weight:400;color:#2b3a5c}
-.stMain .stButton button:hover{border-color:#b9a98a;color:var(--ink)}
+.stMain .stButton button{border-radius:10px;border:1px solid var(--rule);font-weight:400;color:#3f3f46}
+.stMain .stButton button:hover{border-color:#a1a1aa;color:var(--ink)}
 .stMain .stButton button[kind="primary"]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:500}
 .pz-h1,.pz-vt,.pz-q,.pz-askq,.pz-said,.pz-case,.pz-n{letter-spacing:-.01em}
 .pz-verdict,.pz-flow div,.pz-tel .card,.pz-diff,.pz-facts,.pz-facts div{border-radius:10px}
@@ -58,17 +58,17 @@ header[data-testid="stHeader"]{background:transparent}
 .pz-logo{font-weight:600;letter-spacing:.22em}
 .pz-h1{font:400 3.4rem/1.02 'Geist',system-ui,sans-serif;margin:26px 0 8px;letter-spacing:-.01em;color:var(--ink)}
 .pz-h1 em{color:var(--amber)}
-.pz-lede{max-width:640px;color:#2b3a5c;font-size:1rem;line-height:1.5;margin:6px 0 16px}
-.pz-strip{display:flex;flex-wrap:wrap;gap:22px;align-items:baseline;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);padding:8px 0;margin:0 0 18px;font-size:.8rem;color:#2b3a5c}
+.pz-lede{max-width:640px;color:#3f3f46;font-size:1rem;line-height:1.5;margin:6px 0 16px}
+.pz-strip{display:flex;flex-wrap:wrap;gap:22px;align-items:baseline;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);padding:8px 0;margin:0 0 18px;font-size:.8rem;color:#3f3f46}
 .pz-strip b{font:400 1.7rem/1 'Geist',system-ui,sans-serif;color:var(--ink);margin-right:6px}
 .pz-strip a{margin-left:auto;font:.7rem 'Geist Mono',monospace;color:var(--muted)}
-.pz-case{font:italic 400 1.25rem/1.3 'Geist',system-ui,sans-serif;margin:4px 0 2px;color:#2b3a5c}
+.pz-case{font:italic 400 1.25rem/1.3 'Geist',system-ui,sans-serif;margin:4px 0 2px;color:#3f3f46}
 .pz-line{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
 .pz-line .pz-dom{color:var(--ink)!important;text-decoration:none}
 .pz-line .pz-dom:hover{color:var(--amber)!important}
 .pz-said{font:400 1.12rem/1.35 'Geist',system-ui,sans-serif;margin:8px 0 4px}
 .pz-flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
-.pz-flow div{flex:1 1 150px;border:1px solid var(--ink);padding:10px 12px;background:#fbf8f1;animation:rise .5s ease both}
+.pz-flow div{flex:1 1 150px;border:1px solid var(--ink);padding:10px 12px;background:#fafafa;animation:rise .5s ease both}
 .pz-flow div.hot{background:var(--ink);color:var(--paper)}
 .pz-flow b{display:block;font:600 .72rem 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
 .pz-flow span{font-size:.84rem;line-height:1.35}
@@ -76,12 +76,12 @@ header[data-testid="stHeader"]{background:transparent}
 .pz-guard{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .pz-guard div{border-top:3px solid var(--ink);padding:8px 0}
 .pz-guard b{display:block;font:400 1.3rem 'Geist',system-ui,sans-serif}
-.pz-guard span{font-size:.82rem;color:#2b3a5c}
+.pz-guard span{font-size:.82rem;color:#3f3f46}
 .pz-facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
 .pz-facts div{padding:12px 16px 12px 0;border-right:1px solid var(--rule);margin-right:16px}
 .pz-facts div:last-child{border-right:none}
 .pz-facts b{display:block;font:400 2.5rem/1 'Geist',system-ui,sans-serif}
-.pz-facts span{font-size:.86rem;color:#2b3a5c}
+.pz-facts span{font-size:.86rem;color:#3f3f46}
 .pz-src{font:.7rem 'Geist Mono',monospace;color:var(--muted);margin:6px 0 20px;letter-spacing:.03em}
 .pz-src a{color:var(--muted)}
 /* tabs */
@@ -94,7 +94,7 @@ header[data-testid="stHeader"]{background:transparent}
 .stButton button,.stDownloadButton button{font:400 .9rem 'Geist',sans-serif;border-radius:12px}
 /* trail */
 .pz-k{font:600 .68rem 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.pz-verdict{border-left:8px solid var(--c);background:#fbf8f1;padding:12px 18px;margin:12px 0 6px}
+.pz-verdict{border-left:8px solid var(--c);background:#fafafa;padding:12px 18px;margin:12px 0 6px}
 .pz-verdict .pz-vt{font:400 1.9rem/1.1 'Geist',system-ui,sans-serif;color:var(--c);margin:0 0 4px}
 .pz-vm{font:.74rem 'Geist Mono',monospace;color:var(--muted)}
 .v-match{--c:var(--green)} .v-changed{--c:var(--amber)} .v-nowhere{--c:var(--red)} .v-unseen{--c:var(--grey)}
@@ -107,7 +107,7 @@ header[data-testid="stHeader"]{background:transparent}
 .pz-body{padding:0 0 26px;min-width:0}
 .pz-arrive{font:600 .68rem 'Geist Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--amber);margin:4px 0 3px}
 .pz-dom{font:600 1.05rem 'Geist Mono',monospace;word-break:break-all}
-.pz-title{font-size:.88rem;color:#2b3a5c!important;text-decoration:underline;text-decoration-color:var(--rule)}
+.pz-title{font-size:.88rem;color:#3f3f46!important;text-decoration:underline;text-decoration-color:var(--rule)}
 .pz-meta{font:.7rem 'Geist Mono',monospace;color:var(--muted);margin:3px 0 0;letter-spacing:.02em}
 .pz-q{font:400 1.32rem/1.35 'Geist',system-ui,sans-serif;margin:12px 0 10px;padding:0 0 0 14px;border-left:3px solid var(--ink);color:var(--ink)}
 .pz-q.none{font:italic .95rem 'IBM Plex Sans',sans-serif;color:var(--muted);border-left-color:var(--rule)}
@@ -115,17 +115,17 @@ mark{background:linear-gradient(transparent 52%,var(--hl) 52%);color:inherit;pad
 .pz-stamps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .st{font:600 .64rem 'Geist Mono',monospace;letter-spacing:.07em;text-transform:uppercase;border:1px solid currentColor;padding:2px 6px}
 .st.ok{color:var(--green)} .st.bad{color:var(--red)} .st.info{color:var(--grey)}
-.pz-note{font-size:.86rem;color:#2b3a5c;margin:6px 0}
-details.pz-ctx{margin:6px 0;font-size:.84rem;color:#2b3a5c}
+.pz-note{font-size:.86rem;color:#3f3f46;margin:6px 0}
+details.pz-ctx{margin:6px 0;font-size:.84rem;color:#3f3f46}
 details.pz-ctx summary{font:600 .66rem 'Geist Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);cursor:pointer}
-details.pz-ctx p{margin:6px 0 0;padding:8px 10px;background:#fbf8f1;border:1px solid var(--rule)}
-.pz-change{border:1px solid var(--amber);margin:12px 0 4px;background:#fdf6ec}
+details.pz-ctx p{margin:6px 0 0;padding:8px 10px;background:#fafafa;border:1px solid var(--rule)}
+.pz-change{border:1px solid var(--amber);margin:12px 0 4px;background:#fafafa}
 .pz-change .pz-k{color:var(--amber);padding:6px 10px;border-bottom:1px solid var(--amber)}
 .pz-cmp{display:grid;grid-template-columns:1fr 1fr}
 .pz-cmp div{padding:8px 10px;font:400 1.05rem/1.3 'Geist',system-ui,sans-serif}
 .pz-cmp div+div{border-left:1px solid var(--amber)}
 .pz-cmp span{display:block;font:600 .62rem 'Geist Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
-.pz-ans{white-space:pre-wrap;font-size:.92rem;line-height:1.5;margin:8px 0;padding:10px 12px;background:#fbf8f1;border:1px solid var(--rule)}
+.pz-ans{white-space:pre-wrap;font-size:.92rem;line-height:1.5;margin:8px 0;padding:10px 12px;background:#fafafa;border:1px solid var(--rule)}
 .pz-askq{font:400 1.35rem/1.3 'Geist',system-ui,sans-serif;margin:4px 0}
 .pz-end{font:400 1.45rem/1.2 'Geist',system-ui,sans-serif;color:var(--c)}
 .pz-running{font:.78rem 'Geist Mono',monospace;color:var(--amber);margin:4px 0 0 70px;display:flex;gap:8px;align-items:center}
@@ -153,14 +153,14 @@ details.pz-ctx p{margin:6px 0 0;padding:8px 10px;background:#fbf8f1;border:1px s
 .anim .pz-hop{animation:rise .55s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 /* word diff */
-.pz-diff{margin:10px 0 2px;border:1px dashed var(--amber);padding:8px 10px;background:#fffaf1}
+.pz-diff{margin:10px 0 2px;border:1px dashed var(--amber);padding:8px 10px;background:#fffbeb}
 .pz-diff .row{font:400 1.06rem/1.5 'Geist',system-ui,sans-serif;margin:2px 0}
 .pz-diff .row span.tag{display:inline-block;width:118px;font:600 .6rem 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .pz-diff del{color:var(--red);text-decoration:line-through;text-decoration-thickness:2px;background:rgba(180,35,24,.08)}
 .pz-diff ins{text-decoration:none;background:rgba(180,71,12,.16);color:var(--amber);font-weight:600;padding:0 2px}
 /* hero telephone */
 .pz-tel{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr 34px .8fr;align-items:stretch;margin:4px 0 6px}
-.pz-tel .card{border:1px solid var(--ink);background:#fbf8f1;padding:10px 12px;animation:rise .6s ease both}
+.pz-tel .card{border:1px solid var(--ink);background:#fafafa;padding:10px 12px;animation:rise .6s ease both}
 .pz-tel .card.gone{border-style:dashed;border-color:var(--red);color:var(--red)}
 .pz-tel .yr{font:600 .62rem 'Geist Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .pz-tel .who{font:600 .82rem 'Geist Mono',monospace;margin:2px 0 6px}
@@ -171,29 +171,29 @@ details.pz-ctx p{margin:6px 0 0;padding:8px 10px;background:#fbf8f1;border:1px s
 @media (max-width:700px){.pz-guard{grid-template-columns:1fr 1fr}.pz-strip a{margin-left:0}.pz-h1{font-size:2.2rem}.pz-facts{grid-template-columns:1fr}.pz-facts div{border-right:none}.pz-hop{grid-template-columns:44px 1fr}.pz-n{font-size:1.8rem}.pz-cmp{grid-template-columns:1fr}.pz-running{margin-left:44px}}
 /* navy and sand theme */
 .stApp,[data-testid="stBottom"]>div,[data-testid="stBottomBlockContainer"]{background:var(--paper)}
-[data-testid="stSidebar"]{background:linear-gradient(180deg,var(--ink),var(--navy2));border-right:0}
-[data-testid="stSidebar"] *{color:#e9dfcc}
-[data-testid="stSidebar"] .stButton button{color:#d9cfbb;transition:background .18s ease,color .18s ease,transform .18s ease}
-[data-testid="stSidebar"] .stButton button:hover{background:rgba(233,223,204,.1);color:#fff;transform:translateX(2px)}
-[data-testid="stSidebar"] .stButton button[kind="primary"]{background:var(--sand);border-radius:10px}
-[data-testid="stSidebar"] .stButton button[kind="primary"] *{color:var(--ink)}
-[data-testid="stSidebar"] .stButton button[kind="primary"]:hover{background:#fffdf8;transform:none}
+[data-testid="stSidebar"]{background:#fafafa;border-right:1px solid var(--rule)}
+[data-testid="stSidebar"] *{color:#3f3f46}
+[data-testid="stSidebar"] .stButton button{color:#3f3f46;transition:background .18s ease,color .18s ease,transform .18s ease}
+[data-testid="stSidebar"] .stButton button:hover{background:rgba(0,0,0,.05);color:#0a0a0a;transform:translateX(2px)}
+[data-testid="stSidebar"] .stButton button[kind="primary"]{background:var(--ink);border-radius:10px}
+[data-testid="stSidebar"] .stButton button[kind="primary"] *{color:#fff}
+[data-testid="stSidebar"] .stButton button[kind="primary"]:hover{background:#27272a;transform:none}
 [data-testid="stSidebar"] [role="radiogroup"] label{transition:background .18s ease}
-[data-testid="stSidebar"] [role="radiogroup"] label:hover{background:rgba(233,223,204,.1)}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:rgba(233,223,204,.16);box-shadow:inset 2px 0 0 var(--brass)}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover{background:rgba(0,0,0,.05)}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:rgba(0,0,0,.06);box-shadow:inset 2px 0 0 var(--brass)}
 .pz-brand{font:500 1.3rem var(--serif);letter-spacing:0;display:flex;flex-direction:column}
 .pz-brand span{color:var(--brass)!important;letter-spacing:.12em;text-transform:uppercase;font-size:.62rem;margin-top:2px}
-.pz-side{color:var(--brass)!important}.pz-side.foot a{color:#d9cfbb!important}
+.pz-side{color:#a1a1aa!important}.pz-side.foot a{color:var(--muted)!important}
 .pz-hello h1{font:500 2.5rem/1.15 var(--serif);letter-spacing:-.01em}.pz-hello.sm h1{font-size:1.9rem}
 .pz-hello h1::after{content:"";display:block;width:44px;height:2px;background:var(--brass);margin:14px auto 0;animation:grow .7s .15s ease both;transform-origin:center}
 .pz-hello.sm h1::after{margin-left:0;transform-origin:left}
 .pz-hello,.pz-feats{animation:rise .5s ease both}
 .stMain .stButton button{background:var(--card);border-color:var(--rule);color:var(--ink);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;text-align:left}
-.stMain .stButton button:hover{transform:translateY(-2px);border-color:var(--brass);box-shadow:0 6px 18px rgba(20,33,61,.08);color:var(--ink)}
+.stMain .stButton button:hover{transform:translateY(-2px);border-color:var(--brass);box-shadow:0 6px 18px rgba(0,0,0,.08);color:var(--ink)}
 .stMain .stButton button:active{transform:none}
 .stMain .stButton button[kind="primary"]{background:var(--ink);color:var(--paper)}
-[data-testid="stChatInput"]>div{background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:0 4px 16px rgba(20,33,61,.06);transition:border-color .2s ease,box-shadow .2s ease}
-[data-testid="stChatInput"]>div:focus-within{border-color:var(--ink);box-shadow:0 6px 22px rgba(20,33,61,.12)}
+[data-testid="stChatInput"]>div{background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.06);transition:border-color .2s ease,box-shadow .2s ease}
+[data-testid="stChatInput"]>div:focus-within{border-color:var(--ink);box-shadow:0 6px 22px rgba(0,0,0,.12)}
 .stTabs [data-baseweb="tab-highlight"]{background:var(--brass)}
 .stTabs [data-baseweb="tab"]{transition:color .18s ease}
 .stTabs [data-baseweb="tab-panel"]{animation:fade .35s ease both}
@@ -217,7 +217,7 @@ html,body,.stApp{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegib
 .stMain [data-testid="stVerticalBlock"]>div:nth-child(n+4) .stButton{animation-delay:.12s}
 .stMain .stButton button,[data-testid="stSidebar"] .stButton button{transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .25s ease,background .25s ease,color .25s ease}
 .stMain .stButton button{border-radius:12px;padding:.7rem 1rem;font-weight:400;letter-spacing:-.005em}
-.stMain .stButton button:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(20,33,61,.10)}
+.stMain .stButton button:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.10)}
 .stMain .stButton button:active{transform:scale(.985)}
 [data-testid="stSidebar"] .stButton button[kind="primary"]:active{transform:scale(.97)}
 .stTabs [data-baseweb="tab"]{font-weight:500;letter-spacing:-.01em}
@@ -240,16 +240,16 @@ html,body,.stApp{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegib
 .stDownloadButton button{background:var(--card);border:1px solid var(--rule)}
 [data-testid="stSidebar"] label[data-testid="stRadioOption"]>div>div:first-child{display:none}
 [data-testid="stSidebar"] label[data-testid="stRadioOption"]{width:100%}
-[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"]{background:rgba(233,223,204,.16);box-shadow:inset 2px 0 0 var(--brass)}
-[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] p{font-weight:600;color:#fff}
+[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"]{background:rgba(0,0,0,.06);box-shadow:inset 2px 0 0 var(--brass)}
+[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] p{font-weight:600;color:#0a0a0a}
 .pz-facts{border:0!important;gap:12px;background:transparent}
 .pz-facts div{padding:14px 16px;border:1px solid var(--rule)!important;border-radius:12px;transition:transform .35s var(--ease),box-shadow .35s var(--ease);animation:rise .55s var(--ease) both}
-.pz-facts div:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,33,61,.08)}
+.pz-facts div:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.08)}
 .pz-facts b{font-weight:600;letter-spacing:-.03em}.pz-facts span{line-height:1.45;font-size:.84rem;color:var(--muted)}
 .stMain .stButton button[kind="primary"]{justify-content:center}
 .stMain .stButton button[kind="primary"]::after{content:none}
 /* the toolbar is hidden, but the button that reopens a closed sidebar lives in it and must stay */
-[data-testid="stExpandSidebarButton"]{visibility:visible!important;position:fixed;top:14px;left:14px;z-index:1000;background:var(--card);border:1px solid var(--rule);border-radius:10px;box-shadow:0 4px 14px rgba(20,33,61,.08);transition:transform .3s var(--ease),border-color .25s ease}
+[data-testid="stExpandSidebarButton"]{visibility:visible!important;position:fixed;top:14px;left:14px;z-index:1000;background:var(--card);border:1px solid var(--rule);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.08);transition:transform .3s var(--ease),border-color .25s ease}
 [data-testid="stExpandSidebarButton"]:hover{transform:translateX(2px);border-color:var(--brass)}
 [data-testid="stExpandSidebarButton"] *{visibility:visible!important;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -335,8 +335,8 @@ def node_state(s: dict) -> str:
     return "ok"
 
 
-COL = {"ok": "#14213d", "original": "#2f6b4f", "changed": "#a8702a", "missing": "#a63a2b", "blocked": "#a63a2b",
-       "start": "#f6f1e7"}
+COL = {"ok": "#0a0a0a", "original": "#15803d", "changed": "#d97706", "missing": "#dc2626", "blocked": "#dc2626",
+       "start": "#ffffff"}
 
 
 def map_svg(trail: dict) -> str:
@@ -362,7 +362,7 @@ def map_svg(trail: dict) -> str:
     # node 00
     lbl0 = "AI answer" if trail.get("mode") == "ask" else "the claim"
     parts.append(f'<g class="node" style="animation-delay:.05s"><title>{E((trail.get("claim") or {}).get("statement", "")[:200])}</title>'
-                 f'<rect x="{xs[0] - 17}" y="{y - 17}" width="34" height="34" fill="#f6f1e7" stroke="#14213d" stroke-width="2"/>'
+                 f'<rect x="{xs[0] - 17}" y="{y - 17}" width="34" height="34" fill="#ffffff" stroke="#0a0a0a" stroke-width="2"/>'
                  f'<text x="{xs[0]}" y="{y + 4}" text-anchor="middle" class="lbl">00</text></g>'
                  f'<text x="{xs[0]}" y="{y + 38}" text-anchor="middle" class="lbl">{E(lbl0)}</text>'
                  f'<text x="{xs[0]}" y="{y + 52}" text-anchor="middle" class="sub">{E((trail.get("claim") or {}).get("figure", "")[:18])}</text>')
@@ -374,17 +374,17 @@ def map_svg(trail: dict) -> str:
                "blocked": "blocked"}[stt]
         if pg.get("archive_url"):
             sub += " · archive"
-        fill = COL[stt] if stt in ("ok", "original", "changed") else "#f6f1e7"
+        fill = COL[stt] if stt in ("ok", "original", "changed") else "#ffffff"
         tip = s.get("quote") or (pg.get("error") or "number not on this page")
-        mark = '<text x="{0}" y="{1}" text-anchor="middle" class="lbl" fill="#a63a2b" style="font-size:16px;font-weight:700">✗</text>'.format(x, y + 6) \
-            if stt in ("missing", "blocked") else f'<text x="{x}" y="{y + 4}" text-anchor="middle" class="lbl" style="fill:#f6f1e7">{s["n"]:02d}</text>'
+        mark = '<text x="{0}" y="{1}" text-anchor="middle" class="lbl" fill="#dc2626" style="font-size:16px;font-weight:700">✗</text>'.format(x, y + 6) \
+            if stt in ("missing", "blocked") else f'<text x="{x}" y="{y + 4}" text-anchor="middle" class="lbl" style="fill:#ffffff">{s["n"]:02d}</text>'
         parts.append(f'<a href="#hop-{s["n"]}"><g class="node" style="animation-delay:{.25 + i * .28:.2f}s"><title>{E(dom)}: {E(tip[:220])}</title>'
                      f'<circle cx="{x}" cy="{y}" r="18" fill="{fill}" stroke="{COL[stt]}" stroke-width="2"/>{mark}</g></a>'
                      f'<text x="{x}" y="{y + 38}" text-anchor="middle" class="lbl">{E(dom[:22])}</text>'
                      f'<text x="{x}" y="{y + 52}" text-anchor="middle" class="sub">{E(sub)}</text>')
     if v:
         x = xs[-1]
-        c = {"match": "#2f6b4f", "changed": "#a8702a", "nowhere": "#a63a2b", "unseen": "#5b6478"}[v["bucket"]]
+        c = {"match": "#15803d", "changed": "#d97706", "nowhere": "#dc2626", "unseen": "#52525b"}[v["bucket"]]
         short = {"original": "ORIGINAL", "changed": "CHANGED", "no_source": "NO SOURCE", "named_no_link": "NO LINK",
                  "not_on_page": "NOT ON PAGE", "blocked": "BLOCKED", "budget": "NOT YET", "loop": "LOOP",
                  "no_citation": "NO SOURCE", "error": "ERROR"}.get(v["key"], "END")
@@ -536,14 +536,14 @@ def saved_trails() -> dict:
     return out
 
 
-BUCKET_COL = {"match": "#2f6b4f", "changed": "#a8702a", "unseen": "#8a8478", "nowhere": "#a63a2b"}
+BUCKET_COL = {"match": "#15803d", "changed": "#d97706", "unseen": "#a1a1aa", "nowhere": "#dc2626"}
 BUCKET_TXT = {"match": "reached a study saying the same", "changed": "study says something different",
               "unseen": "stops at a source nobody can check", "nowhere": "leads nowhere"}
 
 
 def _alt_theme(ch):
     return ch.configure(background="transparent", font="Geist Mono").configure_view(stroke=None) \
-        .configure_axis(labelColor="#14213d", titleColor="#66708a", gridColor="#dfd3bd", domainColor="#14213d",
+        .configure_axis(labelColor="#0a0a0a", titleColor="#71717a", gridColor="#e4e4e7", domainColor="#0a0a0a",
                         labelFontSize=11, titleFontSize=10).configure_legend(labelFontSize=11, titleFontSize=10)
 
 
@@ -587,9 +587,9 @@ def eval_tab():
         dm = pd.DataFrame([{"Trakkr": a, "Patient Zero": o, "n": cells.get((a, o), 0), "agree": a == o} for a in order for o in order])
         base = alt.Chart(dm).encode(x=alt.X("Trakkr:N", sort=order, axis=alt.Axis(orient="top", labelAngle=0)),
                                     y=alt.Y("Patient Zero:N", sort=order))
-        rect = base.mark_rect(stroke="#f6f1e7", strokeWidth=2).encode(
-            color=alt.condition("datum.n == 0", alt.value("#ece6d9"),
-                                alt.Color("agree:N", scale=alt.Scale(domain=[True, False], range=["#2f6b4f", "#c9a27a"]), legend=None)),
+        rect = base.mark_rect(stroke="#ffffff", strokeWidth=2).encode(
+            color=alt.condition("datum.n == 0", alt.value("#f4f4f5"),
+                                alt.Color("agree:N", scale=alt.Scale(domain=[True, False], range=["#15803d", "#a1a1aa"]), legend=None)),
             opacity=alt.condition("datum.n == 0", alt.value(1), alt.Opacity("n:Q", scale=alt.Scale(range=[.45, 1]), legend=None)),
             tooltip=["Trakkr:N", "Patient Zero:N", "n:Q"])
         txt = base.mark_text(fontSize=14, font="Geist Mono").encode(
@@ -604,10 +604,10 @@ def eval_tab():
                             "result": "identical" if r["identical"] else "DIFFERENT",
                             "outcomes": ", ".join(f"{g}: {o}" for g, o in r["outcomes"].items())} for r in br])
         base = alt.Chart(db).encode(x=alt.X("page type:N", axis=alt.Axis(orient="top", labelAngle=0)), y=alt.Y("trait:N"))
-        rect = base.mark_rect(stroke="#f6f1e7", strokeWidth=3).encode(
-            color=alt.Color("result:N", scale=alt.Scale(domain=["identical", "DIFFERENT"], range=["#2f6b4f", "#a63a2b"]),
+        rect = base.mark_rect(stroke="#ffffff", strokeWidth=3).encode(
+            color=alt.Color("result:N", scale=alt.Scale(domain=["identical", "DIFFERENT"], range=["#15803d", "#dc2626"]),
                             legend=None), tooltip=["trait:N", "page type:N", "result:N", "outcomes:N"])
-        txt = base.mark_text(font="Geist Mono", fontSize=10).encode(text="result:N", color=alt.value("#f6f1e7"))
+        txt = base.mark_text(font="Geist Mono", fontSize=10).encode(text="result:N", color=alt.value("#ffffff"))
         st.altair_chart(_alt_theme((rect + txt).properties(height=34 * db["trait"].nunique())), width="stretch")
 
     hc = s.get("handchecked") or []
@@ -669,12 +669,12 @@ def data_chart(r: dict):
         return
     df = pd.DataFrame(pts)
     if "x" in df:
-        ch = alt.Chart(df).mark_circle(size=60, color="#14213d").encode(x="x:Q", y="y:Q")
+        ch = alt.Chart(df).mark_circle(size=60, color="#0a0a0a").encode(x="x:Q", y="y:Q")
     else:
         base = alt.Chart(df).encode(x=alt.X("group:N", title=None, axis=alt.Axis(labelAngle=0)), y=alt.Y("value:Q", title=None))
-        dots = base.mark_circle(size=70).encode(color=alt.Color("group:N", legend=None, scale=alt.Scale(range=["#8a8478", "#a8702a"])),
+        dots = base.mark_circle(size=70).encode(color=alt.Color("group:N", legend=None, scale=alt.Scale(range=["#a1a1aa", "#d97706"])),
                                                 tooltip=["id", "group", "value"])
-        ch = (base.mark_line(color="#dfd3bd").encode(detail="id:N") + dots) if res.get("test") == "Paired t-test" else dots
+        ch = (base.mark_line(color="#e4e4e7").encode(detail="id:N") + dots) if res.get("test") == "Paired t-test" else dots
     st.altair_chart(_alt_theme(ch.properties(height=220, title=f'{res["test"]} · p = {res["p"]:.3g}')), width="stretch")
 
 
