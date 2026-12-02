@@ -40,7 +40,15 @@ Before building, we reviewed user complaints and published evaluations of resear
 
 Fix loops are capped at two rounds on purpose: an agent that "loops until perfect" can also loop until it has talked itself into an answer. Anything still unresolved is shown, not hidden.
 
-RESEARCH_RUNS_PLACEHOLDER
+## Real runs (replay them in the app, no key needed)
+
+| Question | Verdict on H1 · certainty | Sources → kept | Validator checks (✓ / flagged) | Fix rounds | What the validator caught | Time |
+|---|---|---|---|---|---|---|
+| Does working from home make employees more productive? | **Mixed** · Low | 14 → 11 | 39 / 11 | 1 | leading wording in H1 (fixed); 1 source blocked or unreadable (not used); a statistic that changed on the way; a statistic that couldn't be traced; same study reported twice (counted once) | 82 s |
+| Does heavy social media use cause depression in teenagers? | **Mixed** · Moderate | 14 → 9 | 35 / 5 | 0 | 5 sources blocked or unreadable (not used) | 74 s |
+| Does hyoscine produce more extra sleep than hyoscyamine? (+ CSV) | **Insufficient** · Low | 14 → 1 | 30 / 14 | 1 | 7 sources blocked or unreadable (not used); peer-review issue (minor) | 109 s |
+
+Every run's JSON (queries, sources, quotes, checks, retries, models) is in `demo/`; Markdown reports export from the app.
 
 ---
 
@@ -190,10 +198,12 @@ pip install -r requirements.txt
 export ANTHROPIC_API_KEY=sk-ant-...      # live runs on Claude (saved case files work without any key)
 # or: export GROQ_API_KEY=gsk_...         # live runs on Groq (open gpt-oss models); with both keys the app shows an engine switch
 streamlit run app.py                     # web app
+python eval/run_research.py "Does working from home make employees more productive?"          # research agent (needs the Claude key)
+python eval/run_research.py "Does hyoscine produce more extra sleep than hyoscyamine?" eval/data/sleep.csv   # with your data
 python cli.py check "53% of mobile website visitors will leave if a webpage doesn't load within three seconds" \
   https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/
 python cli.py ask "What percentage of startups fail?"
-python -m unittest discover -s tests -t .   # tests: text checks, loop and stop rules, verdicts
+python -m unittest discover -s tests -t .   # 34 tests: stats matched to R, validator loop, hold-out split, text checks, verdicts
 python eval/run_eval.py                  # evaluation
 python eval/bias_eval.py                 # bias test
 ```

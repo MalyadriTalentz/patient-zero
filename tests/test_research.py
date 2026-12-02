@@ -70,6 +70,16 @@ class Research(unittest.TestCase):
         self.assertEqual((a["contradicts"], a["supports"], a["studies"]), (1, 3, 4))
         self.assertEqual(len({e["set"] for e in run.d["evidence"][:3]}), 1)
 
+    def test_mixed_evidence_is_never_high_certainty(self):
+        run = new_run("q", False)
+        run.d["evidence"] = [{"source": "S1", "eid": "E1", "included": True, "study_type": "meta-analysis or systematic review",
+                              "stance": "mixed"}] * 5
+        run.d["synthesis"] = {"verdict": "mixed"}
+        run.d["analysis"] = {"sign_test_p": 1.0, "validation_agrees": True}
+        research.grade(run, {})
+        self.assertLess(run.d["grade"]["level"], 4)
+        self.assertIn("studies disagree (inconsistency)", run.d["grade"]["why"])
+
 
 if __name__ == "__main__":
     unittest.main()

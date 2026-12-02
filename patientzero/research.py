@@ -693,6 +693,8 @@ def grade(run, f):
             level -= 1; why.append(f"your data is small (n = {min(res['n'])})")
     if syn["verdict"] in ("supported", "refuted") and a["sign_test_p"] > 0.05 and not (res and res["p"] < 0.05):
         level -= 1; why.append("direction of evidence not significant (sign test)")
+    if syn["verdict"] == "mixed":   # GRADE: inconsistency across studies lowers certainty
+        level -= 1; why.append("studies disagree (inconsistency)")
     if a.get("validation_agrees") is False:
         level -= 1; why.append("held-out evidence disagrees")
     if any(e.get("weight_note") for e in inc):
@@ -752,6 +754,7 @@ def research(question: str, csv_text: str | None = None):
     if "anthropic" not in config.available():
         raise RuntimeError("The research agent needs an Anthropic key (it uses Claude web search and structured citations).")
     config.ENGINE.set("anthropic")
+    llm.client()   # build the client here: worker threads can't always read Streamlit secrets
     run = Run(question.strip(), bool(csv_text))
     run.t0 = time.time()
     pool, vpool = ThreadPoolExecutor(8), ThreadPoolExecutor(6)
