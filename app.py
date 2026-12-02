@@ -248,6 +248,10 @@ html,body,.stApp{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegib
 .pz-facts b{font-weight:600;letter-spacing:-.03em}.pz-facts span{line-height:1.45;font-size:.84rem;color:var(--muted)}
 .stMain .stButton button[kind="primary"]{justify-content:center}
 .stMain .stButton button[kind="primary"]::after{content:none}
+/* the toolbar is hidden, but the button that reopens a closed sidebar lives in it and must stay */
+[data-testid="stExpandSidebarButton"]{visibility:visible!important;position:fixed;top:14px;left:14px;z-index:1000;background:var(--card);border:1px solid var(--rule);border-radius:10px;box-shadow:0 4px 14px rgba(20,33,61,.08);transition:transform .3s var(--ease),border-color .25s ease}
+[data-testid="stExpandSidebarButton"]:hover{transform:translateX(2px);border-color:var(--brass)}
+[data-testid="stExpandSidebarButton"] *{visibility:visible!important;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>""", unsafe_allow_html=True)
 
