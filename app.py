@@ -249,7 +249,7 @@ html,body,.stApp{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegib
 .stMain .stButton button[kind="primary"]{justify-content:center}
 .stMain .stButton button[kind="primary"]::after{content:none}
 /* compact sidebar */
-[data-testid="stSidebar"][aria-expanded="true"]{width:256px!important;min-width:256px!important}
+[data-testid="stSidebar"]:not([aria-expanded="false"]){width:256px!important;min-width:256px!important}
 [data-testid="stHeaderActionElements"]{display:none}
 [data-testid="stBottomBlockContainer"]{max-width:1000px!important;margin:0 auto}
 [data-testid="stSidebarHeader"]{position:absolute;top:10px;right:6px;height:auto;padding:0;z-index:2}
@@ -260,14 +260,14 @@ html,body,.stApp{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegib
 .pz-brand span{display:none!important}
 [data-testid="stSidebar"] .stButton button{font-size:.82rem;padding:.32rem .55rem!important;min-height:30px!important;line-height:1.2}
 [data-testid="stSidebar"] .stButton button p{font-size:.82rem}
-[data-testid="stSidebar"] .stButton button[kind="primary"]{padding:.45rem .6rem!important;margin:0 0 10px;border-radius:8px}
+[data-testid="stSidebar"] .stButton button[kind="primary"]{padding:.45rem .6rem!important;margin:10px 0 12px!important;border-radius:8px}
 [data-testid="stSidebar"] [role="radiogroup"]{gap:1px}
 [data-testid="stSidebar"] label[data-testid="stRadioOption"]{padding:.32rem .55rem!important;border-radius:7px;min-height:30px}
 [data-testid="stSidebar"] label[data-testid="stRadioOption"] p{font-size:.82rem;display:flex;align-items:center;gap:8px}
 [data-testid="stSidebar"] label[data-testid="stRadioOption"] p [data-testid="stIconMaterial"]{font-size:16px;color:#a1a1aa}
 [data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"]{box-shadow:none;background:rgba(0,0,0,.06)}
 [data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected="true"] [data-testid="stIconMaterial"]{color:var(--brass)}
-.pz-side{font-size:.62rem!important;margin:20px 0 6px 8px!important}
+.pz-side{font-size:.62rem!important;margin:0 0 0 8px!important;padding:18px 0 10px}
 [data-testid="stSidebar"] .stButton button p span[class*="olored"],[data-testid="stSidebar"] .stButton button p span[style]{font-size:.5rem;vertical-align:middle;margin-right:4px}
 .pz-side.foot{margin-top:14px!important;padding-top:10px;border-top:1px solid var(--rule);font-size:.74rem!important}
 .pz-side.foot a{text-decoration:none}
