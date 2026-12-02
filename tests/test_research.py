@@ -80,6 +80,56 @@ class Research(unittest.TestCase):
         self.assertLess(run.d["grade"]["level"], 4)
         self.assertIn("studies disagree (inconsistency)", run.d["grade"]["why"])
 
+    def test_numbers_in_claims_must_be_in_cited_evidence(self):
+        ev = "Home workers were 13% more productive (n = 249) in a 2013 trial."
+        self.assertEqual(research.unsupported_numbers("Productivity rose 13% [E1] in 2 trials", ev), [])
+        self.assertEqual(research.unsupported_numbers("Productivity rose 31% among 249 workers", ev), ["31"])
+
+    def test_invented_quote_is_reasked_then_excluded(self):
+        text = "We ran a randomised trial. " * 10 + "Remote staff completed 13% more calls than office staff."
+        src = {"id": "S1", "kind": "paper", "title": "T", "abstract": text, "site": "doi.org"}
+        ans = {"relevant": True, "stance": "supports", "finding": "More calls at home", "study_type": "randomised experiment",
+               "quote": "Remote staff were far happier and richer.", "sample_size": 999, "year": 2015,
+               "numeric_claim": "40% more", "limitations": ""}
+        calls = []
+        with mock.patch.object(research.llm, "_forced", lambda *a, **k: calls.append(1) or dict(ans)):
+            e = research.read_one(new_run(), src, {"hypothesis": "h", "population": "p", "outcome": "o"})
+        self.assertEqual(len(calls), 2)                 # asked again with the exact error
+        self.assertFalse(e["included"])                 # still not on the source: never used
+        self.assertIsNone(e["sample_size"])             # 999 isn't in the text
+        self.assertIsNone(e["numeric_claim"])           # neither is 40%
+
+    def test_synthesis_is_sent_back_until_claims_are_backed(self):
+        run = new_run("q", False)
+        run.d["sources"] = [{"id": "S1", "site": "a.org"}]
+        run.d["evidence"] = [{"source": "S1", "eid": "E1", "included": True, "set": "discovery", "stance": "supports",
+                              "study_type": "survey", "finding": "13% gain", "quote": "a 13% gain", "basis": "full page"}]
+        run.d["analysis"] = {"supports": 1, "contradicts": 0, "sign_test_p": 1.0}
+        f = {"research_question": "q", "hypothesis": "h", "null_hypothesis": "h0", "population": "p"}
+
+        def syn(claims):
+            return {"verdict": "supported", "answer": "a", "claims": claims, "limitations": [], "would_change_mind": "x"}
+        answers = iter([syn([{"text": "A 50% gain", "evidence": ["E1"]}]), {"issues": []},      # invented number
+                        syn([{"text": "A gain", "evidence": ["E7"]}]), {"issues": []},          # invented citation
+                        syn([{"text": "A 13% gain", "evidence": ["E1"]}]), {"issues": []}])
+        from concurrent.futures import ThreadPoolExecutor
+        with mock.patch.object(research.llm, "_forced", lambda *a, **k: next(answers)), ThreadPoolExecutor(1) as pool:
+            list(research.synthesize(run, f, pool, pool))
+        checks = [(v["check"], v["ok"]) for v in run.d["validator"] if v["stage"] == "synthesis"]
+        self.assertIn(("Numbers match cited evidence (round 1)", False), checks)
+        self.assertIn(("Every claim cited (round 2)", False), checks)
+        self.assertIn(("Numbers match cited evidence (round 3)", True), checks)
+        self.assertEqual(run.d["synthesis"]["unresolved"], [])
+
+    def test_opposite_blind_reading_counts_for_neither_side(self):
+        run = new_run("q", False)
+        run.d["evidence"] = [{"eid": "E1", "included": True, "stance": "supports", "quote": "x"},
+                             {"eid": "E2", "included": True, "stance": "contradicts", "quote": "y"}]
+        second = {"items": [{"id": "E1", "stance": "contradicts"}, {"id": "E2", "stance": "contradicts"}]}
+        with mock.patch.object(research.llm, "_forced", lambda *a, **k: second):
+            research.blind_stance(run, {"hypothesis": "h"})
+        self.assertEqual([e["stance"] for e in run.d["evidence"]], ["mixed", "contradicts"])
+
 
 if __name__ == "__main__":
     unittest.main()

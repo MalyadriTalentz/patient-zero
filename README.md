@@ -30,11 +30,11 @@ Before building, we reviewed user complaints and published evaluations of resear
 | Frame | H1, H0, definitions, population, outcome, what would refute H1, search plan | H0 negates H1? falsification stated? ≥2 counter-searches? leading wording? testable? | sent back with the exact problems (max 2 rounds) |
 | Route | – | code switches on only the tools this question needs, with a reason each (e.g. causal → papers + DOIs; prevalence → trace statistics; CSV → data test) | – |
 | Search | web (Claude web search) for **and against**, papers (OpenAlex) | both sides present after de-duplication? enough sources? | flagged |
-| Read | quote, stance, design, n, year, numeric claim, limitation, per source | quote on the source word for word; n stated in the text; DOI exists and title matches (Crossref); recency; design strength | re-asked once with the error, then excluded |
+| Read | quote, stance, design, n, year, numeric claim, limitation, per source | a second model re-reads each quote blind (opposite readings count for neither side); numbers in the summary must be in the source; retracted papers excluded; quote on the source word for word; n stated in the text; DOI exists and title matches (Crossref); recency; design strength | re-asked once with the error, then excluded |
 | Trace | numeric claims followed page by page to their origin (the Patient Zero engine below) | original reached? | down-weighted |
 | Analyse | groups reports of the same study | ids exist; each study counted once and kept on one side of the split | – |
 | Test | sign test on evidence direction; your CSV: chooses and configures a test | columns exist, 2 groups, paired vs independent design matches the data, n, effect size | sent back (max 2 rounds) |
-| Synthesize | answer + claims citing evidence ids, from the **discovery set only** | every claim cites real evidence ids (code); peer-review agent: overclaiming, causal language, ignored contradictions | sent back (max 2 rounds); unresolved issues shown |
+| Synthesize | answer + claims citing evidence ids, from the **discovery set only** | every claim cites real evidence ids and **every number in a claim is in the evidence it cites** (code); peer-review agent: overclaiming, causal language, ignored contradictions | sent back (max 2 rounds); unresolved issues shown |
 | Validate | – | does the held-out evidence point the same way? | certainty downgraded |
 | Grade & audit | – | certainty from design, consistency, sign test, held-out agreement, traced statistics; bias audit (diversity, balance, commercial share, framing) | shown on the report |
 
@@ -44,12 +44,34 @@ Fix loops are capped at two rounds on purpose: an agent that "loops until perfec
 
 | Question | Verdict on H1 · certainty | Sources → kept | Validator checks (✓ / flagged) | Fix rounds | What the validator caught | Time |
 |---|---|---|---|---|---|---|
-| Does working from home make employees more productive? | **Mixed** · Low | 14 → 11 | 39 / 11 | 1 | leading wording in H1 (fixed); 1 source blocked or unreadable (not used); a statistic that changed on the way; a statistic that couldn't be traced; same study reported twice (counted once) | 82 s |
-| Does heavy social media use cause depression in teenagers? | **Mixed** · Moderate | 14 → 9 | 35 / 5 | 0 | 5 sources blocked or unreadable (not used) | 74 s |
-| Do standing desks reduce lower back pain in office workers? | **Mixed** · Moderate | 14 → 9 | 38 / 4 | 0 | 3 sources blocked or unreadable (not used); same study reported twice (counted once) | 58 s |
-| Does hyoscine produce more extra sleep than hyoscyamine? (+ CSV) | **Insufficient** · Low | 14 → 1 | 30 / 14 | 1 | 7 sources blocked or unreadable (not used); peer-review issue (minor) | 109 s |
+| Does working from home make employees more productive? | **Refuted** · Moderate | 14 → 10 | 41 / 5 | 0 | 1 source blocked or unreadable (not used); same study reported twice (counted once) | 69 s |
+| Does heavy social media use cause depression in teenagers? | **Mixed** · Low | 14 → 10 | 37 / 9 | 0 | 4 sources blocked or unreadable (not used); a statistic that couldn't be traced; same study reported twice (counted once) | 75 s |
+| Do standing desks reduce lower back pain in office workers? | **Insufficient** · Low | 14 → 6 | 35 / 12 | 0 | 5 sources blocked or unreadable (not used); same study reported twice (counted once); peer-review issue (minor) | 60 s |
+| Does hyoscine produce more extra sleep than hyoscyamine? (+ CSV) | **Insufficient** · Very low | 14 → 1 | 38 / 11 | 0 | 3 sources blocked or unreadable (not used); peer-review issue (minor) | 63 s |
 
 Every run's JSON (queries, sources, quotes, checks, retries, models) is in `demo/`; Markdown reports export from the app.
+
+
+## Does the validator actually catch things? (fault injection)
+
+`python eval/validator_eval.py` plants known errors into the saved runs and counts catches (raw: `eval/validator_results.json`).
+
+| Check | Planted faults caught | False alarms on clean controls |
+|---|---|---|
+| Code checks: invented quote, citation id that doesn't exist, invented number in a claim, DOI that doesn't exist | **10 of 10** | 0 of 3 |
+| Peer-review agent: verdict flipped, causal overclaim, "every study agrees" | **9 of 9** | 0 of 3 (the real conclusions pass) |
+
+The planted faults are deliberately blatant; subtle errors will be caught less often.
+
+## Known limits (from our own audit against Cochrane / GRADE / PRISMA practice)
+
+- **Vote counting, not meta-analysis.** The sign test uses direction only. The Cochrane Handbook (ch. 12) treats this as a fallback because it ignores effect size and study size. We label it that way and don't pool effect sizes.
+- **Verdicts can change between runs.** Three runs of the remote-work question gave *refuted*, *mixed*, *refuted*: web search returns different sources each time. The JSON makes each run auditable, not repeatable.
+- **Mostly abstracts.** Papers are read from abstracts (labelled on each card); certainty drops a level when every source is abstract-only.
+- **Tiny hold-out.** With about 10 studies the held-out set is 1 to 3; with fewer than 2 we report "not testable" rather than "holds".
+- **Same model family writes and reviews** (Claude Sonnet writes and reviews; Haiku reads; a blind Sonnet re-read checks Haiku's stances). A different-family reviewer would be more independent.
+- **Certainty is GRADE-style, not GRADE.** No per-study risk-of-bias tool (RoB 2), no confidence intervals, no publication-bias test. Study design is labelled by a model from the text.
+- **Retractions** are checked through OpenAlex's flag only.
 
 ---
 
@@ -204,7 +226,7 @@ python eval/run_research.py "Does hyoscine produce more extra sleep than hyoscya
 python cli.py check "53% of mobile website visitors will leave if a webpage doesn't load within three seconds" \
   https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/
 python cli.py ask "What percentage of startups fail?"
-python -m unittest discover -s tests -t .   # 34 tests: stats matched to R, validator loop, hold-out split, text checks, verdicts
+python -m unittest discover -s tests -t .   # 38 tests: stats matched to R, validator loop, hold-out split, text checks, verdicts
 python eval/run_eval.py                  # evaluation
 python eval/bias_eval.py                 # bias test
 ```

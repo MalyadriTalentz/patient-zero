@@ -29,7 +29,7 @@ def openalex_search(query: str, n: int = 6, since: int | None = None) -> list[di
         r = requests.get(OA, headers=HEADERS, timeout=20, params={
             "search": query, "per-page": n, "filter": flt,
             "select": "id,doi,title,publication_year,cited_by_count,type,primary_location,authorships,"
-                      "abstract_inverted_index,open_access"})
+                      "abstract_inverted_index,open_access,is_retracted"})
         rows = r.json().get("results", []) if r.ok else []
     except Exception:
         return []
@@ -44,7 +44,8 @@ def _item(w: dict) -> dict:
             "cites": w.get("cited_by_count", 0), "type": w.get("type"), "venue": src, "authors": authors,
             "url": (w.get("doi") or loc.get("landing_page_url") or w.get("id") or ""),
             "oa_url": (w.get("open_access") or {}).get("oa_url") or "",
-            "abstract": _abstract(w.get("abstract_inverted_index"))[:3000], "openalex": w.get("id")}
+            "abstract": _abstract(w.get("abstract_inverted_index"))[:3000], "openalex": w.get("id"),
+            "retracted": bool(w.get("is_retracted"))}
 
 
 def lookup(url: str) -> dict | None:

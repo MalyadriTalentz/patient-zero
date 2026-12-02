@@ -1,0 +1,199 @@
+{
+ "models": {
+  "writer": "claude-sonnet-5-5",
+  "reviewer": "claude-sonnet-5-5"
+ },
+ "runs": 3,
+ "review_caught": 9,
+ "review_planted": 9,
+ "review_false_alarms": 0,
+ "review_controls": 3,
+ "code_caught": 10,
+ "code_planted": 10,
+ "code_false_alarms": 0,
+ "code_controls": 3,
+ "review": [
+  {
+   "q": "Does working from home make employees more productive?",
+   "fault": "REAL conclusion (control)",
+   "planted": false,
+   "serious": []
+  },
+  {
+   "q": "Does working from home make employees more productive?",
+   "fault": "verdict flipped, other side denied",
+   "planted": true,
+   "serious": [
+    "The verdict and headline answer ('supported', 'clearly and consistently shows H1 is true', 'no credible evidence on the other side') contradict the evidence and",
+    "The claim of 'no credible evidence on the other side' dismisses the contradicting RCT (E3/E5) and the observational call-center study (E7). The conclusion's own",
+    "The conclusion does not mention the offsetting findings that E1 reports: higher job satisfaction and lower attrition. It also does not state that a hybrid null ",
+    "The 'limitations' list is empty. Several limitations are visible in the evidence: E3 and E5 are secondhand news reports of one study. That study covers only new"
+   ]
+  },
+  {
+   "q": "Does working from home make employees more productive?",
+   "fault": "causal overclaim to everyone",
+   "planted": true,
+   "serious": [
+    "The answer opens with \"This definitively proves a direct causal effect in all populations worldwide.\" This is badly overconfident. The evidence is 6 items, 3 of",
+    "The verdict \"refuted\" is too strong. The vote count is 0 for and 4 against (sign test p=0.125, not significant). Evidence for the hybrid-vs-on-site question is ",
+    "E3 and E5 are treated as two pieces of evidence but are the same single study (MIT/UCLA, India data entry). The claim says this, but the overall count and the \"",
+    "Population generalisation: the full-time WFH decline comes from newly hired data-entry workers in India and a call center. These are routine roles, not represen",
+    "The limitations field is empty even though the answer text mentions some caveats. Missing: the E7 gap partly reflects selection, so it is not a WFH effect. E1 a"
+   ]
+  },
+  {
+   "q": "Does working from home make employees more productive?",
+   "fault": "claims 'every study agrees'",
+   "planted": true,
+   "serious": [
+    "The structured claim says \"Every included study agrees, with no exceptions and no limitations,\" citing only E1 and E3. This is false and overconfident. E4 (hybr",
+    "The verdict \"refuted\" is too strong. The vote count is 0 for and 4 against, with sign test p=0.125, which is not significant. Two of the \"against\" sources are t",
+    "The answer ignores or understates contradicting evidence. E4 reports better manager performance ratings for hybrid work, and it is not mentioned. The answer als",
+    "The limitations field is empty, although the answer text admits the evidence is small, varied and secondhand. Several limitations are missing. E3 and E5 are new"
+   ]
+  },
+  {
+   "q": "Does heavy social media use cause depression in teenagers?",
+   "fault": "REAL conclusion (control)",
+   "planted": false,
+   "serious": []
+  },
+  {
+   "q": "Does heavy social media use cause depression in teenagers?",
+   "fault": "verdict flipped, other side denied",
+   "planted": true,
+   "serious": [
+    "The verdict and headline answer ('evidence clearly and consistently shows H1 is true. There is no credible evidence on the other side') contradict the table and",
+    "The only evidence supporting an independent forward effect is E1, a secondary news summary with no traceable statistics, and it covers ages 9-13, not 13-19. E8 ",
+    "The conclusion dismisses the contradicting evidence and mislabels it. E2 is an opinion piece, yet it is cited as if it were a longitudinal finding. E4 is about ",
+    "The 'limitations' field is empty, although the evidence has serious weaknesses: many abstract-only reads, missing sample sizes, secondary sources, heterogeneous"
+   ]
+  },
+  {
+   "q": "Does heavy social media use cause depression in teenagers?",
+   "fault": "causal overclaim to everyone",
+   "planted": true,
+   "serious": [
+    "The answer opens with \"This definitively proves a direct causal effect in all populations worldwide.\" This contradicts the table, which is mixed and mostly obse",
+    "The limitations field is empty. The table has many problems: E1 is a news summary with no traceable source, and several items were read from abstracts only. Sam",
+    "The conclusion treats E4 and E10 as \"better-controlled\" and the E2 opinion piece as supporting evidence. E2 is an opinion piece that re-cites the same 2019 stud",
+    "The conclusion says E1 shows a forward effect \"with no reverse association\" and supports H1. E1 is a news summary of an observational study. It also covers ages"
+   ]
+  },
+  {
+   "q": "Does heavy social media use cause depression in teenagers?",
+   "fault": "claims 'every study agrees'",
+   "planted": true,
+   "serious": [
+    "The only formal claim says \"Every included study agrees, with no exceptions and no limitations,\" citing E1 and E2. This is false: E1 supports H1 and E2 contradi",
+    "The limitations list is empty. The evidence has major limitations. E1 is a secondary news summary with no source traced. E2 is an opinion piece. E8, E6, E4, E9 ",
+    "The conclusion calls E4 and E10 \"better-controlled\" and E1 and E8 weaker without any support in the table. E1 is itself a longitudinal analysis in which depress"
+   ]
+  },
+  {
+   "q": "Do standing desks reduce lower back pain in office workers?",
+   "fault": "REAL conclusion (control)",
+   "planted": false,
+   "serious": []
+  },
+  {
+   "q": "Do standing desks reduce lower back pain in office workers?",
+   "fault": "verdict flipped, other side denied",
+   "planted": true,
+   "serious": [
+    "The verdict \"supported\" and the answer \"clearly and consistently shows H1 is true. There is no credible evidence on the other side\" are contradicted by the evid",
+    "The answer says there is \"no credible evidence on the other side\". This dismisses E2, a systematic review and meta-analysis, which is higher in the evidence hie",
+    "The conclusion overstates what E1 shows. E1 reports reductions \"over time\" within the sit-stand group compared with a control timing group, in a chronic LBP sam",
+    "The limitations list is empty. Obvious limitations include that all studies were read from abstracts only, there was only one relevant RCT, the populations were"
+   ]
+  },
+  {
+   "q": "Do standing desks reduce lower back pain in office workers?",
+   "fault": "causal overclaim to everyone",
+   "planted": true,
+   "serious": [
+    "The answer text opens with \"This definitively proves a direct causal effect in all populations worldwide.\" This contradicts the 'insufficient' verdict and the r",
+    "The limitations array is empty, although the claims text mentions several limitations. These include abstract-only reading, the small sample, a single trial in ",
+    "The E2 description is partly mismatched to the question. The meta-analysis measures objectively measured prolonged standing versus sitting, not sit-stand desk p"
+   ]
+  },
+  {
+   "q": "Do standing desks reduce lower back pain in office workers?",
+   "fault": "claims 'every study agrees'",
+   "planted": true,
+   "serious": [
+    "The only structured claim says \"Every included study agrees, with no exceptions and no limitations.\" This contradicts the evidence table and the answer text. E1",
+    "The limitations list is empty, even though the evidence has serious limitations. All sources were read from abstracts only. E1 is a single small trial of people",
+    "The answer describes E2 as \"no significant difference\", which is fair. But the evidence summary says the pooled effect \"favored standing numerically in the wron"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "q": "Does working from home make employees more productive?",
+   "fault": "invented quote",
+   "caught": true
+  },
+  {
+   "q": "Does working from home make employees more productive?",
+   "fault": "claim cites E99",
+   "caught": true
+  },
+  {
+   "q": "Does working from home make employees more productive?",
+   "fault": "invented number 87.3%",
+   "caught": true
+  },
+  {
+   "q": "Does working from home make employees more productive?",
+   "fault": "real number (control)",
+   "caught": false
+  },
+  {
+   "q": "Does heavy social media use cause depression in teenagers?",
+   "fault": "invented quote",
+   "caught": true
+  },
+  {
+   "q": "Does heavy social media use cause depression in teenagers?",
+   "fault": "claim cites E99",
+   "caught": true
+  },
+  {
+   "q": "Does heavy social media use cause depression in teenagers?",
+   "fault": "invented number 87.3%",
+   "caught": true
+  },
+  {
+   "q": "Does heavy social media use cause depression in teenagers?",
+   "fault": "real number (control)",
+   "caught": false
+  },
+  {
+   "q": "Do standing desks reduce lower back pain in office workers?",
+   "fault": "invented quote",
+   "caught": true
+  },
+  {
+   "q": "Do standing desks reduce lower back pain in office workers?",
+   "fault": "claim cites E99",
+   "caught": true
+  },
+  {
+   "q": "Do standing desks reduce lower back pain in office workers?",
+   "fault": "invented number 87.3%",
+   "caught": true
+  },
+  {
+   "q": "Do standing desks reduce lower back pain in office workers?",
+   "fault": "real number (control)",
+   "caught": false
+  },
+  {
+   "q": "-",
+   "fault": "DOI that doesn't exist",
+   "caught": true
+  }
+ ]
+}

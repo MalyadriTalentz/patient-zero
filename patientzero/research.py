@@ -14,6 +14,7 @@ import datetime as dt
 import hashlib
 import io
 import json
+import re
 import threading
 import time
 import uuid
@@ -21,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 
 from . import config, fetch, llm, scholar, stats, trace
-from .textcheck import figure_in_text, first_figure, quote_on_page
+from .textcheck import figure_in_text, first_figure, numbers_in, quote_on_page
 
 FIX_ROUNDS = 2
 READ_BUDGET = 75   # seconds for the whole reading stage
@@ -33,11 +34,11 @@ TOOLS = [
     ("web_search", "Web search", "Find sources on the open web"),
     ("scholar", "Scholarly search", "Find peer-reviewed papers (OpenAlex): DOIs, years, citation counts"),
     ("counter", "Counter-evidence search", "Search for evidence AGAINST the hypothesis (anti-confirmation bias)"),
-    ("read", "Read and quote", "Open every source; every quote checked against the page by code"),
+    ("read", "Read, quote, re-read blind", "Every quote checked on the page by code; stance re-read blind by a second model"),
     ("trace", "Trace statistics", "Follow numeric claims back to their origin (Patient Zero)"),
-    ("doi", "Verify citations", "Check every DOI exists and matches its title (Crossref)"),
+    ("doi", "Verify citations", "Every DOI exists and matches its title (Crossref); retracted papers excluded"),
     ("holdout", "Hold-out validation set", "Keep some evidence unseen, then test the conclusion on it"),
-    ("signtest", "Hypothesis test on evidence", "Exact sign test: is the direction of evidence more than chance?"),
+    ("signtest", "Vote count + sign test", "Is the direction of evidence more than chance? (direction only)"),
     ("data", "Analyse your data", "Configure and run a statistical test on an uploaded CSV"),
     ("review", "Peer review", "A validator agent reviews the conclusion like reviewer 2"),
     ("grade", "Grade certainty", "GRADE-style certainty from study designs, consistency and validation"),
@@ -285,7 +286,9 @@ def read_one(run, s, f):
     if s["kind"] == "paper":
         text = f'{s["title"]}. {s.get("abstract", "")}'
         via = "abstract (OpenAlex)"
+        basis = "abstract only"
     else:
+        basis = "full page"
         p = fetch.load(s["url"]) or fetch.fetch_live(s["url"])
         if p.ok:
             fetch.save(p)
@@ -299,6 +302,8 @@ def read_one(run, s, f):
             if w and w.get("abstract"):
                 text = f'{w["title"]}. {w["abstract"]}'
                 via = f"abstract via OpenAlex (page: {p.error or 'no text'})"
+                basis = "abstract only"
+                s["retracted"] = w.get("retracted")
                 s.update({k: w[k] for k in ("title", "year", "doi", "authors", "venue")}, kind_note="abstract only")
     s["via"] = via
     if len(text) < 200:
@@ -327,7 +332,26 @@ def read_one(run, s, f):
         e["why"] = "not relevant to H1"
     if n_ok is False:
         e["sample_size"] = None  # a number the source doesn't state is dropped
+    e["basis"] = basis
+    if e.get("numeric_claim") and figure_in_text(e["numeric_claim"], text)[0] == "absent":
+        e["numeric_claim"] = None
+    lost = unsupported_numbers(e.get("finding", ""), text)
+    e["checks"]["finding_numbers_in_source"] = not lost
+    if lost and ok:   # the paraphrase states a number the source doesn't: use the verified quote instead
+        e["finding_was"], e["finding"] = e["finding"], e["quote"]
     return e
+
+
+def unsupported_numbers(claim: str, support: str) -> list[str]:
+    """Numbers stated in `claim` that `support` doesn't state. Ids (E3, D1), small counts and years are ignored."""
+    out = []
+    for v, kind in numbers_in(re.sub(r"\b[EDSH]\d+[ab]?\b", " ", claim or "")):
+        if kind != "digits" or (v == int(v) and (abs(v) <= 12 or 1900 <= v <= 2100)):
+            continue
+        g = f"{v:g}"
+        if figure_in_text(g, support)[0] == "absent" and g not in out:
+            out.append(g)
+    return out
 
 
 def validate_source(run, s, e, f):
@@ -343,6 +367,13 @@ def validate_source(run, s, e, f):
     if e.get("included") and e.get("study_type") == "expert opinion, news or blog" and f.get("question_type") in ("causal", "comparative"):
         run.check("evidence", f"{sid} design strength", False, f"{s['site']}: news/blog evidence for a causal question",
                   "minor", "down-weighted in grading")
+    if e["checks"].get("finding_numbers_in_source") is False:
+        run.check("evidence", f"{sid} numbers in summary", False, f"{s['site']}: the summary stated a number the source doesn't",
+                  "major", "summary replaced by the verified quote")
+    if s.get("retracted"):
+        run.check("citations", f"{sid} retraction", False, f"{s['site']}: marked RETRACTED in OpenAlex", "blocker", "excluded")
+        e["included"] = False
+        e["why"] = "retracted paper"
     yr = e.get("year") or s.get("year")
     if f.get("recency_years") and yr and yr < dt.date.today().year - f["recency_years"]:
         run.check("evidence", f"{sid} recency", False, f"{s['site']}: {yr} is older than the {f['recency_years']}-year window",
@@ -398,6 +429,51 @@ def read_all(run, f, tools, pool, vpool):
         e["eid"] = f"E{i}"
     run.stage("read", "Read and quote every source", "done",
               f"{len(inc)} of {len(srcs)} sources kept · every kept quote verified on the source")
+
+
+BLIND_TOOL = {"name": "classify_quotes", "description": "Classify what each quote shows about H1.",
+              "input_schema": {"type": "object", "additionalProperties": False, "required": ["items"],
+                               "properties": {"items": {"type": "array", "items": {
+                                   "type": "object", "additionalProperties": False, "required": ["id", "stance"],
+                                   "properties": {"id": {"type": "string"},
+                                                  "stance": {"type": "string", "enum": ["supports", "contradicts", "mixed", "neutral"]}}}}}}}
+
+
+def blind_stance(run, f):
+    """A quote being on the page doesn't prove it supports the claim. A second, different model sees ONLY H1 and the
+    verified quotes (not the reader's verdicts) and classifies each. Opposite readings are not counted for either side."""
+    inc = [e for e in run.d["evidence"] if e.get("included")]
+    if not inc:
+        return
+    try:
+        r = llm._forced(config.ASK_MODEL, "For each quote, say what the quote ALONE shows about H1. "
+                        "neutral = it doesn't bear on H1 either way.",
+                        [{"role": "user", "content": f"H1: {f['hypothesis']}\n\n" + "\n".join(
+                            f'{e["eid"]}: "{e["quote"][:500]}"' for e in inc)}], BLIND_TOOL, 1200)
+    except Exception as ex:
+        run.check("evidence", "Blind second read", False, f"could not run ({type(ex).__name__})", "minor", "stances unconfirmed")
+        return
+    second = {i.get("id"): i.get("stance") for i in r.get("items", [])}
+    agree = flipped = 0
+    for e in inc:
+        b = second.get(e["eid"])
+        e["stance_second"] = b
+        if b is None:
+            continue
+        if {e["stance"], b} == {"supports", "contradicts"}:
+            flipped += 1
+            run.check("evidence", f"{e['eid']} stance disputed", False,
+                      f"reader said '{e['stance']}', blind second reader said '{b}' from the same quote",
+                      "major", "counted for neither side")
+            e["stance_reader"], e["stance"] = e["stance"], "mixed"
+        elif e["stance"] == b or {e["stance"], b} <= {"mixed", "neutral"}:
+            agree += 1
+        elif e["stance"] in ("supports", "contradicts"):
+            run.check("evidence", f"{e['eid']} stance needs context", False,
+                      f"reader said '{e['stance']}'; the quote alone reads as '{b}'", "minor", "kept; shown on the evidence card")
+    run.d["analysis_pre"] = {"second_read_agree": agree, "second_read_n": len(inc), "second_read_opposite": flipped}
+    run.check("evidence", "Blind second read", flipped == 0,
+              f"{agree} of {len(inc)} stances confirmed by a second model that saw only the quotes; {flipped} opposite", "major")
 
 
 # ------------------------------------------------------------------ 4. trace numeric claims (Patient Zero)
@@ -510,8 +586,9 @@ def split_and_test(run, f):
                          "discovery": len(disc), "validation": len(val)}
     run.check("analysis", "Validation set held out", len(val) > 0 or len(inc) < 4,
               f"{len(disc)} discovery · {len(val)} held out, unseen by the synthesis")
-    run.check("analysis", "Sign test", True, f"{s} studies support vs {c} contradict (each study counted once) · "
-              f"exact two-sided p = {p:.3g}", "ok")
+    run.check("analysis", "Sign test (vote count)", True, f"{s} studies support vs {c} contradict (each study counted once) · "
+              f"exact two-sided p = {p:.3g} · direction only: ignores effect size and study size", "ok")
+    run.d["analysis"].update(run.d.pop("analysis_pre", {}))
     run.stage("analysis", "Hold out a validation set; test the hypothesis", "done",
               f"{s} for · {c} against · sign test p = {p:.3g} · {len(val)} held out")
 
@@ -621,7 +698,7 @@ limitations; one-sided or biased framing. Blocker = the conclusion is wrong or m
 
 def _table(ev, srcs):
     return "\n".join(f"{e['eid']} [{e['stance']}] {e['study_type']}, n={e.get('sample_size')}, {e.get('year') or srcs[e['source']].get('year')}, "
-                     f"{srcs[e['source']]['site']}: {e['finding']} (quote: \"{e['quote'][:200]}\")"
+                     f"{srcs[e['source']]['site']}, read from {e.get('basis', 'page')}: {e['finding']} (quote: \"{e['quote'][:300]}\")"
                      + (f" [statistic trace: {e['trace']['verdict']}]" if e.get("trace") else "") for e in ev)
 
 
@@ -641,15 +718,24 @@ def synthesize(run, f, pool, vpool):
         extra = (f"\nD1 (the user's own data, cite as D1): {r['test']}, {dirn}, p = {r['p']:.4g}, "
                  f"effect size = {r.get('effect_d', r.get('r', 0)):.2f}, n = {r['n']}")
         ids = ids | {"D1"}
-    base = (f"Question: {f['research_question']}\nH1: {f['hypothesis']}\nH0: {f['null_hypothesis']}\nPopulation: {f['population']}\n"
-            f"Sign test on all included evidence: {a['supports']} for, {a['contradicts']} against, p = {a['sign_test_p']:.3g}{extra}\n\n"
-            f"EVIDENCE (discovery set; cite ids):\n{_table(disc, srcs)}")
+    head = (f"Question: {f['research_question']}\nH1: {f['hypothesis']}\nH0: {f['null_hypothesis']}\nPopulation: {f['population']}\n"
+            f"Vote count on all included evidence: {a['supports']} for, {a['contradicts']} against, sign test p = {a['sign_test_p']:.3g}")
+    base = f"{head}{extra}\n\nEVIDENCE (discovery set; cite ids):\n{_table(disc, srcs)}"
     fb, syn, issues = "", None, []
     for rnd in range(FIX_ROUNDS + 1):
         syn = llm._forced(config.ASK_MODEL, "You are the lead researcher. Conclude only what the evidence supports. "
                           "Every claim must cite evidence ids from the table.", [{"role": "user", "content": base + fb}], SYN_TOOL, 1500)
         # code check: every claim cites real, included, discovery-set evidence
         bad = [c["text"][:80] for c in syn.get("claims", []) if not c.get("evidence") or not set(c["evidence"]) <= ids]
+        rows = {e["eid"]: f'{e["finding"]} {e["quote"]} {e.get("numeric_claim") or ""} {e.get("sample_size") or ""}' for e in disc}
+        rows["D1"] = extra
+        loose_nums = [(c["text"][:70], n) for c in syn.get("claims", []) if set(c.get("evidence") or []) <= ids
+                      for n in [unsupported_numbers(c["text"], " ".join(rows.get(i, "") for i in c["evidence"]) + " " + head)] if n]
+        run.check("synthesis", f"Numbers match cited evidence (round {rnd + 1})", not loose_nums,
+                  "every number in every claim is in the evidence it cites" if not loose_nums else
+                  f"{loose_nums[0][1]} not in the cited evidence: “{loose_nums[0][0]}…”", "blocker",
+                  "" if not loose_nums else "sent back to the researcher")
+        bad += [f"{t}… states {', '.join(n)}, which the cited evidence does not contain" for t, n in loose_nums]
         run.check("synthesis", f"Every claim cited (round {rnd + 1})", not bad,
                   "all claims cite verified evidence" if not bad else f"{len(bad)} claim(s) cite nothing or unknown ids: {bad[0]}",
                   "blocker", "" if not bad else "sent back to the researcher")
@@ -667,8 +753,9 @@ def synthesize(run, f, pool, vpool):
             break
         run.bump("synthesis")
         fb = ("\n\nThe validator rejected your previous conclusion. Fix every point:\n- "
-              + "\n- ".join([f"Claim cites no valid evidence: {b}" for b in bad] + [f"{i['problem']} -> {i['fix']}" for i in serious]))
-    syn["unresolved"] = [i for i in issues if i["severity"] in ("blocker", "major")] if (bad or issues) else []
+              + "\n- ".join([f"Claim not backed by its citations: {b}" for b in bad] + [f"{i['problem']} -> {i['fix']}" for i in serious]))
+    syn["unresolved"] = [i for i in issues if i["severity"] in ("blocker", "major")] + \
+                        [{"severity": "blocker", "problem": b, "fix": ""} for b in bad]
     syn["minor"] = [i["problem"] for i in issues if i["severity"] == "minor"]
     run.d["synthesis"] = syn
     run.stage("synthesis", "Synthesize from the discovery set", "done" if not syn["unresolved"] else "flagged",
@@ -681,6 +768,13 @@ def synthesize(run, f, pool, vpool):
         _, _, dd = _dir(_one_per_study(disc))
         want = {"supported": 1, "refuted": -1}.get(syn["verdict"], 0)
         agree = (want == 0 and abs(dv) < .5) or (want != 0 and dv * want > 0)
+        nv = len(_one_per_study(val))
+        run.d["analysis"]["validation_studies"] = nv
+        if nv < 2:   # one held-out study can't confirm or refute anything
+            run.d["analysis"]["validation_agrees"] = None
+            run.check("validation", "Conclusion holds on held-out evidence", False,
+                      f"only {nv} held-out study: too few to test the conclusion", "minor", "reported as not testable")
+            return
         run.d["analysis"]["validation_agrees"] = agree
         run.d["analysis"]["direction_discovery"], run.d["analysis"]["direction_validation"] = round(dd, 2), round(dv, 2)
         run.check("validation", "Conclusion holds on held-out evidence", agree,
@@ -711,6 +805,8 @@ def grade(run, f):
         level -= 1; why.append("studies disagree (inconsistency)")
     if a.get("validation_agrees") is False:
         level -= 1; why.append("held-out evidence disagrees")
+    if inc and all(e.get("basis") == "abstract only" for e in inc):
+        level -= 1; why.append("every source was read from its abstract only")
     if any(e.get("weight_note") for e in inc):
         level -= 1; why.append("a key statistic couldn't be traced to its origin")
     if syn.get("unresolved"):
@@ -756,7 +852,13 @@ def report(run, f):
         s = srcs[e["source"]]
         refs.append({"eid": e["eid"], "ref": scholar.apa({**s, "year": s.get("year") or e.get("year")}), "url": s["url"],
                      "verified": e["checks"]["quote_on_source"] and (not s.get("doi") or bool((s.get("doi_check") or {}).get("exists")))})
-    run.d["report"] = {"references": refs, "validator_passed": sum(1 for v in run.d["validator"] if v["ok"]),
+    ev = run.d["evidence"]
+    flow = {"identified": len(srcs), "unreadable": sum(1 for e in ev if not e.get("checks")),
+            "not relevant": sum(1 for e in ev if e.get("checks") and e.get("relevant") is False),
+            "failed a check": sum(1 for e in ev if e.get("checks") and e.get("relevant") and not e.get("included")),
+            "included": len(inc), "independent studies": run.d["analysis"].get("studies", len(inc)),
+            "abstract only": sum(1 for e in inc if e.get("basis") == "abstract only")}
+    run.d["report"] = {"references": refs, "flow": flow, "validator_passed": sum(1 for v in run.d["validator"] if v["ok"]),
                        "validator_flagged": sum(1 for v in run.d["validator"] if not v["ok"]),
                        "fix_rounds": sum(s["rounds"] for s in run.d["stages"])}
 
@@ -771,6 +873,7 @@ def research(question: str, csv_text: str | None = None):
     llm.client()   # build the client here: worker threads can't always read Streamlit secrets
     run = Run(question.strip(), bool(csv_text))
     run.t0 = time.time()
+    calls0 = llm.CALLS
     pool, vpool = ThreadPoolExecutor(8), ThreadPoolExecutor(6)
     try:
         yield _snap(run, "Framing the question…")
@@ -787,6 +890,9 @@ def research(question: str, csv_text: str | None = None):
         if dfut:
             yield from _wait(run, [dfut], "Finishing the data analysis…")
             dfut.result()
+        bfut = _submit(vpool, blind_stance, run, f)
+        yield from _wait(run, [bfut], "Validator: a second model re-reads every quote blind…")
+        bfut.result()
         split_and_test(run, f)
         yield _snap(run, "Synthesizing from the discovery set…")
         yield from synthesize(run, f, pool, vpool)
@@ -794,7 +900,7 @@ def research(question: str, csv_text: str | None = None):
         bias_audit(run, f)
         report(run, f)
         run.d["secs"] = round(time.time() - run.t0, 1)
-        run.d["model_calls"] = llm.CALLS
+        run.d["model_calls"] = llm.CALLS - calls0   # approximate if several runs share the process
         run.d["done"] = True
         config.RUNS.mkdir(parents=True, exist_ok=True)
         (config.RUNS / f"research-{run.d['id']}.json").write_text(json.dumps(run.d, indent=1, default=str))

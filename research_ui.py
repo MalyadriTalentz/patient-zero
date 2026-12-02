@@ -77,7 +77,7 @@ def head_html(r, status=""):
     top = (f'<div class="rx-v">H1 {E(VTXT[v].lower())}{grade_html(r.get("grade"))}</div>' if v else
            f'<div class="rx-run"><span class="pz-dot"></span> {E(status or "Working…")}</div>')
     return (f'<div class="rx-head" style="--c:{VCOL.get(v, "#57534e")}"><div class="q">{E(r["question"])}</div>{top}'
-            f'<div class="m">{meta}' + (f' · sign test p = {a["sign_test_p"]:.3g}' if "sign_test_p" in a else "") + '</div></div>')
+            f'<div class="m">{meta}' + (f' · vote count {a.get("supports", 0)} for / {a.get("contradicts", 0)} against (sign test p = {a["sign_test_p"]:.2g})' if "sign_test_p" in a else "") + '</div></div>')
 
 
 def tools_html(r):
@@ -176,7 +176,9 @@ def answer_html(r):
     un = syn.get("unresolved") or []
     a = r.get("analysis") or {}
     val = ""
-    if "validation_agrees" in a:
+    if "validation_agrees" in a and a["validation_agrees"] is None:
+        val = '<div class="rx-claim"><b>Held-out check not possible:</b> only one study was held out, too few to test the conclusion.</div>'
+    elif "validation_agrees" in a:
         val = (f'<div class="rx-claim"><b>{"✓ Holds" if a["validation_agrees"] else "✗ Does not hold"} on the held-out set</b> '
                f'({a["validation"]} sources the synthesis never saw; evidence direction {a.get("direction_validation", 0):+.2f})</div>')
     return (f'<div class="rx-ans">{E(syn["answer"])}</div>{claims}{val}'
@@ -197,7 +199,8 @@ def evidence_html(r):
         doi = s.get("doi_check") or {}
         meta = " · ".join(x for x in [s["site"], e["study_type"], f'n = {e["sample_size"]}' if e.get("sample_size") else "",
                                       str(e.get("year") or s.get("year") or ""), "held out" if e.get("set") == "validation" else "discovery set",
-                                      "quote ✓ on source", "DOI ✓ Crossref" if doi.get("exists") else ""] if x)
+                                      "quote ✓ on source", "DOI ✓ Crossref" if doi.get("exists") else "", e.get("basis", ""),
+                                      f'blind re-read: {e["stance_second"]}' if e.get("stance_second") else ""] if x)
         out.append(f'<div class="rx-ev"><div class="id">{E(e["eid"])}</div><div><span class="rx-st {e["stance"]}">{E(e["stance"])}</span> '
                    f'{E(e["finding"])}<div class="qt">“{E(e["quote"][:400])}”</div><div class="mt">{E(meta)} · '
                    f'<a href="{E(s["url"])}" target="_blank">open ↗</a></div>'
@@ -238,8 +241,10 @@ def to_markdown(r):
           f"- Searches for: {'; '.join(f.get('queries_for', []))}", f"- Searches against: {'; '.join(f.get('queries_against', []))}",
           f"- Scholarly: {'; '.join(f.get('scholarly_queries', []))}",
           f"- {len(r.get('sources', []))} sources found; {sum(1 for e in r.get('evidence', []) if e.get('included'))} kept after code checks (quote found word for word on the source; DOI exists in Crossref).",
-          f"- Held-out validation set: {a.get('validation', 0)} sources; conclusion {'holds' if a.get('validation_agrees') else 'does not hold' if 'validation_agrees' in a else 'not tested'} on it.",
-          f"- Sign test: {a.get('supports')} for vs {a.get('contradicts')} against, p = {a.get('sign_test_p', 1):.3g}.",
+          f"- Held-out validation set: {a.get('validation', 0)} sources; conclusion {'holds' if a.get('validation_agrees') else 'not testable (too few held-out studies)' if a.get('validation_agrees') is None else 'does not hold'} on it.",
+          f"- Vote count: {a.get('supports')} studies for vs {a.get('contradicts')} against, sign test p = {a.get('sign_test_p', 1):.3g}. Direction only: it ignores effect size and study size, so it is not a meta-analysis.",
+          f"- Blind second read: {a.get('second_read_agree', '?')} of {a.get('second_read_n', '?')} stances confirmed by a second model that saw only the quotes.",
+          f"- Source flow: {(r.get('report') or {}).get('flow')}.",
           f"- Models: {r.get('models')}. Run {r.get('id')}, {r.get('started')}.",
           "", "## Limitations"] + [f"- {x}" for x in syn.get("limitations", []) + syn.get("minor", [])]
     L += ["", "## Validator log"] + [f"- {'PASS' if v['ok'] else v['severity'].upper()} · {v['stage']} · {v['check']}: {v['detail']}" for v in r.get("validator", [])]
@@ -251,7 +256,9 @@ def methods_md(r):
     f = r.get("frame") or {}
     srcs = r.get("sources", [])
     rows = "\n".join(f"| {s['id']} | {s['site']} | {s['kind']} | found by: {s['found_by']} | {s.get('via', '')} |" for s in srcs)
-    return (f"**Run** `{r['id']}` · started {r['started']} · models {json.dumps(r.get('models'))} · "
+    fl = (r.get("report") or {}).get("flow")
+    flow = ("**Source flow:** " + " → ".join(f"{v} {k}" for k, v in fl.items()) + "\n\n") if fl else ""
+    return flow + (f"**Run** `{r['id']}` · started {r['started']} · models {json.dumps(r.get('models'))} · "
             f"{r.get('model_calls', '?')} model calls\n\n**Queries for:** {'; '.join(f.get('queries_for', []))}  \n"
             f"**Queries against:** {'; '.join(f.get('queries_against', []))}  \n**Scholarly:** {'; '.join(f.get('scholarly_queries', []))}\n\n"
             f"| id | site | kind | how found | read via |\n|---|---|---|---|---|\n{rows}")
