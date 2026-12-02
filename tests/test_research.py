@@ -108,12 +108,13 @@ class Research(unittest.TestCase):
         f = {"research_question": "q", "hypothesis": "h", "null_hypothesis": "h0", "population": "p"}
 
         def syn(claims):
-            return {"verdict": "supported", "answer": "a", "claims": claims, "limitations": [], "would_change_mind": "x"}
-        answers = iter([syn([{"text": "A 50% gain", "evidence": ["E1"]}]), {"issues": []},      # invented number
-                        syn([{"text": "A gain", "evidence": ["E7"]}]), {"issues": []},          # invented citation
-                        syn([{"text": "A 13% gain", "evidence": ["E1"]}]), {"issues": []}])
+            return {"verdict": "supported", "answer": "a", "claims": claims, "limitations": ["one survey"], "would_change_mind": "x"}
+        answers = iter([syn([{"text": "A 50% gain", "evidence": ["E1"]}]),      # invented number
+                        syn([{"text": "A gain", "evidence": ["E7"]}]),          # invented citation
+                        syn([{"text": "A 13% gain", "evidence": ["E1"]}])])
         from concurrent.futures import ThreadPoolExecutor
-        with mock.patch.object(research.llm, "_forced", lambda *a, **k: next(answers)), ThreadPoolExecutor(1) as pool:
+        with mock.patch.object(research.llm, "_forced", lambda *a, **k: next(answers)), ThreadPoolExecutor(1) as pool, \
+                mock.patch.object(research, "peer_review", lambda c: ({"issues": []}, "test reviewer")):
             list(research.synthesize(run, f, pool, pool))
         checks = [(v["check"], v["ok"]) for v in run.d["validator"] if v["stage"] == "synthesis"]
         self.assertIn(("Numbers match cited evidence (round 1)", False), checks)
@@ -143,17 +144,20 @@ class Research(unittest.TestCase):
     def test_pooling_refuses_mixed_measures(self):
         def ev(i, metric, v, lo, hi):
             return {"eid": f"E{i}", "source": f"S{i}", "included": True, "finding": "f", "stance": "supports",
+                    "study_type": "meta-analysis or systematic review" if i == 4 else "randomised experiment",
                     "effect": {"metric": metric, "value": v, "lo": lo, "hi": hi, "outcome": "pain"}}
         run = new_run("q", False)
-        run.d["evidence"] = [ev(1, "odds ratio", 2.0, 1.0, 4.0), ev(2, "correlation", 0.3, 0.1, 0.5), ev(3, "odds ratio", 2.0, 1.0, 4.0)]
+        run.d["evidence"] = [ev(1, "odds ratio", 2.0, 1.0, 4.0), ev(2, "correlation", 0.3, 0.1, 0.5), ev(3, "odds ratio", 2.0, 1.0, 4.0),
+                             ev(4, "odds ratio", 9.0, 8.0, 10.0)]                         # E4 is a published meta-analysis
         groups = iter([{"groups": [{"ids": ["E1", "E2"], "outcome": "pain"}]},          # the model wrongly mixes OR and r
-                       {"groups": [{"ids": ["E1", "E3", "E9"], "outcome": "pain"}]}])   # E9 doesn't exist
+                       {"groups": [{"ids": ["E1", "E3", "E4", "E9"], "outcome": "pain"}]}])   # E9 doesn't exist; E4 must not be re-pooled
         with mock.patch.object(research.llm, "_forced", lambda *a, **k: next(groups)):
             research.pool_effects(run, {"hypothesis": "h"})
             self.assertIsNone(run.d["analysis"]["pooled"])
             research.pool_effects(run, {"hypothesis": "h"})
         self.assertEqual(run.d["analysis"]["pooled"]["ids"], ["E1", "E3"])
         self.assertAlmostEqual(run.d["analysis"]["pooled"]["estimate"], 2.0)
+        self.assertEqual(len(run.d["analysis"]["effects"]), 4)                             # all four are still shown as reported
 
     def test_unstable_verdict_lowers_certainty(self):
         def r(i, verdict):
@@ -167,6 +171,14 @@ class Research(unittest.TestCase):
         research.add_stability(steady, [r("b", "mixed"), r("c", "mixed")])
         self.assertTrue(steady["stability"]["stable"])
         self.assertEqual(steady["grade"]["label"], "Moderate")
+
+    def test_verdict_label_must_match_the_counts_and_limits_must_be_stated(self):
+        syn = {"verdict": "supported", "limitations": []}
+        probs = research.conclusion_problems(syn, {"supports": 1, "contradicts": 3}, None)
+        self.assertEqual(len(probs), 2)
+        ok = {"verdict": "supported", "limitations": ["small samples"]}
+        self.assertEqual(research.conclusion_problems(ok, {"supports": 3, "contradicts": 1}, None), [])
+        self.assertEqual(research.conclusion_problems(ok, {"supports": 0, "contradicts": 0}, {"p": 0.003}), [])   # backed by the user's data
 
 
 if __name__ == "__main__":

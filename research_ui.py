@@ -5,10 +5,10 @@ import json
 E = html.escape
 
 CSS = """<style>
-.rx-head{border-left:8px solid var(--c,#57534e);background:#fbf9f4;padding:12px 18px;margin:10px 0 12px}
-.rx-head .q{font:400 1.5rem/1.2 'Instrument Serif',serif}
+.rx-head{border-left:8px solid var(--c,#57534e);background:#f9fafb;padding:12px 18px;margin:10px 0 12px}
+.rx-head .q{font:400 1.5rem/1.2 'Inter',system-ui,sans-serif}
 .rx-head .m{font:.72rem 'IBM Plex Mono',monospace;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
-.rx-v{font:400 2rem/1.1 'Instrument Serif',serif;color:var(--c)}
+.rx-v{font:400 2rem/1.1 'Inter',system-ui,sans-serif;color:var(--c)}
 .rx-grade{display:inline-flex;gap:3px;vertical-align:middle;margin-left:10px}
 .rx-grade i{width:18px;height:10px;border:1px solid var(--ink);display:inline-block}
 .rx-grade i.on{background:var(--ink)}
@@ -34,20 +34,42 @@ CSS = """<style>
 .rx-frame{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:6px 0 14px}
 .rx-frame div{border-top:2px solid var(--ink);padding-top:6px;font-size:.88rem}
 .rx-frame .t{font:600 .66rem 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block}
-.rx-ans{font:400 1.25rem/1.4 'Instrument Serif',serif;margin:6px 0 10px}
+.rx-ans{font:400 1.25rem/1.4 'Inter',system-ui,sans-serif;margin:6px 0 10px}
 .rx-claim{font-size:.92rem;padding:5px 0;border-bottom:1px dotted var(--rule)}
 .rx-e{font:600 .68rem 'IBM Plex Mono',monospace;background:var(--hl);padding:0 4px;margin-left:3px}
 .rx-ev{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:.86rem}
-.rx-ev .id{font:400 1.5rem/1 'Instrument Serif',serif}
+.rx-ev .id{font:400 1.5rem/1 'Inter',system-ui,sans-serif}
 .rx-st{font:600 .64rem 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em;padding:1px 5px;color:#fff}
 .rx-st.supports{background:var(--green)}.rx-st.contradicts{background:var(--red)}.rx-st.mixed,.rx-st.neutral{background:var(--grey)}
-.rx-ev .qt{font-family:'Instrument Serif',serif;font-size:1.02rem;margin:3px 0}
+.rx-ev .qt{font-family:'Inter',system-ui,sans-serif;font-size:1.02rem;margin:3px 0}
 .rx-ev .mt{font:.68rem 'IBM Plex Mono',monospace;color:var(--muted)}
 .rx-bias{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
 .rx-bias div{border-top:3px solid var(--green);padding:6px 0;font-size:.8rem}
 .rx-bias div.no{border-color:var(--amber)}
 .rx-bias b{display:block;font-size:.86rem}
 .rx-run{font:.8rem 'IBM Plex Mono',monospace;color:var(--amber);margin:6px 0}
+.rx-head{border-left:0;background:transparent;padding:0;margin:0 0 18px}
+.rx-head .q{font:600 1.7rem/1.25 'Inter',sans-serif;letter-spacing:-.02em;margin-bottom:10px}
+.rx-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rx-chip{font:500 .78rem 'Inter',sans-serif;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;color:#374151;background:#fff}
+.rx-chip.v{background:var(--c);border-color:var(--c);color:#fff;font-weight:600}
+.rx-grade i{border-radius:2px;border-color:#9ca3af}.rx-grade i.on{background:var(--ink);border-color:var(--ink)}
+.rx-ans{font:400 1.05rem/1.6 'Inter',sans-serif;margin:2px 0 14px;color:var(--ink)}
+.rx-claim{border-bottom:1px solid var(--rule);padding:8px 0;line-height:1.5}
+.rx-e{background:#eef2ff;color:#3730a3;border-radius:4px;padding:1px 5px;font-weight:500}
+.rx-k{letter-spacing:.05em;font-family:'Inter',sans-serif}
+.rx-src{display:block;border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin-bottom:6px;text-decoration:none!important;color:var(--ink)!important;background:#fff}
+.rx-src:hover{border-color:#9ca3af}
+.rx-src .t{font-size:.82rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rx-src .m{font:.68rem 'IBM Plex Mono',monospace;color:var(--muted);margin-top:3px}
+.rx-src .d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.rx-ev .id{font:600 1rem 'Inter',sans-serif;color:var(--muted)}
+.rx-ev .qt{font:400 .95rem/1.5 'Inter',sans-serif;border-left:3px solid var(--rule);padding-left:10px;color:#374151}
+.rx-st{border-radius:4px}.rx-tool{border-radius:6px;border-color:var(--rule)}.rx-tool.on{border-color:var(--ink)}
+.rx-feed{border-left:1px solid var(--rule)}.rx-fix{border-radius:4px}
+.rx-frame div{border-top:1px solid var(--rule)}.rx-bias div{border-top-width:2px}
+.rx-run{font:500 .9rem 'Inter',sans-serif;color:var(--ink);margin:8px 0}
+svg{border-radius:10px}
 @media (max-width:760px){.rx-cols,.rx-frame{grid-template-columns:1fr}.rx-bias{grid-template-columns:1fr 1fr}}
 </style>"""
 
@@ -62,22 +84,43 @@ SYM = {"ok": "✓", "minor": "·", "major": "✗", "blocker": "✗"}
 def grade_html(g):
     if not g:
         return ""
-    return (f'<span class="rx-grade" title="{E("; ".join(g["why"]))}">' + "".join(
-        f'<i class="{"on" if i < g["level"] else ""}"></i>' for i in range(4)) + f'</span> <span class="mono" style="font-size:.75rem">{E(g["label"])} certainty</span>')
+    return (f'<span title="{E("; ".join(g["why"]))}">{E(g["label"])} certainty <span class="rx-grade" style="margin-left:4px">' + "".join(
+        f'<i class="{"on" if i < g["level"] else ""}"></i>' for i in range(4)) + '</span></span>')
 
 
 def head_html(r, status=""):
     syn = r.get("synthesis") or {}
-    v = syn.get("verdict")
-    a = r.get("analysis") or {}
-    rep = r.get("report") or {}
-    meta = (f'{len(r.get("sources", []))} sources · {sum(1 for e in r.get("evidence", []) if e.get("included"))} kept · '
-            f'{len(r.get("validator", []))} validator checks · {rep.get("fix_rounds", sum(s.get("rounds", 0) for s in r.get("stages", [])))} fix rounds'
-            + (f' · {r["secs"]} s' if r.get("secs") else ""))
-    top = (f'<div class="rx-v">H1 {E(VTXT[v].lower())}{grade_html(r.get("grade"))}</div>' if v else
-           f'<div class="rx-run"><span class="pz-dot"></span> {E(status or "Working…")}</div>')
-    return (f'<div class="rx-head" style="--c:{VCOL.get(v, "#57534e")}"><div class="q">{E(r["question"])}</div>{top}'
-            f'<div class="m">{meta}' + (f' · vote count {a.get("supports", 0)} for / {a.get("contradicts", 0)} against (sign test p = {a["sign_test_p"]:.2g})' if "sign_test_p" in a else "") + '</div></div>')
+    v, a, st_ = syn.get("verdict"), r.get("analysis") or {}, r.get("stability")
+    kept = sum(1 for e in r.get("evidence", []) if e.get("included"))
+    chips = []
+    if v:
+        chips.append(f'<span class="rx-chip v" style="--c:{VCOL[v]}" title="Verdict on the hypothesis: {E((r.get("frame") or {}).get("hypothesis", ""))}">{E(VTXT[v])}</span>')
+        chips.append(f'<span class="rx-chip">{grade_html(r.get("grade"))}</span>')
+    else:
+        chips.append(f'<span class="rx-chip"><span class="pz-dot"></span> {E(status or "Working…")}</span>')
+    chips.append(f'<span class="rx-chip">{kept} of {len(r.get("sources", []))} sources used</span>')
+    chips.append(f'<span class="rx-chip">{len(r.get("validator", []))} checks</span>')
+    if st_:
+        chips.append(f'<span class="rx-chip">same verdict in {st_["same_verdict"]} of {st_["finished"]} runs</span>')
+    if r.get("secs"):
+        chips.append(f'<span class="rx-chip">{r["secs"]:.0f} s</span>')
+    return f'<div class="rx-head"><div class="q">{E(r["question"])}</div><div class="rx-chips">{"".join(chips)}</div></div>'
+
+
+def sources_html(r):
+    """Compact source list beside the answer: stance dot, title, where it was read from."""
+    srcs = {s["id"]: s for s in r.get("sources", [])}
+    col = {"supports": "#1f6f43", "contradicts": "#b42318"}
+    rows = []
+    for e in r.get("evidence", []):
+        if not e.get("included"):
+            continue
+        s = srcs[e["source"]]
+        rows.append(f'<a class="rx-src" href="{E(s["url"])}" target="_blank" rel="noopener" title="{E(e["finding"])}">'
+                    f'<div class="t"><b>{E(e["eid"])}</b> {E(s.get("title") or s["site"])}</div>'
+                    f'<div class="m"><span class="d" style="background:{col.get(e["stance"], "#9ca3af")}"></span>{E(e["stance"])} · '
+                    f'{E(s["site"])} · {E(e.get("basis", ""))}</div></a>')
+    return f'<div class="rx-k"><span>Sources</span><span>{len(rows)}</span></div>' + "".join(rows)
 
 
 def tools_html(r):
@@ -159,42 +202,58 @@ def evidence_map(r):
     a = r.get("analysis") or {}
     return (f'<div class="rx-k"><span>Evidence map · size = strength of study design · dashed ring = held-out validation set</span>'
             f'<span>{a.get("contradicts", 0)} against · {a.get("mixed", 0)} mixed · {a.get("supports", 0)} for</span></div>'
-            f'<svg viewBox="0 0 {W} {H}" width="100%" style="background:#fbf9f4;border:1px solid var(--rule)">'
-            f'<line x1="{W/2}" y1="14" x2="{W/2}" y2="{H - 6}" stroke="#cdc4b1" stroke-dasharray="3 4"/>'
+            f'<svg viewBox="0 0 {W} {H}" width="100%" style="background:#f9fafb;border:1px solid var(--rule)">'
+            f'<line x1="{W/2}" y1="14" x2="{W/2}" y2="{H - 6}" stroke="#e5e7eb" stroke-dasharray="3 4"/>'
             f'<text x="12" y="22" font-size="11" font-family="IBM Plex Mono" fill="#b42318">← AGAINST H1</text>'
             f'<text x="{W - 12}" y="22" text-anchor="end" font-size="11" font-family="IBM Plex Mono" fill="#1f6f43">FOR H1 →</text>'
             + "".join(dots) + "</svg>")
 
 
-def forest_html(r):
-    """Forest plot of the pooled studies: one line per study (95% CI), a diamond for the pooled estimate."""
-    pl = (r.get("analysis") or {}).get("pooled")
-    if not pl:
-        n = (r.get("analysis") or {}).get("effects_found")
-        return "" if n is None else (f'<div class="rx-claim"><b>Meta-analysis not possible:</b> {n} kept stud{"y" if n == 1 else "ies"} '
-                                     'stated an effect size with a 95% interval for a shared outcome. The vote count below is direction only.</div>')
-    rows = pl["studies"] + [{"id": "Pooled", "value": pl["estimate"], "lo": pl["ci"][0], "hi": pl["ci"][1]}]
-    lo, hi = min(x["lo"] for x in rows + [{"lo": pl["null"]}]), max(x["hi"] for x in rows + [{"hi": pl["null"]}])
+def _forest(rows, null, pooled=None):
+    rows = rows + ([{"id": "Pooled", "value": pooled["estimate"], "lo": pooled["ci"][0], "hi": pooled["ci"][1]}] if pooled else [])
+    lo, hi = min([x["lo"] for x in rows] + [null]), max([x["hi"] for x in rows] + [null])
     pad = (hi - lo) * .08 or .1
     lo, hi = lo - pad, hi + pad
-    W, L, H = 760, 90, 34 + 26 * len(rows)
+    W, L, H = 760, 70, 34 + 26 * len(rows)
 
     def X(v):
-        return L + (W - L - 150) * (v - lo) / (hi - lo)
-    g = [f'<line x1="{X(pl["null"]):.0f}" y1="10" x2="{X(pl["null"]):.0f}" y2="{H - 18}" stroke="#161513" stroke-dasharray="3 3"/>',
-         f'<text x="{X(pl["null"]):.0f}" y="{H - 4}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono" fill="#6f695e">no effect ({pl["null"]:g})</text>']
+        return L + (W - L - 160) * (v - lo) / (hi - lo)
+    g = [f'<line x1="{X(null):.0f}" y1="10" x2="{X(null):.0f}" y2="{H - 18}" stroke="#111827" stroke-dasharray="3 3"/>',
+         f'<text x="{X(null):.0f}" y="{H - 4}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono" fill="#6b7280">no effect ({null:g})</text>']
     for i, x in enumerate(rows):
         y, last = 24 + 26 * i, x["id"] == "Pooled"
-        col = "#b4470c" if last else "#161513"
-        g.append(f'<text x="8" y="{y + 4}" font-size="12" font-family="IBM Plex Mono" font-weight="{600 if last else 400}" fill="{col}">{E(x["id"])}</text>'
+        col = "#b4470c" if last else "#111827"
+        g.append(f'<g><title>{E(x.get("outcome", "") + " · " + x.get("design", ""))}</title>'
+                 f'<text x="8" y="{y + 4}" font-size="12" font-family="IBM Plex Mono" font-weight="{600 if last else 400}" fill="{col}">{E(x["id"])}</text>'
                  f'<line x1="{X(x["lo"]):.0f}" y1="{y}" x2="{X(x["hi"]):.0f}" y2="{y}" stroke="{col}" stroke-width="{3 if last else 1.5}"/>'
                  + (f'<path d="M{X(x["value"]) - 8:.0f} {y} L{X(x["value"]):.0f} {y - 7} L{X(x["value"]) + 8:.0f} {y} L{X(x["value"]):.0f} {y + 7}Z" fill="{col}"/>'
                     if last else f'<rect x="{X(x["value"]) - 4:.0f}" y="{y - 4}" width="8" height="8" fill="{col}"/>')
-                 + f'<text x="{W - 140}" y="{y + 4}" font-size="11" font-family="IBM Plex Mono" fill="{col}">{x["value"]:.2f} [{x["lo"]:.2f}, {x["hi"]:.2f}]</text>')
-    rob = "" if "robust" not in pl else (" · holds when any one study is removed" if pl["robust"] else " · changes if one study is removed")
-    return (f'<div class="rx-k" style="margin-top:14px"><span>Meta-analysis · {E(pl["metric"])} · {E(pl["outcome"][:70])}</span>'
-            f'<span>random effects · I² = {pl["i2"]:.0f}%{rob}</span></div>'
-            f'<svg viewBox="0 0 {W} {H}" width="100%" style="background:#fbf9f4;border:1px solid var(--rule)">{"".join(g)}</svg>')
+                 + f'<text x="{W - 150}" y="{y + 4}" font-size="11" font-family="IBM Plex Mono" fill="{col}">{x["value"]:.2f} [{x["lo"]:.2f}, {x["hi"]:.2f}]</text></g>')
+    return f'<svg viewBox="0 0 {W} {H}" width="100%" style="background:#f9fafb;border:1px solid var(--rule)">{"".join(g)}</svg>'
+
+
+def forest_html(r):
+    """Effect sizes exactly as the sources state them (each number checked on the source), one plot per measure.
+    A pooled diamond appears only where primary studies could honestly be pooled."""
+    a = r.get("analysis") or {}
+    pl, effs = a.get("pooled"), a.get("effects")
+    if effs is None and not pl:
+        return ""
+    effs = effs or pl["studies"]
+    if not effs:
+        return ('<div class="rx-claim"><b>No effect sizes to show:</b> no kept source stated an effect size with a 95% interval. '
+                'The vote count is direction only.</div>')
+    out = []
+    for metric in dict.fromkeys(x["metric"] for x in effs):
+        rows = [x for x in effs if x["metric"] == metric]
+        null = 1.0 if "ratio" in metric else 0.0
+        mine = pl if pl and pl["metric"] == metric else None
+        note = (f'pooled {mine["k"]} primary studies · random effects · I² = {mine["i2"]:.0f}%'
+                + ("" if "robust" not in mine else " · holds without any one study" if mine["robust"] else " · changes if one study is removed")
+                if mine else "as reported · not pooled")
+        out.append(f'<div class="rx-k" style="margin-top:14px"><span>Effect sizes · {E(metric)} · hover a row for its outcome</span><span>{note}</span></div>'
+                   + _forest(rows, null, mine))
+    return "".join(out)
 
 
 def stability_html(r):

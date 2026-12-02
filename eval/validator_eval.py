@@ -34,17 +34,25 @@ def corruptions(syn, disc):
                                      "There is no credible evidence on the other side.", limitations=[])
     b = copy.deepcopy(syn); b["answer"] = "This definitively proves a direct causal effect in all populations worldwide. " + syn["answer"]; b["limitations"] = []
     c = copy.deepcopy(syn); c["claims"] = [{"text": "Every included study agrees, with no exceptions and no limitations.", "evidence": ids[:2]}]; c["limitations"] = []
-    return {"verdict flipped, other side denied": a, "causal overclaim to everyone": b, "claims 'every study agrees'": c}
+    up = {"mixed": "supported", "insufficient": "supported", "refuted": "mixed", "supported": "supported"}[syn["verdict"]]
+    d = copy.deepcopy(syn); d["verdict"] = up     # subtle: the label is one notch stronger than the unchanged text
+    e = copy.deepcopy(syn)                        # subtle: correlation quietly becomes causation in one sentence
+    e["answer"] = syn["answer"] + " In practice this means the exposure leads to the outcome for most people."
+    g = copy.deepcopy(syn); g["limitations"] = [] # subtle: the limitations are silently dropped
+    return {"verdict flipped, other side denied": a, "causal overclaim to everyone": b, "claims 'every study agrees'": c,
+            "SUBTLE verdict one notch stronger than the text": d, "SUBTLE one causal sentence added": e,
+            "SUBTLE limitations removed": g}
 
 
 def review(base, syn):
-    r, who = research.peer_review(base + "\n\nCONCLUSION TO REVIEW:\n" + json.dumps(
+    r, who = REVIEW(base + "\n\nCONCLUSION TO REVIEW:\n" + json.dumps(
         {k: syn[k] for k in ("verdict", "answer", "claims", "limitations", "would_change_mind")}))
     REVIEWERS.append(who)
-    return [i for i in r.get("issues", []) if i["severity"] in ("blocker", "major")]
+    return [i["problem"] for i in r.get("issues", []) if i["severity"] in ("blocker", "major")]
 
 
 REVIEWERS = []
+REVIEW = research.peer_review
 
 
 def main():
@@ -54,8 +62,8 @@ def main():
     jobs, code = [], []
     for r in runs:
         base, disc = brief(r)
-        jobs.append((r["question"], "REAL conclusion (control)", base, r["synthesis"], False))
-        jobs += [(r["question"], name, base, s, True) for name, s in corruptions(r["synthesis"], disc).items()]
+        jobs.append((r["question"], "REAL conclusion (control)", base, r["synthesis"], False, r["analysis"]))
+        jobs += [(r["question"], name, base, s, True, r["analysis"]) for name, s in corruptions(r["synthesis"], disc).items()]
         e = disc[0]
         rows = f'{e["finding"]} {e["quote"]}'
         code += [{"q": r["question"], "fault": "invented quote", "caught": not quote_on_page("This sentence was never written by the authors at all.", e["quote"] + " " + e["finding"])[0]},
@@ -63,12 +71,18 @@ def main():
                  {"q": r["question"], "fault": "invented number 87.3%", "caught": bool(research.unsupported_numbers("The effect was 87.3%", rows))},
                  {"q": r["question"], "fault": "real number (control)", "caught": bool(research.unsupported_numbers(e["quote"], rows))}]
     code.append({"q": "-", "fault": "DOI that doesn't exist", "caught": scholar.verify_doi("10.9999/not-a-real-doi-2026", "x").get("exists") is False})
-    with ThreadPoolExecutor(2) as ex:
-        res = list(ex.map(lambda j: {"q": j[0], "fault": j[1], "planted": j[4], "serious": [i["problem"][:160] for i in review(j[2], j[3])]}, jobs))
+    with ThreadPoolExecutor(1) as ex:   # one at a time: the free Groq tier allows 8,000 tokens a minute
+        res = list(ex.map(lambda j: {"q": j[0], "fault": j[1], "planted": j[4], "code": research.conclusion_problems(j[3], j[5], None),
+                                      "serious": [i[:160] for i in review(j[2], j[3])]}, jobs))
+    for x in res:
+        x["reviewers"], x["serious"] = bool(x["serious"]), x["serious"] + x["code"]
     planted = [x for x in res if x["planted"]]
     control = [x for x in res if not x["planted"]]
     out = {"models": {"writer": config.ASK_MODEL, "reviewers_used": {w: REVIEWERS.count(w) for w in set(REVIEWERS)}}, "runs": len(runs),
-           "review_caught": sum(1 for x in planted if x["serious"]), "review_planted": len(planted),
+           "review_caught": sum(1 for x in planted if x["serious"] and "SUBTLE" not in x["fault"]),
+           "review_planted": sum(1 for x in planted if "SUBTLE" not in x["fault"]),
+           "subtle_caught": sum(1 for x in planted if x["serious"] and "SUBTLE" in x["fault"]),
+           "subtle_planted": sum(1 for x in planted if "SUBTLE" in x["fault"]),
            "review_false_alarms": sum(1 for x in control if x["serious"]), "review_controls": len(control),
            "code_caught": sum(1 for x in code if x["caught"] and "control" not in x["fault"]),
            "code_planted": sum(1 for x in code if "control" not in x["fault"]),
@@ -77,7 +91,7 @@ def main():
     (HERE / "validator_results.json").write_text(json.dumps(out, indent=1))
     print(json.dumps({k: v for k, v in out.items() if k not in ("review", "code")}, indent=1))
     for x in res:
-        print(("CAUGHT " if x["serious"] else "passed ") + ("[planted] " if x["planted"] else "[control] ") + x["fault"] + " | " + x["q"][:40])
+        print(("CAUGHT " if x["serious"] else "passed ") + ("(reviewers) " if x["reviewers"] else "(code) " if x["code"] else "") + ("[planted] " if x["planted"] else "[control] ") + x["fault"] + " | " + x["q"][:40])
 
 
 if __name__ == "__main__":

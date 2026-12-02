@@ -41,6 +41,21 @@ class Parse(unittest.TestCase):
         self.assertFalse(p.ok)
         self.assertEqual(p.error, "HTTP 403")
 
+    def test_pubmed_record_ignores_ids_in_the_reference_list(self):
+        from unittest import mock
+        from patientzero import scholar
+        xml = b"""<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>111</PMID><Article><Journal><Title>J</Title>
+        <JournalIssue><PubDate><Year>2020</Year></PubDate></JournalIssue></Journal><ArticleTitle>Real title</ArticleTitle>
+        <Abstract><AbstractText>Text.</AbstractText></Abstract><PublicationTypeList><PublicationType>Randomized Controlled Trial
+        </PublicationType></PublicationTypeList></Article></MedlineCitation><PubmedData><ArticleIdList>
+        <ArticleId IdType="doi">10.1/own</ArticleId><ArticleId IdType="pmc">PMC1</ArticleId></ArticleIdList><ReferenceList><Reference>
+        <ArticleIdList><ArticleId IdType="doi">10.9/cited</ArticleId><ArticleId IdType="pmc">PMC999</ArticleId></ArticleIdList>
+        </Reference></ReferenceList></PubmedData></PubmedArticle></PubmedArticleSet>"""
+        with mock.patch.object(scholar, "_ncbi", lambda *a, **k: mock.Mock(content=xml)):
+            r = scholar.pubmed_fetch(["111"])[0]
+        self.assertEqual((r["doi"], r["pmcid"], r["year"], r["indexed_design"]),
+                         ("https://doi.org/10.1/own", "PMC1", 2020, "randomised experiment"))
+
 
 if __name__ == "__main__":
     unittest.main()

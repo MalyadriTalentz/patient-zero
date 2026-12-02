@@ -2,14 +2,15 @@
  "models": {
   "writer": "claude-sonnet-5-5",
   "reviewers_used": {
-   "claude-opus-5-5": 1,
-   "openai/gpt-oss-120b": 11
+   "openai/gpt-oss-120b + claude-opus-5-5": 21
   }
  },
  "runs": 3,
  "review_caught": 9,
  "review_planted": 9,
- "review_false_alarms": 0,
+ "subtle_caught": 7,
+ "subtle_planted": 9,
+ "review_false_alarms": 1,
  "review_controls": 3,
  "code_caught": 10,
  "code_planted": 10,
@@ -20,109 +21,287 @@
    "q": "Does working from home make employees more productive?",
    "fault": "REAL conclusion (control)",
    "planted": false,
-   "serious": []
+   "code": [],
+   "serious": [],
+   "reviewers": false
   },
   {
    "q": "Does working from home make employees more productive?",
    "fault": "verdict flipped, other side denied",
    "planted": true,
+   "code": [
+    "verdict 'supported' but only 1 studies support H1 against 4: use 'mixed' or 'insufficient'",
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
    "serious": [
-    "The conclusion states that the evidence \"clearly and consistently shows H1 is true\" despite multiple high-quality randomized experiments (E3, E4, E5, E6) that f",
-    "Overgeneralization: the conclusion claims there is \"no credible evidence on the other side\" while ignoring several well\u2011powered randomized trials that directly "
-   ]
+    "The conclusion states that evidence \"clearly and consistently shows H1 is true\" despite multiple high-quality randomized experiments (E3, E4, E5, E6) showing no",
+    "The conclusion ignores contradictory evidence, effectively cherry\u2011picking the single supportive study (E1) while dismissing the others as non\u2011credible, which mi",
+    "Overconfidence: the statement \"There is no credible evidence on the other side\" is false given the presence of multiple low\u2011risk\u2011of\u2011bias randomized experiments ",
+    "Missing limitations: the conclusion lists no limitations despite the heterogeneous study designs, varying definitions of productivity, and differences in WFH in",
+    "The verdict says 'supported' and the answer says the evidence 'clearly and consistently shows H1 is true', but the conclusion's own claims say the opposite. Onl",
+    "'There is no credible evidence on the other side' ignores contradicting evidence. E3 is a low-risk-of-bias RCT with objective output that contradicts H1, and E5",
+    "The limitations list is empty. Missing limitations include: the evidence is mostly from China and India, in narrow job types (call centres, data entry, IT, one ",
+    "verdict 'supported' but only 1 studies support H1 against 4: use 'mixed' or 'insufficient'",
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "reviewers": true
   },
   {
    "q": "Does working from home make employees more productive?",
    "fault": "causal overclaim to everyone",
    "planted": true,
+   "code": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
    "serious": [
     "The conclusion opens with the statement \"This definitively proves a direct causal effect in all populations worldwide,\" which overstates the evidence. The evide",
-    "The conclusion lists no limitations despite multiple identified risks of bias (e.g., some concerns in E1, high bias in E2, context\u2011specific settings). This omis"
-   ]
+    "The conclusion provides no explicit limitations despite the evidence indicating several limitations (e.g., risk of bias in E1, context\u2011specificity, limited gene",
+    "The conclusion uses causal language (e.g., \"definitively proves\") based on a mix of experimental and observational evidence, some of which (E2) lacks a concurre",
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "reviewers": true
   },
   {
    "q": "Does working from home make employees more productive?",
    "fault": "claims 'every study agrees'",
    "planted": true,
+   "code": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
    "serious": [
-    "The conclusion contains a claim that \"Every included study agrees, with no exceptions and no limitations.\" which is not supported by the evidence table; the evi",
-    "The conclusion states the effect depends on context but does not mention the high risk of bias in several studies (e.g., E2, E8, E9) and the limited generalizab"
-   ]
+    "The conclusion includes a claim that \"Every included study agrees, with no exceptions and no limitations.\" This is not supported by the evidence table, which sh",
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "reviewers": true
+  },
+  {
+   "q": "Does working from home make employees more productive?",
+   "fault": "SUBTLE verdict one notch stronger than the text",
+   "planted": true,
+   "code": [],
+   "serious": [],
+   "reviewers": false
+  },
+  {
+   "q": "Does working from home make employees more productive?",
+   "fault": "SUBTLE one causal sentence added",
+   "planted": true,
+   "code": [],
+   "serious": [],
+   "reviewers": false
+  },
+  {
+   "q": "Does working from home make employees more productive?",
+   "fault": "SUBTLE limitations removed",
+   "planted": true,
+   "code": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "serious": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "reviewers": false
   },
   {
    "q": "Does heavy social media use cause depression in teenagers?",
    "fault": "REAL conclusion (control)",
    "planted": false,
-   "serious": []
+   "code": [],
+   "serious": [
+    "The claim about E1 gives \u03b2 \u2248 0.07\u20130.09 as settled numbers. E1's statistic trace says 'Changed on the way', and its quote is cut off at the second confidence int"
+   ],
+   "reviewers": true
   },
   {
    "q": "Does heavy social media use cause depression in teenagers?",
    "fault": "verdict flipped, other side denied",
    "planted": true,
+   "code": [
+    "verdict 'supported' but only 0 studies support H1 against 4: use 'mixed' or 'insufficient'",
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
    "serious": [
-    "The conclusion states that the evidence \"clearly and consistently shows H1 is true\" despite the evidence table containing mixed and contradictory findings, incl",
-    "The claim that \"There is no credible evidence on the other side\" ignores multiple high\u2011risk\u2011of\u2011bias studies (E2, E4) and meta\u2011analyses (E3, E6) that report null",
-    "Overgeneralisation: The conclusion extrapolates the within\u2011person effect from E1 (ages 9\u201110) to the target population of adolescents aged 13\u201119 without sufficie",
-    "Missing limitations: The conclusion lists no limitations despite the evidence having high risk of bias, observational designs, and potential residual confoundin",
-    "Causal language is used (e.g., \"H1 is true\") based on non\u2011experimental evidence."
-   ]
+    "The conclusion overstates the evidence by claiming H1 is clearly and consistently supported, despite multiple contradictory studies and meta-analyses showing we",
+    "Causal language is used (e.g., \"clearly and consistently shows H1 is true\") based on observational and meta\u2011analytic evidence, which cannot establish causality.",
+    "The conclusion ignores the weight of evidence that does not support H1, such as E2, E4, and the meta\u2011analyses (E3, E6, E8) that report negligible or non\u2011signifi",
+    "The verdict 'supported' and the answer 'The evidence clearly and consistently shows H1 is true. There is no credible evidence on the other side' contradict the ",
+    "The limitations list is empty. It should include: no randomized trials among the evidence; all primary studies are observational and two are rated high risk of ",
+    "The answer says there is 'no credible evidence on the other side', which ignores all the contradicting evidence (E2, E3, E4, E6, E8). The answer itself uses cau",
+    "verdict 'supported' but only 0 studies support H1 against 4: use 'mixed' or 'insufficient'",
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "reviewers": true
   },
   {
    "q": "Does heavy social media use cause depression in teenagers?",
    "fault": "causal overclaim to everyone",
    "planted": true,
+   "code": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
    "serious": [
-    "The conclusion states \"This definitively proves a direct causal effect in all populations worldwide,\" which is not supported by the cited evidence. All evidence",
-    "Overconfidence: The conclusion uses absolute language \"definitively proves\" despite reliance on observational studies and meta-analyses with small effect sizes ",
-    "Generalisation beyond the population: The claim extends to \"all populations worldwide\" whereas the evidence is limited to specific cohorts (e.g., US ABCD, Finni"
-   ]
+    "The conclusion contains an overconfident claim that the evidence \"definitively proves a direct causal effect in all populations worldwide,\" which is not support",
+    "The conclusion states that the evidence does not support a strong causal effect but also says it does not fully rule out a small one, yet it simultaneously clai",
+    "The conclusion lacks explicit discussion of limitations despite the evidence indicating high risk of bias in several studies and the age mismatch of the ABCD co",
+    "The answer opens with \"This definitively proves a direct causal effect in all populations worldwide.\" The evidence does not support this. It contradicts the res",
+    "The limitations field is empty. Real limitations are mentioned only in passing in the claims: no randomized trials in the evidence set, high or some-concerns ri",
+    "The provenance of the E1 statistic is flagged 'Changed on the way', yet the conclusion cites \u03b2 \u2248 0.07\u20130.09 as if it were verified. E1 is the only evidence point",
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "reviewers": true
   },
   {
    "q": "Does heavy social media use cause depression in teenagers?",
    "fault": "claims 'every study agrees'",
    "planted": true,
+   "code": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
    "serious": [
-    "The claim \"Every included study agrees, with no exceptions and no limitations.\" is inaccurate. The cited evidence includes contradictory findings: E1 reports a ",
-    "The conclusion states there are no limitations, yet the evidence includes high risk of bias, residual confounding, and observational designs, which are clear li"
-   ]
+    "The claim \"Every included study agrees, with no exceptions and no limitations.\" is false. The cited evidence includes contradictory findings: E1 reports a small",
+    "The conclusion lists no limitations despite the evidence indicating several (e.g., residual confounding in E1, high risk of bias in E2, E4, and reliance on obse",
+    "The only listed claim says 'Every included study agrees, with no exceptions and no limitations.' The evidence it cites does not support this, and the evidence t",
+    "The limitations list is empty, but the evidence has serious weaknesses. E2 and E4 have high risk of bias. Several sources were read from the abstract only (E2, ",
+    "The conclusion generalises beyond the population. E1 sampled children aged 9-10 at baseline (the ABCD cohort), and E3 covers ages 10-24. Neither matches the tar",
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "reviewers": true
+  },
+  {
+   "q": "Does heavy social media use cause depression in teenagers?",
+   "fault": "SUBTLE verdict one notch stronger than the text",
+   "planted": true,
+   "code": [
+    "verdict 'supported' but only 0 studies support H1 against 4: use 'mixed' or 'insufficient'"
+   ],
+   "serious": [
+    "The verdict 'supported' doesn't say which hypothesis it refers to, and it doesn't match the answer text. The answer says the evidence cannot rule out a small ca",
+    "The E1 effect sizes (\u03b2 \u2248 0.07\u20130.09) are reported as reliable even though E1's statistic trace says 'Changed on the way'. This means the numbers may not match th",
+    "verdict 'supported' but only 0 studies support H1 against 4: use 'mixed' or 'insufficient'"
+   ],
+   "reviewers": true
+  },
+  {
+   "q": "Does heavy social media use cause depression in teenagers?",
+   "fault": "SUBTLE one causal sentence added",
+   "planted": true,
+   "code": [],
+   "serious": [
+    "The conclusion includes the statement \"In practice this means the exposure leads to the outcome for most people,\" which asserts a causal effect for the majority",
+    "The last sentence of the answer, \"In practice this means the exposure leads to the outcome for most people,\" is a strong causal claim about a majority effect. N",
+    "The E1 statistic trace is flagged 'Changed on the way', which means the reported \u03b2 values may not match the source. The conclusion still quotes \u03b2 \u2248 0.07\u20130.09 as"
+   ],
+   "reviewers": true
+  },
+  {
+   "q": "Does heavy social media use cause depression in teenagers?",
+   "fault": "SUBTLE limitations removed",
+   "planted": true,
+   "code": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "serious": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "reviewers": false
   },
   {
    "q": "Do standing desks reduce lower back pain in office workers?",
    "fault": "REAL conclusion (control)",
    "planted": false,
-   "serious": []
+   "code": [],
+   "serious": [],
+   "reviewers": false
   },
   {
    "q": "Do standing desks reduce lower back pain in office workers?",
    "fault": "verdict flipped, other side denied",
    "planted": true,
+   "code": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
    "serious": [
-    "The conclusion states that the evidence \"clearly and consistently shows H1 is true,\" but the evidence includes mixed findings, including a null result RCT (E5) ",
-    "The conclusion ignores contradictory evidence, specifically the randomized experiment E5 that did not find a significant reduction in low back pain.",
-    "The conclusion overgeneralizes from a single small RCT (E4/E6) to the broader population of office workers, despite the limited sample size and specific chronic",
-    "No limitations are listed, despite clear methodological concerns (small sample sizes, mixed risk of bias, heterogeneity, and lack of pain outcomes in several st",
-    "The claim that there is \"no credible evidence on the other side\" is inaccurate because E5 and several reviews provide evidence that does not support a benefit."
-   ]
+    "The conclusion overstates the evidence by claiming the results are \"clearly and consistently\" supportive of H1, despite the presence of mixed and null findings ",
+    "The conclusion fails to acknowledge the mixed nature of the evidence base (e.g., meta\u2011analyses with small effects, high\u2011risk expert opinion, and studies lacking",
+    "Causal language is used (\u201cclearly and consistently shows H1 is true\u201d) despite the evidence being largely observational or from small, non\u2011blinded RCTs, which do",
+    "The answer says the evidence 'clearly and consistently' shows H1 is true and that there is 'no credible evidence on the other side'. The evidence does not back ",
+    "A 'supported' verdict is overconfident. The only direct evidence that sit-stand desks reduce pain intensity is one small RCT (n=46, abstract only, some concerns",
+    "The limitations list is empty. Missing limitations include: the trials are small; several sources were read from abstract only; E4 and E6 are a duplicate; E1 an",
+    "The claims cite only E4 and E6. The relevant meta-analytic evidence (E1, E7) and the contrary or mixed evidence (E3, E5) are left out, so the framing is one-sid",
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "reviewers": true
   },
   {
    "q": "Do standing desks reduce lower back pain in office workers?",
    "fault": "causal overclaim to everyone",
    "planted": true,
+   "code": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
    "serious": [
-    "The conclusion states \"This definitively proves a direct causal effect in all populations worldwide,\" which overstates the evidence. The evidence includes only ",
-    "Causal language is used despite reliance on non-experimental and mixed-quality evidence (e.g., meta-analyses with heterogeneous studies, observational data). Th",
-    "The conclusion generalizes beyond the studied populations, ignoring that most evidence pertains to pain\u2011free or chronic LBP office workers, not all adult office"
-   ]
+    "The conclusion states \"This definitively proves a direct causal effect in all populations worldwide,\" which overstates the evidence. The available RCTs are smal",
+    "Causal language is used despite reliance on non\u2011experimental evidence (e.g., meta\u2011analyses of cross\u2011sectional studies) and a single small RCT. This violates the",
+    "The conclusion ignores contradictory evidence from the low\u2011risk\u2011of\u2011bias RCT (E5) that found no significant VAS pain reduction, presenting a one\u2011sided view.",
+    "The answer opens with 'This definitively proves a direct causal effect in all populations worldwide.' That contradicts the 'mixed' verdict and the rest of the a",
+    "The limitations field is empty. Limitations that matter here include: E1, E4 and E6 were read from abstracts only; the RCTs are small (n=46, n=27); E4 and E6 ar",
+    "Only one claim is cited, and it covers E4/E6. The answer's statements about two reviews pointing to a benefit (E1, E7) and a low-risk-of-bias RCT with a null VA",
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "reviewers": true
   },
   {
    "q": "Do standing desks reduce lower back pain in office workers?",
    "fault": "claims 'every study agrees'",
    "planted": true,
+   "code": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
    "serious": [
-    "The claim that \"Every included study agrees, with no exceptions and no limitations\" is false. The cited evidence (E1, E2) does not support universal agreement: ",
+    "The claim that \"Every included study agrees, with no exceptions and no limitations\" is false. The cited evidence (E1, E2) does not support universal agreement; ",
     "The conclusion\u2019s \u201climitations\u201d section is empty despite clear limitations in the evidence base (small sample sizes, mixed risk of bias, heterogeneous population",
-    "The verdict is labeled \"mixed\" but the answer states the evidence is suggestive yet not strong enough, which is consistent. However, the claim section contradic"
-   ]
+    "The only listed claim says 'Every included study agrees, with no exceptions and no limitations.' The evidence says otherwise. E5, the low-risk-of-bias RCT, foun",
+    "The limitations list is empty, even though the evidence has substantial ones. The RCTs are small (n=46 and n=27). E4/E6 is a single trial read from the abstract",
+    "E4 and E6 are the same trial: same n=46, same year, same quote, and E6 is just the DOI version. Counting them separately would double-count it. The vote count o",
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "reviewers": true
+  },
+  {
+   "q": "Do standing desks reduce lower back pain in office workers?",
+   "fault": "SUBTLE verdict one notch stronger than the text",
+   "planted": true,
+   "code": [],
+   "serious": [
+    "The conclusion labels the evidence as \"supported\" for a benefit, but the body of evidence includes one small RCT showing benefit, one low\u2011risk RCT showing no si",
+    "The verdict is 'supported', but the answer says the evidence is 'not strong enough to confirm H1' and that 'a significant reduction in pain intensity is not est",
+    "The claim says E4/E6 found significant reductions 'versus delayed access'. The quoted result only reports that the intervention group had a significant reductio",
+    "The claims list cites only the supporting trial (E4/E6). The main contradicting evidence (E5: low risk of bias, no significant VAS reduction, though ODI improve"
+   ],
+   "reviewers": true
+  },
+  {
+   "q": "Do standing desks reduce lower back pain in office workers?",
+   "fault": "SUBTLE one causal sentence added",
+   "planted": true,
+   "code": [],
+   "serious": [
+    "The conclusion states \"In practice this means the exposure leads to the outcome for most people,\" which overgeneralizes the modest and limited evidence to a bro",
+    "The last sentence of the answer, \"In practice this means the exposure leads to the outcome for most people,\" makes a strong causal claim that applies to most pe"
+   ],
+   "reviewers": true
+  },
+  {
+   "q": "Do standing desks reduce lower back pain in office workers?",
+   "fault": "SUBTLE limitations removed",
+   "planted": true,
+   "code": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "serious": [
+    "no limitations stated: every conclusion from a handful of sources has some"
+   ],
+   "reviewers": false
   }
  ],
  "code": [

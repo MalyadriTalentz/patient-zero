@@ -12,7 +12,7 @@ import research_ui as rui
 from patientzero import config, research, trace
 from patientzero.textcheck import figure_values
 
-st.set_page_config(page_title="Patient Zero: a research agent that checks itself", page_icon="◼", layout="wide")
+st.set_page_config(page_title="Patient Zero", page_icon="◼", layout="wide", initial_sidebar_state="expanded")
 
 LIVE_PER_SESSION = 3
 LIVE_PER_HOUR = 30
@@ -20,41 +20,67 @@ REPO = "https://github.com/MalyadriTalentz/patient-zero"
 E = html.escape
 
 st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
-:root{--ink:#161513;--paper:#f3efe6;--rule:#cdc4b1;--muted:#6f695e;--hl:#ffd84d;--red:#b42318;--amber:#b4470c;--green:#1f6f43;--grey:#57534e}
-html,body,.stMarkdown,p,li,input,textarea,button,label{font-family:'IBM Plex Sans',system-ui,sans-serif}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+:root{--ink:#111827;--paper:#ffffff;--rule:#e5e7eb;--muted:#6b7280;--hl:#fde68a;--red:#b42318;--amber:#b4470c;--green:#1f6f43;--grey:#57534e}
+html,body,.stMarkdown,p,li,input,textarea,button,label{font-family:'Inter',system-ui,sans-serif}
 #MainMenu,footer,[data-testid="stToolbar"],[data-testid="stDecoration"]{visibility:hidden;height:0}
-header[data-testid="stHeader"]{display:none}
+header[data-testid="stHeader"]{background:transparent}
 .block-container{max-width:1000px;padding-top:2.6rem;padding-bottom:4rem}
 .mono{font-family:'IBM Plex Mono',monospace}
+/* product shell */
+.block-container{max-width:1080px!important;padding-top:2.2rem!important}
+[data-testid="stSidebar"]{background:#f9fafb;border-right:1px solid var(--rule)}
+[data-testid="stSidebar"] .stButton button{justify-content:flex-start;text-align:left;border:0;background:transparent;font-weight:400;color:#374151;padding:.3rem .6rem;min-height:0;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-testid="stSidebar"] .stButton button:hover{background:#eef0f3;color:var(--ink)}
+[data-testid="stSidebar"] .stButton button[kind="primary"]{background:var(--ink);color:#fff;justify-content:center;font-weight:500;padding:.5rem .6rem;border-radius:8px;margin-bottom:.4rem}
+[data-testid="stSidebar"] [role="radiogroup"] label{padding:.28rem .5rem;border-radius:6px;width:100%}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover{background:#eef0f3}
+[data-testid="stSidebar"] [role="radiogroup"] label>div:first-child{display:none}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked){background:#e5e7eb;font-weight:600}
+.pz-brand{font:600 1.02rem 'Inter',sans-serif;letter-spacing:-.01em;margin:0 0 14px 4px}
+.pz-brand span{display:block;font:400 .72rem 'Inter',sans-serif;color:var(--muted);margin-top:1px}
+.pz-side{font:600 .68rem 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px 6px}
+.pz-side.foot{text-transform:none;font-weight:400;letter-spacing:0;font-size:.78rem}
+.pz-hello{text-align:center;margin:9vh auto 26px;max-width:640px}
+.pz-hello h1{font:600 2rem/1.2 'Inter',sans-serif;letter-spacing:-.02em;margin:0 0 8px;padding:0}
+.pz-hello p{color:var(--muted);font-size:.98rem;line-height:1.5;margin:0}
+.pz-hello.sm{text-align:left;margin:0 0 18px;max-width:none}.pz-hello.sm h1{font-size:1.5rem}
+.stMain .stButton button{border-radius:10px;border:1px solid var(--rule);font-weight:400;color:#374151}
+.stMain .stButton button:hover{border-color:#9ca3af;color:var(--ink)}
+.stMain .stButton button[kind="primary"]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:500}
+.pz-h1,.pz-vt,.pz-q,.pz-askq,.pz-said,.pz-case,.pz-n{letter-spacing:-.01em}
+.pz-verdict,.pz-flow div,.pz-tel .card,.pz-diff,.pz-facts,.pz-facts div{border-radius:10px}
+.pz-flow div{border-color:var(--rule)}.pz-flow div.hot{border-color:var(--ink)}
+.pz-facts b,.pz-guard b{font-weight:600}
+.pz-foot{margin-top:40px;font-size:.78rem;color:var(--muted)}
 /* masthead */
 .pz-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);padding:7px 0;font:500 .72rem 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
 .pz-logo{font-weight:600;letter-spacing:.22em}
-.pz-h1{font:400 3.4rem/1.02 'Instrument Serif',serif;margin:26px 0 8px;letter-spacing:-.01em;color:var(--ink)}
+.pz-h1{font:400 3.4rem/1.02 'Inter',system-ui,sans-serif;margin:26px 0 8px;letter-spacing:-.01em;color:var(--ink)}
 .pz-h1 em{color:var(--amber)}
 .pz-lede{max-width:640px;color:#3b3833;font-size:1rem;line-height:1.5;margin:6px 0 16px}
 .pz-strip{display:flex;flex-wrap:wrap;gap:22px;align-items:baseline;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);padding:8px 0;margin:0 0 18px;font-size:.8rem;color:#3b3833}
-.pz-strip b{font:400 1.7rem/1 'Instrument Serif',serif;color:var(--ink);margin-right:6px}
+.pz-strip b{font:400 1.7rem/1 'Inter',system-ui,sans-serif;color:var(--ink);margin-right:6px}
 .pz-strip a{margin-left:auto;font:.7rem 'IBM Plex Mono',monospace;color:var(--muted)}
-.pz-case{font:italic 400 1.25rem/1.3 'Instrument Serif',serif;margin:4px 0 2px;color:#3b3833}
+.pz-case{font:italic 400 1.25rem/1.3 'Inter',system-ui,sans-serif;margin:4px 0 2px;color:#3b3833}
 .pz-line{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
 .pz-line .pz-dom{color:var(--ink)!important;text-decoration:none}
 .pz-line .pz-dom:hover{color:var(--amber)!important}
-.pz-said{font:400 1.12rem/1.35 'Instrument Serif',serif;margin:8px 0 4px}
+.pz-said{font:400 1.12rem/1.35 'Inter',system-ui,sans-serif;margin:8px 0 4px}
 .pz-flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
-.pz-flow div{flex:1 1 150px;border:1px solid var(--ink);padding:10px 12px;background:#fbf9f4;animation:rise .5s ease both}
+.pz-flow div{flex:1 1 150px;border:1px solid var(--ink);padding:10px 12px;background:#f9fafb;animation:rise .5s ease both}
 .pz-flow div.hot{background:var(--ink);color:var(--paper)}
 .pz-flow b{display:block;font:600 .72rem 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
 .pz-flow span{font-size:.84rem;line-height:1.35}
 .pz-flow i{align-self:center;font-style:normal;color:var(--amber);font-family:'IBM Plex Mono',monospace}
 .pz-guard{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .pz-guard div{border-top:3px solid var(--ink);padding:8px 0}
-.pz-guard b{display:block;font:400 1.3rem 'Instrument Serif',serif}
+.pz-guard b{display:block;font:400 1.3rem 'Inter',system-ui,sans-serif}
 .pz-guard span{font-size:.82rem;color:#3b3833}
 .pz-facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--rule)}
 .pz-facts div{padding:12px 16px 12px 0;border-right:1px solid var(--rule);margin-right:16px}
 .pz-facts div:last-child{border-right:none}
-.pz-facts b{display:block;font:400 2.5rem/1 'Instrument Serif',serif}
+.pz-facts b{display:block;font:400 2.5rem/1 'Inter',system-ui,sans-serif}
 .pz-facts span{font-size:.86rem;color:#3b3833}
 .pz-src{font:.7rem 'IBM Plex Mono',monospace;color:var(--muted);margin:6px 0 20px;letter-spacing:.03em}
 .pz-src a{color:var(--muted)}
@@ -70,8 +96,8 @@ header[data-testid="stHeader"]{display:none}
 .stButton button[kind="primary"]:hover{background:var(--amber);color:#fff}
 /* trail */
 .pz-k{font:600 .68rem 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.pz-verdict{border-left:8px solid var(--c);background:#fbf9f4;padding:12px 18px;margin:12px 0 6px}
-.pz-verdict .pz-vt{font:400 1.9rem/1.1 'Instrument Serif',serif;color:var(--c);margin:0 0 4px}
+.pz-verdict{border-left:8px solid var(--c);background:#f9fafb;padding:12px 18px;margin:12px 0 6px}
+.pz-verdict .pz-vt{font:400 1.9rem/1.1 'Inter',system-ui,sans-serif;color:var(--c);margin:0 0 4px}
 .pz-vm{font:.74rem 'IBM Plex Mono',monospace;color:var(--muted)}
 .v-match{--c:var(--green)} .v-changed{--c:var(--amber)} .v-nowhere{--c:var(--red)} .v-unseen{--c:var(--grey)}
 .pz-hop{display:grid;grid-template-columns:70px 1fr;position:relative}
@@ -79,13 +105,13 @@ header[data-testid="stHeader"]{display:none}
 .pz-rail:after{content:"";position:absolute;left:24px;top:52px;bottom:0;border-left:1.5px solid var(--ink)}
 .pz-hop.search .pz-rail:after{border-left-style:dashed}
 .pz-hop.last .pz-rail:after{display:none}
-.pz-n{font:400 2.5rem/1 'Instrument Serif',serif;color:var(--ink);padding-top:2px}
+.pz-n{font:400 2.5rem/1 'Inter',system-ui,sans-serif;color:var(--ink);padding-top:2px}
 .pz-body{padding:0 0 26px;min-width:0}
 .pz-arrive{font:600 .68rem 'IBM Plex Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--amber);margin:4px 0 3px}
 .pz-dom{font:600 1.05rem 'IBM Plex Mono',monospace;word-break:break-all}
 .pz-title{font-size:.88rem;color:#3b3833!important;text-decoration:underline;text-decoration-color:var(--rule)}
 .pz-meta{font:.7rem 'IBM Plex Mono',monospace;color:var(--muted);margin:3px 0 0;letter-spacing:.02em}
-.pz-q{font:400 1.32rem/1.35 'Instrument Serif',serif;margin:12px 0 10px;padding:0 0 0 14px;border-left:3px solid var(--ink);color:var(--ink)}
+.pz-q{font:400 1.32rem/1.35 'Inter',system-ui,sans-serif;margin:12px 0 10px;padding:0 0 0 14px;border-left:3px solid var(--ink);color:var(--ink)}
 .pz-q.none{font:italic .95rem 'IBM Plex Sans',sans-serif;color:var(--muted);border-left-color:var(--rule)}
 mark{background:linear-gradient(transparent 52%,var(--hl) 52%);color:inherit;padding:0 1px}
 .pz-stamps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
@@ -94,16 +120,16 @@ mark{background:linear-gradient(transparent 52%,var(--hl) 52%);color:inherit;pad
 .pz-note{font-size:.86rem;color:#3b3833;margin:6px 0}
 details.pz-ctx{margin:6px 0;font-size:.84rem;color:#3b3833}
 details.pz-ctx summary{font:600 .66rem 'IBM Plex Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);cursor:pointer}
-details.pz-ctx p{margin:6px 0 0;padding:8px 10px;background:#fbf9f4;border:1px solid var(--rule)}
+details.pz-ctx p{margin:6px 0 0;padding:8px 10px;background:#f9fafb;border:1px solid var(--rule)}
 .pz-change{border:1px solid var(--amber);margin:12px 0 4px;background:#fdf6ec}
 .pz-change .pz-k{color:var(--amber);padding:6px 10px;border-bottom:1px solid var(--amber)}
 .pz-cmp{display:grid;grid-template-columns:1fr 1fr}
-.pz-cmp div{padding:8px 10px;font:400 1.05rem/1.3 'Instrument Serif',serif}
+.pz-cmp div{padding:8px 10px;font:400 1.05rem/1.3 'Inter',system-ui,sans-serif}
 .pz-cmp div+div{border-left:1px solid var(--amber)}
 .pz-cmp span{display:block;font:600 .62rem 'IBM Plex Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
-.pz-ans{white-space:pre-wrap;font-size:.92rem;line-height:1.5;margin:8px 0;padding:10px 12px;background:#fbf9f4;border:1px solid var(--rule)}
-.pz-askq{font:400 1.35rem/1.3 'Instrument Serif',serif;margin:4px 0}
-.pz-end{font:400 1.45rem/1.2 'Instrument Serif',serif;color:var(--c)}
+.pz-ans{white-space:pre-wrap;font-size:.92rem;line-height:1.5;margin:8px 0;padding:10px 12px;background:#f9fafb;border:1px solid var(--rule)}
+.pz-askq{font:400 1.35rem/1.3 'Inter',system-ui,sans-serif;margin:4px 0}
+.pz-end{font:400 1.45rem/1.2 'Inter',system-ui,sans-serif;color:var(--c)}
 .pz-running{font:.78rem 'IBM Plex Mono',monospace;color:var(--amber);margin:4px 0 0 70px;display:flex;gap:8px;align-items:center}
 .pz-dot{width:8px;height:8px;background:var(--amber);display:inline-block;animation:pz 1s infinite}
 @keyframes pz{50%{opacity:.15}}
@@ -130,17 +156,17 @@ details.pz-ctx p{margin:6px 0 0;padding:8px 10px;background:#fbf9f4;border:1px s
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 /* word diff */
 .pz-diff{margin:10px 0 2px;border:1px dashed var(--amber);padding:8px 10px;background:#fffaf1}
-.pz-diff .row{font:400 1.06rem/1.5 'Instrument Serif',serif;margin:2px 0}
+.pz-diff .row{font:400 1.06rem/1.5 'Inter',system-ui,sans-serif;margin:2px 0}
 .pz-diff .row span.tag{display:inline-block;width:118px;font:600 .6rem 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .pz-diff del{color:var(--red);text-decoration:line-through;text-decoration-thickness:2px;background:rgba(180,35,24,.08)}
 .pz-diff ins{text-decoration:none;background:rgba(180,71,12,.16);color:var(--amber);font-weight:600;padding:0 2px}
 /* hero telephone */
 .pz-tel{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr 34px .8fr;align-items:stretch;margin:4px 0 6px}
-.pz-tel .card{border:1px solid var(--ink);background:#fbf9f4;padding:10px 12px;animation:rise .6s ease both}
+.pz-tel .card{border:1px solid var(--ink);background:#f9fafb;padding:10px 12px;animation:rise .6s ease both}
 .pz-tel .card.gone{border-style:dashed;border-color:var(--red);color:var(--red)}
 .pz-tel .yr{font:600 .62rem 'IBM Plex Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .pz-tel .who{font:600 .82rem 'IBM Plex Mono',monospace;margin:2px 0 6px}
-.pz-tel .say{font:400 1.08rem/1.3 'Instrument Serif',serif}
+.pz-tel .say{font:400 1.08rem/1.3 'Inter',system-ui,sans-serif}
 .pz-tel .say b{background:linear-gradient(transparent 52%,var(--hl) 52%);font-weight:400}
 .pz-tel .arr{display:flex;align-items:center;justify-content:center;font:1.2rem 'IBM Plex Mono',monospace;color:var(--amber);animation:fade .6s ease both}
 @media (max-width:700px){.pz-tel{grid-template-columns:1fr}.pz-tel .arr{transform:rotate(90deg)}}
@@ -524,25 +550,31 @@ def engine_note() -> str:
 # ------------------------------------------------------------------ research agent
 
 def render_research(r: dict):
-    st.markdown(rui.CSS + rui.head_html(r) + rui.tools_html(r), unsafe_allow_html=True)
-    t = st.tabs(["Answer", "Evidence", "Two agents", "Method & bias", "Export"])
+    """A finished report: answer first, sources beside it, everything else one click away."""
+    st.markdown(rui.CSS + rui.head_html(r), unsafe_allow_html=True)
+    left, right = st.columns([2.1, 1], gap="large")
+    with left:
+        st.markdown(rui.stability_html(r) + rui.answer_html(r), unsafe_allow_html=True)
+    with right:
+        st.markdown(rui.sources_html(r), unsafe_allow_html=True)
+    t = st.tabs(["Evidence", "Analysis", "Activity", "Methods", "Export"])
     with t[0]:
-        st.markdown(rui.stability_html(r) + rui.answer_html(r) + rui.data_html(r) + rui.forest_html(r), unsafe_allow_html=True)
-        data_chart(r)
-        st.markdown(rui.evidence_map(r), unsafe_allow_html=True)
+        st.markdown(rui.evidence_html(r), unsafe_allow_html=True)
     with t[1]:
-        st.markdown(rui.frame_html(r.get("frame")) + rui.evidence_html(r), unsafe_allow_html=True)
+        st.markdown(rui.data_html(r), unsafe_allow_html=True)
+        data_chart(r)
+        st.markdown(rui.forest_html(r) + rui.evidence_map(r), unsafe_allow_html=True)
     with t[2]:
-        st.markdown(f'<div class="rx-cols">{rui.pipeline_html(r)}{rui.feed_html(r, 500)}</div>', unsafe_allow_html=True)
+        st.markdown(rui.tools_html(r) + f'<div class="rx-cols">{rui.pipeline_html(r)}{rui.feed_html(r, 500)}</div>', unsafe_allow_html=True)
     with t[3]:
-        st.markdown('<div class="rx-k">Bias audit</div>' + rui.bias_html(r), unsafe_allow_html=True)
+        st.markdown(rui.frame_html(r.get("frame")) + '<div class="rx-k">Bias audit</div>' + rui.bias_html(r), unsafe_allow_html=True)
         st.markdown(rui.methods_md(r))
     with t[4]:
         c1, c2 = st.columns(2)
         c1.download_button("Report (Markdown)", rui.to_markdown(r), f"research-{r['id']}.md", width="stretch", key=f"md{r['id']}")
         c2.download_button("Full run (JSON)", json.dumps(r, indent=1, default=str), f"research-{r['id']}.json",
                            width="stretch", key=f"js{r['id']}")
-        st.caption("The JSON holds every query, source, quote, check, retry and model used, so the run can be audited and re-run.")
+        st.caption("The JSON holds every query, source, quote, check, retry and model used.")
 
 
 def data_chart(r: dict):
@@ -572,71 +604,6 @@ def saved_research() -> dict:
     return out
 
 
-SAMPLE_Q = "Does hyoscine produce more extra sleep than hyoscyamine?"
-
-
-def research_tab():
-    saved = saved_research()
-    if saved:
-        pick = st.pills("Finished research runs, replayed instantly", list(saved), default=list(saved)[0], key="rcase")
-    ex = {"Remote work & productivity": "Does working from home make employees more productive?",
-          "Social media & teen mood": "Does heavy social media use cause depression in teenagers?",
-          "4-day work week": "Does a four-day work week reduce burnout without lowering output?",
-          "Sleep drug trial (with data)": SAMPLE_Q}
-    cols = st.columns(len(ex))
-    for i, (lbl, q) in enumerate(ex.items()):
-        if cols[i].button(lbl, key=f"rx{i}", width="stretch"):
-            st.session_state.rq = q
-            st.session_state.use_sample = q == SAMPLE_Q
-    q = st.text_input("Your research question", key="rq", placeholder="Does X cause Y? Is claim Z true? How common is W?")
-    up = st.file_uploader("Your data (optional, CSV): the agent configures a test, the validator checks the design", type=["csv"])
-    csv_text = up.getvalue().decode("utf-8", "replace")[:200_000] if up else None
-    if not csv_text and st.session_state.get("use_sample") and q == SAMPLE_Q:
-        csv_text = (config.ROOT / "eval" / "data" / "sleep.csv").read_text()
-        st.caption("Using sample data: Student's 1908 sleep trial, 10 patients who each took both drugs (`eval/data/sleep.csv`).")
-    ok, why = live_allowed()
-    if "anthropic" not in config.available():
-        ok, why = False, "The research agent needs the Claude key on the server. Replay a finished run above."
-    c1, c2 = st.columns([1, 2])
-    stable = c2.toggle("Stability check: repeat the whole research 3 times and compare verdicts (about 3× the cost)", key="stable")
-    go = c1.button("Research it live  →", type="primary", disabled=not ok or not q, key="go_research", width="stretch")
-    if not ok:
-        st.caption(why)
-    if go:
-        st.session_state.live_runs = st.session_state.get("live_runs", 0) + 1
-        hourly_counter()["n"] += 1
-        ph = st.empty()
-        r = None
-        try:
-            for ev in research.research(q, csv_text, 3 if stable else 1):
-                r = ev["run"]
-                ph.markdown(rui.live_html(r, ev["msg"]), unsafe_allow_html=True)
-        except Exception as e:
-            st.error(f"Stopped: {type(e).__name__}: {str(e)[:300]}")
-        if r and r.get("done"):
-            ph.empty()
-            render_research(r)
-        return
-    if saved:
-        render_research(saved[pick or list(saved)[0]])
-
-
-# ------------------------------------------------------------------ page
-
-st.markdown(f"""
-<div class="pz-top"><span class="pz-logo">◼ Patient Zero</span><span>RTY Buildathon #2 · Team Mayhem · <a href="{REPO}" target="_blank">GitHub</a></span></div>
-<div class="pz-h1">Research that <em>checks itself.</em></div>
-<div class="pz-lede">Ask a research question. A <b>researcher agent</b> frames hypotheses, searches both sides, quotes every source,
-traces statistics to their origin, holds out a validation set and tests its own conclusion. A <b>validator agent</b> runs in
-parallel, checks every step, and sends it back until it passes. Code, not the model, does the checking.</div>
-<div class="pz-strip">
-<span><b>13</b>research tools, switched on per question</span>
-<span><b>2</b>agents: one researches, one validates</span>
-<span><b>0</b>quotes kept that aren't on the source</span>
-<a href="{REPO}/blob/main/eval/results.md" target="_blank">fact-check engine: 7/7 hand-checked ↗</a>
-</div>
-""", unsafe_allow_html=True)
-
 ENGINES = {"anthropic": "Claude", "groq": "Groq (open models, slower)"}
 
 
@@ -647,73 +614,155 @@ def engine_pick(key: str):
                                                default=config.available()[0]) or config.available()[0])
 
 
-tabs = st.tabs(["Research agent", "Statistic traces", "Ask an AI", "Check a citation", "Evaluation", "How it works"])
 
-with tabs[0]:
-    research_tab()
+SAMPLE_Q = "Does hyoscine produce more extra sleep than hyoscyamine?"
+SUGGEST = ["Does working from home make employees more productive?",
+           "Do standing desks reduce lower back pain in office workers?",
+           "Does heavy social media use cause depression in teenagers?",
+           "Do statins reduce all-cause mortality in adults without cardiovascular disease?"]
 
-with tabs[1]:
-    trails = saved_trails()
-    if not trails:
-        st.info("No case files yet.")
+
+def library() -> dict:
+    """Runs from this session first, then the bundled examples. Keyed by run id."""
+    out = dict(st.session_state.get("history", {}))
+    for r in saved_research().values():
+        out.setdefault(r["id"], r)
+    return out
+
+
+def run_research(q: str, csv_text: str | None, stable: bool):
+    st.session_state.live_runs = st.session_state.get("live_runs", 0) + 1
+    hourly_counter()["n"] += 1
+    ph = st.empty()
+    r = None
+    try:
+        for ev in research.research(q, csv_text, 3 if stable else 1):
+            r = ev["run"]
+            ph.markdown(rui.live_html(r, ev["msg"]), unsafe_allow_html=True)
+    except Exception as e:
+        st.error(f"Stopped: {type(e).__name__}: {str(e)[:300]}")
+        return
+    if r and r.get("done"):
+        st.session_state.setdefault("history", {})[r["id"]] = r
+        st.session_state.view = r["id"]
+        st.rerun()
+
+
+def page_research():
+    lib = library()
+    pending = st.session_state.pop("pending", None)
+    ok, why = live_allowed()
+    if "anthropic" not in config.available():
+        ok, why = False, "Live research is unavailable on this server (no model key). Open a report from the library."
+    box = st.chat_input("Ask a research question" if ok else why, accept_file=True, file_type=["csv"], disabled=not ok, key="ask")
+    if box and (box.text or "").strip():
+        f = box.files[0] if box.files else None
+        pending = (box.text.strip(), f.getvalue().decode("utf-8", "replace")[:200_000] if f else None)
+    if pending and ok:
+        st.markdown(rui.CSS, unsafe_allow_html=True)
+        run_research(pending[0], pending[1], st.session_state.get("stable", False))
+        return
+    cur = lib.get(st.session_state.get("view"))
+    if cur:
+        render_research(cur)
+        return
+    st.markdown('<div class="pz-hello"><h1>What do you want to find out?</h1>'
+                '<p>Ask a question. You get an answer you can audit: every quote checked against its source, '
+                'evidence for and against, and a second agent reviewing the work.</p></div>', unsafe_allow_html=True)
+    cols = st.columns(2)
+    for i, q in enumerate(SUGGEST):
+        if cols[i % 2].button(q, key=f"sg{i}", width="stretch", disabled=not ok):
+            st.session_state.pending = (q, None)
+            st.rerun()
+    c1, c2 = st.columns(2)
+    if c1.button("Analyse a dataset: a 1908 sleep-drug trial (sample CSV)", key="sgd", width="stretch", disabled=not ok):
+        st.session_state.pending = (SAMPLE_Q, (config.ROOT / "eval" / "data" / "sleep.csv").read_text())
+        st.rerun()
+    c2.toggle("Stability check: run 3 times, compare verdicts", key="stable")
+    st.caption("Attach a CSV with the paperclip to test a hypothesis on your own data." if ok else why)
+
+
+def page_factcheck():
+    st.markdown('<div class="pz-hello sm"><h1>Fact-check a statistic</h1><p>Follow a number back through the pages that cite it, '
+                'to where it first appeared.</p></div>', unsafe_allow_html=True)
+    mode = st.segmented_control("Mode", ["Ask an AI", "Check a citation", "Examples"], default="Ask an AI", key="fmode",
+                                label_visibility="collapsed") or "Ask an AI"
+    if mode == "Ask an AI":
+        EX = {"Startups that fail": "What percentage of startups fail?",
+              "Slow mobile pages": "What percentage of mobile site visitors leave if a page takes over 3 seconds to load?",
+              "New vs. kept customers": "How much more does it cost to win a new customer than to keep one?",
+              "Sales follow-ups": "What percentage of salespeople give up after one follow-up?"}
+        cols = st.columns(len(EX))
+        for i, (lbl, ex) in enumerate(EX.items()):
+            if cols[i].button(lbl, key=f"ex{i}", width="stretch"):
+                st.session_state.q = ex
+        q = st.text_input("Ask a question whose answer is a statistic", key="q",
+                          placeholder="What share of online shopping carts are abandoned?")
+        c1, c2 = st.columns([1, 2])
+        with c2:
+            engine_pick("engine_ask")
+        ok, why = live_allowed()
+        with c1:
+            go = st.button("Trace it live  →", type="primary", disabled=not ok or not q, key="go_ask", width="stretch")
+        if not ok:
+            st.caption(why)
+        if go:
+            run_live(trace.ask(q))
+    elif mode == "Check a citation":
+        EXC = {"Marketing Dive · 53%": ("53% of mobile website visitors will leave if a webpage doesn't load within three seconds",
+                                        "https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/"),
+               "Startup Genome · 90%": ("More than 90% of startups fail",
+                                        "https://startupgenome.com/report/why-startups-fail-premature-scaling/why-startups-fail-premature-scaling")}
+        cols = st.columns(4)
+        for i, (lbl, (cl, u)) in enumerate(EXC.items()):
+            if cols[i].button(lbl, key=f"exc{i}", width="stretch"):
+                st.session_state.claim, st.session_state.url = cl, u
+        claim = st.text_input("A sentence with a number", key="claim")
+        url = st.text_input("The page that states it", key="url", placeholder="https://…")
+        c1, c2 = st.columns([1, 2])
+        with c2:
+            engine_pick("engine_cite")
+        ok, why = live_allowed()
+        valid = bool(claim and url.startswith(("http://", "https://")))
+        with c1:
+            go = st.button("Trace it live  →", type="primary", disabled=not ok or not valid, key="go_cite", width="stretch")
+        if not ok:
+            st.caption(why)
+        if go:
+            run_live(trace.check_citation(claim, url))
     else:
-        names = list(trails)
-        pick = st.pills("Real trails, replayed instantly", names, default=names[0], key="case",
-                        format_func=lambda n: trails[n].get("short") or n.split("  —  ")[0][:28]) or names[0]
-        t = trails[pick]
-        if t.get("title"):
-            st.markdown(f'<div class="pz-case">{E(t["title"])}</div>', unsafe_allow_html=True)
-        render_trail(t)
+        trails = saved_trails()
+        if not trails:
+            st.info("No case files yet.")
+        else:
+            names = list(trails)
+            pick = st.pills("Real trails, replayed instantly", names, default=names[0], key="case",
+                            format_func=lambda n: trails[n].get("short") or n.split("  —  ")[0][:28]) or names[0]
+            t = trails[pick]
+            if t.get("title"):
+                st.markdown(f'<div class="pz-case">{E(t["title"])}</div>', unsafe_allow_html=True)
+            render_trail(t)
 
-with tabs[2]:
-    EX = {"Startups that fail": "What percentage of startups fail?",
-          "Slow mobile pages": "What percentage of mobile site visitors leave if a page takes over 3 seconds to load?",
-          "New vs. kept customers": "How much more does it cost to win a new customer than to keep one?",
-          "Sales follow-ups": "What percentage of salespeople give up after one follow-up?"}
-    cols = st.columns(len(EX))
-    for i, (lbl, ex) in enumerate(EX.items()):
-        if cols[i].button(lbl, key=f"ex{i}", width="stretch"):
-            st.session_state.q = ex
-    q = st.text_input("Ask a question whose answer is a statistic", key="q",
-                      placeholder="What share of online shopping carts are abandoned?")
-    c1, c2 = st.columns([1, 2])
-    with c2:
-        engine_pick("engine_ask")
-    ok, why = live_allowed()
-    with c1:
-        go = st.button("Trace it live  →", type="primary", disabled=not ok or not q, key="go_ask", width="stretch")
-    if not ok:
-        st.caption(why)
-    if go:
-        run_live(trace.ask(q))
 
-with tabs[3]:
-    EXC = {"Marketing Dive · 53%": ("53% of mobile website visitors will leave if a webpage doesn't load within three seconds",
-                                    "https://www.marketingdive.com/news/google-53-of-mobile-users-abandon-sites-that-take-over-3-seconds-to-load/426070/"),
-           "Startup Genome · 90%": ("More than 90% of startups fail",
-                                    "https://startupgenome.com/report/why-startups-fail-premature-scaling/why-startups-fail-premature-scaling")}
-    cols = st.columns(4)
-    for i, (lbl, (cl, u)) in enumerate(EXC.items()):
-        if cols[i].button(lbl, key=f"exc{i}", width="stretch"):
-            st.session_state.claim, st.session_state.url = cl, u
-    claim = st.text_input("A sentence with a number", key="claim")
-    url = st.text_input("The page that states it", key="url", placeholder="https://…")
-    c1, c2 = st.columns([1, 2])
-    with c2:
-        engine_pick("engine_cite")
-    ok, why = live_allowed()
-    valid = bool(claim and url.startswith(("http://", "https://")))
-    with c1:
-        go = st.button("Trace it live  →", type="primary", disabled=not ok or not valid, key="go_cite", width="stretch")
-    if not ok:
-        st.caption(why)
-    if go:
-        run_live(trace.check_citation(claim, url))
-
-with tabs[4]:
+def page_benchmarks():
+    st.markdown('<div class="pz-hello sm"><h1>Benchmarks</h1><p>How often the agent is right, and how often its own checks '
+                'catch planted errors.</p></div>', unsafe_allow_html=True)
+    f = config.ROOT / "eval" / "validator_results.json"
+    if f.exists():
+        v = json.loads(f.read_text())
+        st.markdown(f"""<div class="pz-facts" style="grid-template-columns:repeat(4,1fr)">
+<div><b>{v['code_caught']}/{v['code_planted']}</b><span>planted faults caught by code checks (invented quotes, citations, numbers, DOIs)</span></div>
+<div><b>{v['review_caught']}/{v['review_planted']}</b><span>corrupted conclusions caught by the independent reviewer</span></div>
+<div><b>{v['review_false_alarms'] + v['code_false_alarms']}/{v['review_controls'] + v['code_controls']}</b><span>false alarms on clean controls</span></div>
+<div><b>{sum(1 for r in saved_research().values() if (r.get('stability') or {}).get('stable'))}/{sum(1 for r in saved_research().values() if r.get('stability'))}</b><span>example questions with the same verdict in 3 independent runs</span></div>
+</div>""", unsafe_allow_html=True)
+    st.markdown('<div class="rx-k" style="margin-top:22px">Statistic tracing</div>', unsafe_allow_html=True)
     eval_tab()
 
-with tabs[5]:
+
+def page_how():
+    st.markdown('<div class="pz-hello sm"><h1>How it works</h1><p>Two agents and a set of code checks. The model reads; '
+                'code verifies.</p></div>', unsafe_allow_html=True)
     st.markdown("""
 <div class="pz-k" style="margin:6px 0 10px">The research agent · two agents, one loop</div>
 <div class="pz-flow">
@@ -764,5 +813,27 @@ with tabs[5]:
         with st.expander("Technical detail"):
             st.markdown(f.read_text())
 
-st.markdown(f'<div class="pz-foot">Team Mayhem · Akshaya Guduri, Malyadri Chowdary Marneni, Yashraj Airva · '
-            f'<a href="{REPO}" target="_blank">source</a> · roadtoycmu</div>', unsafe_allow_html=True)
+
+# ------------------------------------------------------------------ shell
+
+def open_report(rid):
+    st.session_state.view, st.session_state.nav = rid, "Research"
+
+
+PAGES = {"Research": page_research, "Fact-check a statistic": page_factcheck, "Benchmarks": page_benchmarks, "How it works": page_how}
+
+with st.sidebar:
+    st.markdown('<div class="pz-brand">◼ Patient Zero<span>research agent</span></div>', unsafe_allow_html=True)
+    st.button("＋  New research", key="new", width="stretch", type="primary", on_click=open_report, args=(None,))
+    page = st.radio("Navigate", list(PAGES), key="nav", label_visibility="collapsed")
+    st.markdown('<div class="pz-side">Library</div>', unsafe_allow_html=True)
+    mine = st.session_state.get("history", {})
+    for rid, r in library().items():
+        label = ("" if rid in mine else "") + (r.get("short") or r["question"])[:44]
+        st.button(label, key=f"lib{rid}", width="stretch", help=r["question"], on_click=open_report, args=(rid,))
+    st.markdown(f'<div class="pz-side foot"><a href="{REPO}" target="_blank">Source on GitHub</a></div>', unsafe_allow_html=True)
+
+PAGES[page]()
+if page == "How it works":
+    st.markdown(f'<div class="pz-foot">Built by Team Mayhem: Akshaya Guduri, Malyadri Chowdary Marneni, Yashraj Airva · '
+                f'<a href="{REPO}" target="_blank">source</a></div>', unsafe_allow_html=True)

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import re
+import threading
+import xml.etree.ElementTree as ET
 import time
 
 import requests
@@ -30,10 +32,40 @@ def openalex_search(query: str, n: int = 6, since: int | None = None) -> list[di
             "search": query, "per-page": n, "filter": flt,
             "select": "id,doi,title,publication_year,cited_by_count,type,primary_location,authorships,"
                       "abstract_inverted_index,open_access,is_retracted"})
-        rows = r.json().get("results", []) if r.ok else []
+        if not r.ok:   # OpenAlex's keyless daily budget is shared per network and runs out: fall back, and say so
+            STATUS["openalex"] = f"unavailable (HTTP {r.status_code})"
+            return crossref_search(query, n, since)
+        STATUS["openalex"] = "ok"
+        rows = r.json().get("results", [])
+    except Exception as e:
+        STATUS["openalex"] = f"unavailable ({type(e).__name__})"
+        return crossref_search(query, n, since)
+    return [_item(w) for w in rows]
+
+
+STATUS = {}   # which paper index answered, for the run's methods log
+
+
+def crossref_search(query: str, n: int = 6, since: int | None = None) -> list[dict]:
+    """Fallback paper search: Crossref works that have an abstract."""
+    flt = "has-abstract:true" + (f",from-pub-date:{since}" if since else "")
+    try:
+        r = requests.get("https://api.crossref.org/works", headers=HEADERS, timeout=20, params={
+            "query.bibliographic": query, "rows": n, "filter": flt,
+            "select": "DOI,title,abstract,issued,container-title,author,type,is-referenced-by-count"})
+        items = r.json()["message"]["items"] if r.ok else []
     except Exception:
         return []
-    return [_item(w) for w in rows]
+    out = []
+    for m in items:
+        doi = m.get("DOI", "")
+        out.append({"title": (m.get("title") or [""])[0], "year": ((m.get("issued") or {}).get("date-parts") or [[None]])[0][0],
+                    "doi": f"https://doi.org/{doi}" if doi else "", "cites": m.get("is-referenced-by-count", 0), "type": m.get("type"),
+                    "venue": (m.get("container-title") or [""])[0],
+                    "authors": [f'{a.get("given", "")} {a.get("family", "")}'.strip() for a in (m.get("author") or [])[:3]],
+                    "url": f"https://doi.org/{doi}", "oa_url": "", "index": "Crossref",
+                    "abstract": re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.get("abstract") or "")).strip()[:3000], "retracted": False})
+    return [x for x in out if x["title"] and len(x["abstract"]) > 200]
 
 
 def _item(w: dict) -> dict:
@@ -48,7 +80,21 @@ def _item(w: dict) -> dict:
             "retracted": bool(w.get("is_retracted"))}
 
 
-def lookup(url: str) -> dict | None:
+def by_title(title: str) -> dict | None:
+    """The same paper in the open index, matched by title (at least 80% of the title's words). Never a guess: no match, no paper."""
+    clean = re.sub(r"\s[-|·]\s.{0,40}$", "", title or "")
+    words = lambda t: set(re.findall(r"[a-z0-9]+", norm(t)))   # punctuation must not break the match
+    want = words(clean)
+    if len(want) < 5:
+        return None
+    for w in openalex_search(clean[:200], 3) + pubmed_search(f"{clean[:200]}[title]", 2):
+        have = words(w["title"])
+        if len(want & have) / len(want) >= 0.8 and len(want & have) / max(1, len(have)) >= 0.8:
+            return w
+    return None
+
+
+def lookup(url: str, title: str = "") -> dict | None:
     """A paper page we can't read (JavaScript-only, or the publisher refuses scripts): find the same paper in
     OpenAlex by its PubMed id or DOI and use the abstract there. We never retry the refused page itself."""
     u = unquote(url)
@@ -61,12 +107,12 @@ def lookup(url: str) -> dict | None:
         d = re.search(r"(10\.\d{4,9}/[^\s?&#]+)", u)
         key = f"doi:{d.group(1).rstrip('.')}" if d else None
     if not key:
-        return None
+        return by_title(title)
     try:
         r = requests.get(f"{OA}/{key}", headers=HEADERS, timeout=15)
-        return _item(r.json()) if r.ok else None
+        return _item(r.json()) if r.ok else by_title(title)
     except Exception:
-        return None
+        return by_title(title)
 
 
 def verify_doi(doi: str, title: str = "") -> dict:
@@ -107,3 +153,107 @@ def apa(src: dict) -> str:
     venue = f" {src['venue']}." if src.get("venue") else ""
     link = src.get("doi") or src.get("url") or ""
     return f"{who} ({yr}). {src.get('title', '').rstrip('.')}.{venue} {link}".strip()
+
+
+# ------------------------------------------------------------------ PubMed / PMC through NCBI's official E-utilities API
+
+EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
+_ncbi_lock, _ncbi_last = threading.Lock(), [0.0]
+DESIGN = {"Meta-Analysis": "meta-analysis or systematic review", "Systematic Review": "meta-analysis or systematic review",
+          "Randomized Controlled Trial": "randomised experiment", "Observational Study": "observational study"}
+
+
+def _ncbi(endpoint: str, **params):
+    """NCBI asks for at most 3 requests a second without a key: we space ours out."""
+    with _ncbi_lock:
+        time.sleep(max(0.0, 0.36 - (time.time() - _ncbi_last[0])))
+        _ncbi_last[0] = time.time()
+    try:
+        r = requests.get(EUTILS + endpoint, params={**params, "tool": "patientzero"}, headers=HEADERS, timeout=20)
+        return r if r.ok else None
+    except Exception:
+        return None
+
+
+def _txt(el) -> str:
+    return re.sub(r"\s+", " ", "".join(el.itertext())).strip() if el is not None else ""
+
+
+def pubmed_fetch(pmids: list[str]) -> list[dict]:
+    """Title, abstract, year, authors, journal, DOI, PMC id and INDEXED publication types for each PubMed id."""
+    r = _ncbi("efetch.fcgi", db="pubmed", id=",".join(pmids), retmode="xml") if pmids else None
+    if r is None:
+        return []
+    out = []
+    try:
+        root = ET.fromstring(r.content)
+    except ET.ParseError:
+        return []
+    for a in root.iter("PubmedArticle"):
+        # the article's own ids only: a.iter() would also walk the reference list and take a cited paper's DOI
+        ids = {i.get("IdType"): (i.text or "") for i in a.findall("PubmedData/ArticleIdList/ArticleId")}
+        types = [_txt(t) for t in a.iter("PublicationType")]
+        pmid = _txt(a.find(".//PMID"))
+        year = _txt(a.find(".//JournalIssue/PubDate/Year")) or _txt(a.find(".//ArticleDate/Year")) or \
+            (re.search(r"\d{4}", _txt(a.find(".//JournalIssue/PubDate/MedlineDate"))) or [""])[0]
+        authors = [f'{_txt(x.find("ForeName"))} {_txt(x.find("LastName"))}'.strip() for x in list(a.iter("Author"))[:3]]
+        doi = ids.get("doi", "")
+        out.append({"title": _txt(a.find(".//ArticleTitle")), "year": int(year) if year.isdigit() else None,
+                    "doi": f"https://doi.org/{doi}" if doi else "", "pmid": pmid, "pmcid": ids.get("pmc", ""),
+                    "venue": _txt(a.find(".//Journal/Title")), "authors": [x for x in authors if x],
+                    "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/", "oa_url": "",
+                    "abstract": " ".join(_txt(x) for x in a.iter("AbstractText"))[:4000], "pub_types": types,
+                    "indexed_design": next((DESIGN[t] for t in types if t in DESIGN), None),
+                    "retracted": "Retracted Publication" in types})
+    return out
+
+
+def pubmed_search(query: str, n: int = 4, since: int | None = None) -> list[dict]:
+    term = query + (f" AND {since}:3000[dp]" if since else "")
+    r = _ncbi("esearch.fcgi", db="pubmed", term=term, retmax=n, retmode="json", sort="relevance")
+    try:
+        ids = r.json()["esearchresult"]["idlist"] if r is not None else []
+    except Exception:
+        ids = []
+    return [x for x in pubmed_fetch(ids) if x["abstract"]]
+
+
+def pmc_fulltext(pmcid: str) -> str:
+    """Open full text of a PubMed Central article, as plain text (body only: no reference list)."""
+    r = _ncbi("efetch.fcgi", db="pmc", id=re.sub(r"\D", "", pmcid), retmode="xml")
+    if r is None:
+        return ""
+    try:
+        body = ET.fromstring(r.content).find(".//body")
+    except ET.ParseError:
+        return ""
+    if body is None:
+        return ""
+    parts = []
+    for el in body.iter():
+        if el.tag in ("title", "p", "td", "th"):
+            t = _txt(el)
+            if t:
+                parts.append(("\n" + t) if el.tag == "title" else t)
+    return "\n".join(parts)
+
+
+def ncbi_lookup(url: str) -> dict | None:
+    """A pubmed.ncbi or pmc.ncbi page (they need JavaScript or refuse scripts): the same record through the API."""
+    u = unquote(url)
+    m = re.search(r"pubmed\.ncbi\.nlm\.nih\.gov/(\d+)", u) or re.search(r"ncbi\.nlm\.nih\.gov/pubmed/(\d+)", u)
+    pmc = re.search(r"(PMC\d+)", u)
+    if m:
+        got = pubmed_fetch([m.group(1)])
+    elif pmc:   # the PMC record names its own PubMed id
+        r = _ncbi("efetch.fcgi", db="pmc", id=pmc.group(1)[3:], retmode="xml")
+        try:
+            pmid = next((_txt(x) for x in ET.fromstring(r.content).iter("article-id") if x.get("pub-id-type") == "pmid"), "")
+        except Exception:
+            pmid = ""
+        got = pubmed_fetch([pmid]) if pmid else []
+        if got:
+            got[0]["pmcid"] = pmc.group(1)
+    else:
+        return None
+    return got[0] if got else None
