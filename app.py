@@ -527,7 +527,9 @@ def render_research(r: dict):
     st.markdown(rui.CSS + rui.head_html(r) + rui.tools_html(r), unsafe_allow_html=True)
     t = st.tabs(["Answer", "Evidence", "Two agents", "Method & bias", "Export"])
     with t[0]:
-        st.markdown(rui.answer_html(r) + rui.data_html(r) + "<br>" + rui.evidence_map(r), unsafe_allow_html=True)
+        st.markdown(rui.answer_html(r) + rui.data_html(r), unsafe_allow_html=True)
+        data_chart(r)
+        st.markdown(rui.evidence_map(r), unsafe_allow_html=True)
     with t[1]:
         st.markdown(rui.frame_html(r.get("frame")) + rui.evidence_html(r), unsafe_allow_html=True)
     with t[2]:
@@ -541,6 +543,25 @@ def render_research(r: dict):
         c2.download_button("Full run (JSON)", json.dumps(r, indent=1, default=str), f"research-{r['id']}.json",
                            width="stretch", key=f"js{r['id']}")
         st.caption("The JSON holds every query, source, quote, check, retry and model used, so the run can be audited and re-run.")
+
+
+def data_chart(r: dict):
+    """The user's data as the test saw it: one line per subject (paired), dots per group, or a scatter."""
+    import altair as alt
+    import pandas as pd
+    res = (r.get("data_test") or {}).get("result") or {}
+    pts = res.get("points")
+    if not pts:
+        return
+    df = pd.DataFrame(pts)
+    if "x" in df:
+        ch = alt.Chart(df).mark_circle(size=60, color="#161513").encode(x="x:Q", y="y:Q")
+    else:
+        base = alt.Chart(df).encode(x=alt.X("group:N", title=None, axis=alt.Axis(labelAngle=0)), y=alt.Y("value:Q", title=None))
+        dots = base.mark_circle(size=70).encode(color=alt.Color("group:N", legend=None, scale=alt.Scale(range=["#8a8478", "#b4470c"])),
+                                                tooltip=["id", "group", "value"])
+        ch = (base.mark_line(color="#cdc4b1").encode(detail="id:N") + dots) if res.get("test") == "Paired t-test" else dots
+    st.altair_chart(_alt_theme(ch.properties(height=220, title=f'{res["test"]} · p = {res["p"]:.3g}')), width="stretch")
 
 
 def saved_research() -> dict:
@@ -692,7 +713,20 @@ with tabs[4]:
 
 with tabs[5]:
     st.markdown("""
-<div class="pz-k" style="margin:6px 0 10px">The loop</div>
+<div class="pz-k" style="margin:6px 0 10px">The research agent · two agents, one loop</div>
+<div class="pz-flow">
+<div><b>01 · Frame</b><span>H1, H0, definitions, what would refute it. Validator rejects leading wording.</span></div><i>→</i>
+<div><b>02 · Route</b><span>Switch on only the tools this question needs, with a reason for each</span></div><i>→</i>
+<div><b>03 · Search both sides</b><span>Web + papers, with queries built to find evidence AGAINST H1</span></div><i>→</i>
+<div class="hot"><b>04 · Read &amp; verify</b><span>Every quote checked on the source by code; DOIs in Crossref; statistics traced to origin</span></div>
+</div>
+<div class="pz-flow" style="margin-top:6px">
+<div><b>05 · Hold out</b><span>~30% of studies hidden from the synthesis; same study never split</span></div><i>→</i>
+<div><b>06 · Test</b><span>Sign test on evidence; your CSV: test configured by the agent, design checked by code</span></div><i>→</i>
+<div class="hot"><b>07 · Synthesize ⟲ review</b><span>Every claim must cite evidence; peer-review agent sends it back (max 2 fixes)</span></div><i>→</i>
+<div><b>08 · Validate &amp; grade</b><span>Conclusion tested on held-out evidence; certainty graded; bias audited</span></div>
+</div>
+<div class="pz-k" style="margin:26px 0 10px">The fact-check engine inside it · one statistic, page by page</div>
 <div class="pz-flow">
 <div><b>01 · Ask</b><span>An AI answers with web search and cites a page</span></div><i>→</i>
 <div><b>02 · Open</b><span>Our fetcher saves the page, with numbered links [L1] [L2]…</span></div><i>→</i>

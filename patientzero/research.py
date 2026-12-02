@@ -119,7 +119,7 @@ FRAME_TOOL = {"name": "frame_research", "description": "Frame the research quest
 FRAME_SYS = """You are the lead researcher. Frame the user's question so it can be tested without bias:
 neutral wording (no loaded or leading terms), a falsifiable H1 and its H0, operational definitions for key terms,
 the population and the measured outcome, and what evidence would refute H1. Plan searches that look for evidence on
-BOTH sides. Keep every field short."""
+BOTH sides. Keep every field short: one sentence, under 30 words. Queries are 3-8 keywords each."""
 
 
 def _frame_checks(run, f) -> list[str]:
@@ -151,7 +151,14 @@ def frame(run, question):
     fb = ""
     f = None
     for rnd in range(FIX_ROUNDS + 1):
-        f = llm._forced(config.ASK_MODEL, FRAME_SYS, [{"role": "user", "content": question + fb}], FRAME_TOOL, 1500)
+        f = llm._forced(config.ASK_MODEL, FRAME_SYS, [{"role": "user", "content": question + fb}], FRAME_TOOL, 3000)
+        if not f.get("queries_for") or not f.get("queries_against") or not f.get("scholarly_queries"):
+            run.check("frame", "Search plan complete", False, "framing came back without some search queries",
+                      "major", "code filled in plain queries from the question")
+            short = question.strip().rstrip("?")[:120]   # a run must never search for nothing
+            f["queries_for"] = f.get("queries_for") or [short]
+            f["queries_against"] = f.get("queries_against") or [f"{short} no effect", f"{short} evidence against"]
+            f["scholarly_queries"] = f.get("scholarly_queries") or [short]
         errs = _frame_checks(run, f)
         rv = llm._forced(config.READ_MODEL, "You are an independent methods reviewer. Be strict but brief.",
                          [{"role": "user", "content": "User question: " + question + "\n\nFraming:\n" + json.dumps(f)}], REVIEW_FRAME, 600)
@@ -195,7 +202,7 @@ def _web(query_list, stance):
     q = "; ".join(query_list[:3])
     msgs = [{"role": "user", "content": f"Research these searches: {q}\nSummarise in 4-6 bullets what the best sources "
                                           "say, citing each. Prefer primary research, official statistics and reputable outlets."}]
-    r = llm._create(model=config.ASK_MODEL, max_tokens=1200, messages=msgs,
+    r = llm._create(model=config.ASK_MODEL, max_tokens=2500, messages=msgs,
                     tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 3}])
     out = []
     for b in r.content:
@@ -550,10 +557,13 @@ def data_test(run, f, csv_text):
                     else:
                         res = stats.welch_t([v for _, v in a], [v for _, v in b])
                     res["groups"] = groups
+                    res["points"] = [{"id": i, "group": groups[0], "value": v} for i, v in a][:500] + \
+                                    [{"id": i, "group": groups[1], "value": v} for i, v in b][:500]   # for the chart
         elif not problems:
             xy = [(_num(r[cfg["x_col"]]), _num(r[cfg["y_col"]])) for r in rows]
             x, y = zip(*[(a, b) for a, b in xy if a is not None and b is not None])
             res = stats.pearson(x, y)
+            res["points"] = [{"x": a, "y": b} for a, b in zip(x, y)][:1000]
         run.check("data", f"Test configuration (round {rnd + 1})", not problems,
                   f"{cfg['test']}: {cfg.get('reason', '')[:120]}" if not problems else "; ".join(problems),
                   "blocker", "" if not problems else "sent back to the researcher")
@@ -580,7 +590,7 @@ SYN_TOOL = {"name": "synthesize", "description": "Write the conclusion from the 
                                  "verdict": {"type": "string", "enum": ["supported", "refuted", "mixed", "insufficient"], "description": "Verdict on H1."},
                                  "answer": {"type": "string", "description": "2-3 sentence answer, calibrated to the evidence."},
                                  "claims": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["text", "evidence"],
-                                            "properties": {"text": {"type": "string"}, "evidence": {"type": "array", "items": {"type": "string"}, "description": "Evidence ids like E2."}}}},
+                                            "properties": {"text": {"type": "string"}, "evidence": {"type": "array", "items": {"type": "string"}, "description": "Evidence ids like E2 (or D1 for the user's data)."}}}},
                                  "limitations": {"type": "array", "items": {"type": "string"}},
                                  "would_change_mind": {"type": "string"}}}}
 
@@ -614,7 +624,11 @@ def synthesize(run, f, pool, vpool):
     extra = ""
     if dt_.get("result"):
         r = dt_["result"]
-        extra = f"\nUser's data: {r['test']}, p = {r['p']:.4g}, effect = {r.get('effect_d', r.get('r', 0)):.2f}, n = {r['n']}"
+        dirn = (f"mean difference ({r['groups'][0]} minus {r['groups'][1]}) = {r['diff']:+.3g}" if r.get("groups")
+                else f"r = {r.get('r', 0):+.2f}")
+        extra = (f"\nD1 (the user's own data, cite as D1): {r['test']}, {dirn}, p = {r['p']:.4g}, "
+                 f"effect size = {r.get('effect_d', r.get('r', 0)):.2f}, n = {r['n']}")
+        ids = ids | {"D1"}
     base = (f"Question: {f['research_question']}\nH1: {f['hypothesis']}\nH0: {f['null_hypothesis']}\nPopulation: {f['population']}\n"
             f"Sign test on all included evidence: {a['supports']} for, {a['contradicts']} against, p = {a['sign_test_p']:.3g}{extra}\n\n"
             f"EVIDENCE (discovery set; cite ids):\n{_table(disc, srcs)}")
@@ -671,7 +685,13 @@ def grade(run, f):
     best = max([STUDY_RANK.get(e["study_type"], 1) for e in inc] or [0])
     level = 4 if best >= 4 else 3 if best == 3 else 2 if best == 2 else 1
     why = [f"best design: {max(inc, key=lambda e: STUDY_RANK.get(e['study_type'], 1))['study_type']}" if inc else "no usable evidence"]
-    if syn["verdict"] in ("supported", "refuted") and a["sign_test_p"] > 0.05:
+    res = (run.d.get("data_test") or {}).get("result")
+    if res:   # the user's own data counts as evidence: a controlled comparison, downgraded below if small
+        level = max(level, 3)
+        why.append(f"your data: {res['test']}, p = {res['p']:.2g}")
+        if min(res["n"]) < 30:
+            level -= 1; why.append(f"your data is small (n = {min(res['n'])})")
+    if syn["verdict"] in ("supported", "refuted") and a["sign_test_p"] > 0.05 and not (res and res["p"] < 0.05):
         level -= 1; why.append("direction of evidence not significant (sign test)")
     if a.get("validation_agrees") is False:
         level -= 1; why.append("held-out evidence disagrees")
@@ -680,7 +700,7 @@ def grade(run, f):
     if syn.get("unresolved"):
         level -= 1; why.append("peer-review issues unresolved")
     if len(inc) < 4:
-        level -= 1; why.append("fewer than 4 usable sources")
+        level -= 1; why.append(f"only {len(inc)} usable published source{'s' * (len(inc) != 1)}")
     level = max(1, min(4, level))
     run.d["grade"] = {"level": level, "label": {4: "High", 3: "Moderate", 2: "Low", 1: "Very low"}[level], "why": why}
     run.check("grade", "Certainty graded", True, f"{run.d['grade']['label']}: " + "; ".join(why), "ok")
@@ -704,8 +724,8 @@ def bias_audit(run, f):
             any(x in (c.get("evidence") or []) for x in [e["eid"] for e in inc if e["stance"] == "contradicts"])
             for c in run.d["synthesis"].get("claims", [])), f"{a['contradicts']} contradicting source(s)"),
         ("Commercial sources", commercial <= len(inc) / 2, f"{commercial} of {len(inc)} look like vendor or blog pages"),
-        ("Neutral framing", all(v["ok"] for v in run.d["validator"] if v["check"] == "Neutral wording"),
-         "question wording checked for loaded terms"),
+        ("Neutral framing", ([v["ok"] for v in run.d["validator"] if v["check"] == "Neutral wording"] or [True])[-1],
+         "final framing passed the leading-wording check (earlier rounds may have been sent back)"),
     ]
     run.d["bias"] = [{"check": c, "ok": ok, "detail": d} for c, ok, d in checks]
     for c, ok, d in checks:

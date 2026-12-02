@@ -1,15 +1,50 @@
-# Patient Zero
+# Patient Zero: a research agent that checks itself
 
 **▶ Live demo: https://patient-zero-mayhem.streamlit.app**  ·  **🎬 Demo video (1–2 min):** VIDEO_LINK_PENDING
 **One command (fresh machine):** `git clone https://github.com/MalyadriTalentz/patient-zero && cd patient-zero && pip install -r requirements.txt && streamlit run app.py`
 
-**Patient Zero takes a statistic an AI gives you, follows the pages it cites back toward the source, and shows exactly where the evidence stops. Code checks every step.**
-
-> "Your AI cites the last page that repeated a number. Patient Zero finds where it came from."
+**Ask a research question. A researcher agent frames testable hypotheses, searches for *and against*, reads and quotes every source, traces statistics to their origin, holds out a validation set, tests its own conclusion and grades its certainty. A validator agent runs in parallel, checks every step, and sends work back until it passes. Code, not the model, does the checking.**
 
 `roadtoycmu` · **Team Mayhem** · **Track: 02 Research** · RTY Buildathon #2, 2 Dec 2026
 
 ---
+
+## What people complain about in research agents, and what we do instead
+
+Before building, we reviewed user complaints and published evaluations of research agents (OpenAI / Gemini / Perplexity Deep Research, Elicit, Consensus, Kosmos, Sakana AI Scientist and others).
+
+| Complaint | Evidence | Patient Zero |
+|---|---|---|
+| Citations that don't exist or don't say what's claimed | Tow Center: 8 AI search engines gave wrong citation answers to over 60% of queries ([CJR](https://www.cjr.org/tow_center/we-compared-eight-ai-search-engines-theyre-all-bad-at-citing-news.php)); OpenAI forum reports of invented URLs and titles ([thread](https://community.openai.com/t/critical-hallucinated-urls-fake-article-titles-in-web-mode-despite-verification-requests/1253893)) | Every quote is checked **word for word on the source by code**; every DOI is checked in Crossref; failures are re-asked once, then dropped |
+| One-sided answers (confirmation bias) | DeepTRACE audit of deep-research systems ([arXiv 2509.04499](https://arxiv.org/abs/2509.04499)) | Separate searches **built to find evidence against H1**; a bias audit checks that both sides were searched and contradicting evidence is cited |
+| Polished but overconfident | [FutureSearch](https://futuresearch.ai/blog/oaidr-feb-2025/), [Tow Center](https://www.cjr.org/tow_center/we-compared-eight-ai-search-engines-theyre-all-bad-at-citing-news.php) | **Certainty graded by code** (GRADE-style: study design, sign test, held-out agreement, untraced statistics); "insufficient" is an allowed answer |
+| Can't tell good sources from bad | [Univ. of Sydney](https://sydney.edu.au/news-opinion/news/2025/02/12/openai-deep-research-agent-a-fallible-tool.html) | Each source labelled by design (RCT, meta-analysis, survey, blog…); blogs down-weighted for causal questions; statistics traced to their origin |
+| Synthesis is the weakest step | Kosmos: 57.9% of synthesis statements supported vs 85.5% for data analysis ([arXiv 2511.02824](https://arxiv.org/abs/2511.02824)) | Every claim must cite evidence ids (code-checked); a peer-review agent sends the synthesis back; the conclusion is **tested on held-out evidence it never saw** |
+| Flawed experiments | Sakana AI Scientist: 5 of 12 experiments failed from coding errors ([arXiv 2502.14297](https://arxiv.org/abs/2502.14297)) | Statistics in pure, unit-tested Python **matched to R**; the agent configures the test, code checks the design (e.g. rejects a two-sample test on paired data) |
+| Black box, not reproducible | [Cambridge](https://www.cambridge.org/core/product/C97DAEC70C3173A260F0B12E729E7250/core-reader) (Elicit extraction varied) | Live view of both agents; every query, source, quote, check and model saved as JSON; deterministic hold-out split |
+
+## The loop
+
+| Stage | Researcher agent | Validator (code + a second agent, in parallel) | If it fails |
+|---|---|---|---|
+| Frame | H1, H0, definitions, population, outcome, what would refute H1, search plan | H0 negates H1? falsification stated? ≥2 counter-searches? leading wording? testable? | sent back with the exact problems (max 2 rounds) |
+| Route | – | code switches on only the tools this question needs, with a reason each (e.g. causal → papers + DOIs; prevalence → trace statistics; CSV → data test) | – |
+| Search | web (Claude web search) for **and against**, papers (OpenAlex) | both sides present after de-duplication? enough sources? | flagged |
+| Read | quote, stance, design, n, year, numeric claim, limitation, per source | quote on the source word for word; n stated in the text; DOI exists and title matches (Crossref); recency; design strength | re-asked once with the error, then excluded |
+| Trace | numeric claims followed page by page to their origin (the Patient Zero engine below) | original reached? | down-weighted |
+| Analyse | groups reports of the same study | ids exist; each study counted once and kept on one side of the split | – |
+| Test | sign test on evidence direction; your CSV: chooses and configures a test | columns exist, 2 groups, paired vs independent design matches the data, n, effect size | sent back (max 2 rounds) |
+| Synthesize | answer + claims citing evidence ids, from the **discovery set only** | every claim cites real evidence ids (code); peer-review agent: overclaiming, causal language, ignored contradictions | sent back (max 2 rounds); unresolved issues shown |
+| Validate | – | does the held-out evidence point the same way? | certainty downgraded |
+| Grade & audit | – | certainty from design, consistency, sign test, held-out agreement, traced statistics; bias audit (diversity, balance, commercial share, framing) | shown on the report |
+
+Fix loops are capped at two rounds on purpose: an agent that "loops until perfect" can also loop until it has talked itself into an answer. Anything still unresolved is shown, not hidden.
+
+RESEARCH_RUNS_PLACEHOLDER
+
+---
+
+# The fact-check engine inside: tracing one statistic to its origin
 
 ## The problem
 
