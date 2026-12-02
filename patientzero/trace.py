@@ -8,7 +8,7 @@ import uuid
 from urllib.parse import urlparse
 
 from . import config, fetch, llm
-from .textcheck import context, figure_in_text, norm, quote_on_page
+from .textcheck import MARKER, context, figure_in_text, norm, quote_on_page
 
 VERDICTS = {
     "original": "Reached the original",
@@ -147,10 +147,10 @@ def trace(claim: dict, start_url: str, *, reached_by: dict | None = None, repeat
         if n == 1 and trail.get("citation") and trail["citation"].get("cited_text"):
             step["checks"]["claude_cited_text_on_page"] = quote_on_page(trail["citation"]["cited_text"], page.text)[0]
         if rd["found"]:
-            step["quote"] = rd["reading"]["quote"]
+            step["quote"] = MARKER.sub("", rd["reading"]["quote"]).strip()
             step["context"] = context(step["quote"], page.text)
         elif rd["reading"].get("closest_quote") and rd["checks"].get("closest_on_page"):
-            step["closest_quote"] = rd["reading"]["closest_quote"]
+            step["closest_quote"] = MARKER.sub("", rd["reading"]["closest_quote"]).strip()
 
         if not rd["found"]:
             stop = {"reason": "not_on_page", "step": n}
