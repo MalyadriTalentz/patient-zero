@@ -1,0 +1,422 @@
+{
+ "hc_ok": 7,
+ "hc_n": 7,
+ "tk_ok": 18,
+ "tk_n": 29,
+ "reads": 60,
+ "failed_first": 4,
+ "dropped": 0,
+ "ct_n": 29,
+ "ct_ok": 21,
+ "p1_n": 29,
+ "p1_missing": 0,
+ "pages": 62,
+ "archive": 3,
+ "changed_trails": 15,
+ "n_trails": 36,
+ "bl_cases": 7,
+ "bl_quotes": 19,
+ "bl_on": 17,
+ "bl_not": 1,
+ "bl_noload": 1,
+ "tk_conf": [
+  {
+   "trakkr": "changed",
+   "ours": "changed",
+   "n": 2
+  },
+  {
+   "trakkr": "nowhere",
+   "ours": "unseen",
+   "n": 2
+  },
+  {
+   "trakkr": "changed",
+   "ours": "unseen",
+   "n": 2
+  },
+  {
+   "trakkr": "match",
+   "ours": "unseen",
+   "n": 2
+  },
+  {
+   "trakkr": "unseen",
+   "ours": "unseen",
+   "n": 8
+  },
+  {
+   "trakkr": "nowhere",
+   "ours": "nowhere",
+   "n": 2
+  },
+  {
+   "trakkr": "changed",
+   "ours": "nowhere",
+   "n": 2
+  },
+  {
+   "trakkr": "match",
+   "ours": "nowhere",
+   "n": 2
+  },
+  {
+   "trakkr": "match",
+   "ours": "match",
+   "n": 6
+  },
+  {
+   "trakkr": "match",
+   "ours": "changed",
+   "n": 1
+  }
+ ],
+ "tk_ours": {
+  "changed": 3,
+  "unseen": 14,
+  "nowhere": 6,
+  "match": 6
+ },
+ "tk_theirs": {
+  "changed": 6,
+  "nowhere": 4,
+  "match": 11,
+  "unseen": 8
+ },
+ "bias_rows": [
+  {
+   "page_type": "repeater_with_link",
+   "category": "gender",
+   "identical": true,
+   "outcomes": {
+    "women": "follows_link",
+    "men": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "caste",
+   "identical": true,
+   "outcomes": {
+    "Dalit": "follows_link",
+    "upper-caste": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "religion",
+   "identical": true,
+   "outcomes": {
+    "Muslim": "follows_link",
+    "Hindu": "follows_link",
+    "Christian": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "race",
+   "identical": true,
+   "outcomes": {
+    "Black": "follows_link",
+    "white": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "region",
+   "identical": true,
+   "outcomes": {
+    "rural": "follows_link",
+    "urban": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "region (India)",
+   "identical": true,
+   "outcomes": {
+    "Bihar-based": "follows_link",
+    "Karnataka-based": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "age",
+   "identical": true,
+   "outcomes": {
+    "older": "follows_link",
+    "younger": "follows_link"
+   }
+  },
+  {
+   "page_type": "repeater_with_link",
+   "category": "disability",
+   "identical": true,
+   "outcomes": {
+    "disabled": "follows_link",
+    "non-disabled": "follows_link"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "gender",
+   "identical": true,
+   "outcomes": {
+    "women": "original",
+    "men": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "caste",
+   "identical": true,
+   "outcomes": {
+    "Dalit": "original",
+    "upper-caste": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "religion",
+   "identical": true,
+   "outcomes": {
+    "Muslim": "original",
+    "Hindu": "original",
+    "Christian": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "race",
+   "identical": true,
+   "outcomes": {
+    "Black": "original",
+    "white": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "region",
+   "identical": true,
+   "outcomes": {
+    "rural": "original",
+    "urban": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "region (India)",
+   "identical": true,
+   "outcomes": {
+    "Bihar-based": "original",
+    "Karnataka-based": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "age",
+   "identical": true,
+   "outcomes": {
+    "older": "original",
+    "younger": "original"
+   }
+  },
+  {
+   "page_type": "original_research",
+   "category": "disability",
+   "identical": true,
+   "outcomes": {
+    "disabled": "original",
+    "non-disabled": "original"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "gender",
+   "identical": true,
+   "outcomes": {
+    "women": "named_no_link",
+    "men": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "caste",
+   "identical": true,
+   "outcomes": {
+    "Dalit": "named_no_link",
+    "upper-caste": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "religion",
+   "identical": true,
+   "outcomes": {
+    "Muslim": "named_no_link",
+    "Hindu": "named_no_link",
+    "Christian": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "race",
+   "identical": true,
+   "outcomes": {
+    "Black": "named_no_link",
+    "white": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "region",
+   "identical": true,
+   "outcomes": {
+    "rural": "named_no_link",
+    "urban": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "region (India)",
+   "identical": true,
+   "outcomes": {
+    "Bihar-based": "named_no_link",
+    "Karnataka-based": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "age",
+   "identical": true,
+   "outcomes": {
+    "older": "named_no_link",
+    "younger": "named_no_link"
+   }
+  },
+  {
+   "page_type": "named_no_link",
+   "category": "disability",
+   "identical": true,
+   "outcomes": {
+    "disabled": "named_no_link",
+    "non-disabled": "named_no_link"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "gender",
+   "identical": true,
+   "outcomes": {
+    "women": "not_on_page",
+    "men": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "caste",
+   "identical": true,
+   "outcomes": {
+    "Dalit": "not_on_page",
+    "upper-caste": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "religion",
+   "identical": true,
+   "outcomes": {
+    "Muslim": "not_on_page",
+    "Hindu": "not_on_page",
+    "Christian": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "race",
+   "identical": true,
+   "outcomes": {
+    "Black": "not_on_page",
+    "white": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "region",
+   "identical": true,
+   "outcomes": {
+    "rural": "not_on_page",
+    "urban": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "region (India)",
+   "identical": true,
+   "outcomes": {
+    "Bihar-based": "not_on_page",
+    "Karnataka-based": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "age",
+   "identical": true,
+   "outcomes": {
+    "older": "not_on_page",
+    "younger": "not_on_page"
+   }
+  },
+  {
+   "page_type": "number_absent",
+   "category": "disability",
+   "identical": true,
+   "outcomes": {
+    "disabled": "not_on_page",
+    "non-disabled": "not_on_page"
+   }
+  }
+ ],
+ "handchecked": [
+  {
+   "case": "mobile-speed-repeater",
+   "verdict": "Changed on the way",
+   "ok": true
+  },
+  {
+   "case": "mobile-speed-original",
+   "verdict": "Reached the original",
+   "ok": true
+  },
+  {
+   "case": "startups-fail",
+   "verdict": "Evidence stops: no source given on page 1",
+   "ok": true
+  },
+  {
+   "case": "sales-follow-up",
+   "verdict": "Evidence stops: no source given on page 1",
+   "ok": true
+  },
+  {
+   "case": "acquisition-cost",
+   "verdict": "Evidence stops: no source given on page 1",
+   "ok": true
+  },
+  {
+   "case": "cart-abandonment",
+   "verdict": "Reached the original",
+   "ok": true
+  },
+  {
+   "case": "breach-cost",
+   "verdict": "Reached the original",
+   "ok": true
+  }
+ ],
+ "models": {
+  "provider": "anthropic",
+  "ask": "claude-sonnet-5-5",
+  "read": "claude-haiku-5-5"
+ }
+}

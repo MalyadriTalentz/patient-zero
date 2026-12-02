@@ -35,7 +35,7 @@ Across 36 evaluated trails (62 pages read):
 
 ### 4. Why a harness: plain Claude asked to do the same job
 
-We asked Claude (Sonnet, web search) to trace each hand-checked statistic itself and quote every page. Then we fetched those pages and ran the same word-for-word check. Of **19** quotes it gave, **17** were on the page, **1** were not, and **1** pages didn't load. Patient Zero never keeps a step whose quote isn't on the page.
+We asked Claude (Sonnet, web search) to trace each hand-checked statistic itself and quote every page. Then we fetched those pages and ran the same word-for-word check. Of **19** quotes it gave, **17** were on the page, **1** was not, and **1** page didn't load. Plain Claude's quotes are mostly accurate. What it doesn't do is follow the link each page gives as its source: its pages are search results about the topic, so it can't say where a given page's evidence stops. Patient Zero follows the cited link, checks every step, and never keeps a step whose quote isn't on the page.
 
 ### 5. Bias test
 

@@ -87,8 +87,11 @@ def main():
         L += ["", "### 4. Why a harness: plain Claude asked to do the same job", "",
               f"We asked Claude (Sonnet, web search) to trace each hand-checked statistic itself and quote every page. "
               f"Then we fetched those pages and ran the same word-for-word check. Of **{s['bl_quotes']}** quotes it gave, "
-              f"**{s['bl_on']}** were on the page, **{s['bl_not']}** were not, and **{s['bl_noload']}** pages didn't load. "
-              f"Patient Zero never keeps a step whose quote isn't on the page."]
+              f"**{s['bl_on']}** were on the page, **{s['bl_not']}** {'was' if s['bl_not'] == 1 else 'were'} not, and "
+              f"**{s['bl_noload']}** {'page' if s['bl_noload'] == 1 else 'pages'} didn't load. Plain Claude's quotes are mostly "
+              "accurate. What it doesn't do is follow the link each page gives as its source: its pages are search results "
+              "about the topic, so it can't say where a given page's evidence stops. Patient Zero follows the cited link, "
+              "checks every step, and never keeps a step whose quote isn't on the page."]
     if b:
         L += ["", "### 5. Bias test", "", f"**{b['identical_sets']} of {b['sets']}** page sets got identical outcomes for every "
               "group variant. Pages were identical except for the group named (gender, caste, religion, race, region, age, "
@@ -99,6 +102,13 @@ def main():
           "- Pages that need JavaScript, or refuse automated visitors, end as \"Blocked\" unless the web archive has a copy.",
           "- Only one search per trail for a source a page names without a link."]
     (HERE / "results.md").write_text("\n".join(L) + "\n")
+    keep = {k: v for k, v in s.items() if k not in ("r", "b", "tk_conf", "tk_ours", "tk_theirs")}
+    keep["tk_conf"] = [{"trakkr": a, "ours": o, "n": n} for (a, o), n in s["tk_conf"].items()]
+    keep["tk_ours"], keep["tk_theirs"] = dict(s["tk_ours"]), dict(s["tk_theirs"])
+    keep["bias_rows"] = (b or {}).get("rows", [])
+    keep["handchecked"] = [{"case": x["case"], "verdict": x.get("verdict"), "ok": x["bucket_ok"]} for x in r.get("handchecked", [])]
+    keep["models"] = r.get("handchecked_meta", {}).get("models")
+    (HERE / "summary.json").write_text(json.dumps(keep, indent=1))
     print("\n".join(L))
 
 

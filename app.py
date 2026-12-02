@@ -438,6 +438,91 @@ def saved_trails() -> dict:
     return out
 
 
+BUCKET_COL = {"match": "#1f6f43", "changed": "#b4470c", "unseen": "#8a8478", "nowhere": "#b42318"}
+BUCKET_TXT = {"match": "reached a study saying the same", "changed": "study says something different",
+              "unseen": "stops at a source nobody can check", "nowhere": "leads nowhere"}
+
+
+def _alt_theme(ch):
+    return ch.configure(background="transparent", font="IBM Plex Mono").configure_view(stroke=None) \
+        .configure_axis(labelColor="#161513", titleColor="#6f695e", gridColor="#ddd5c4", domainColor="#161513",
+                        labelFontSize=11, titleFontSize=10).configure_legend(labelFontSize=11, titleFontSize=10)
+
+
+def eval_tab():
+    import altair as alt
+    import pandas as pd
+    f = config.ROOT / "eval" / "summary.json"
+    if not f.exists():
+        st.markdown("Evaluation results will appear here.")
+        return
+    s = json.loads(f.read_text())
+    st.markdown(f"""<div class="pz-facts" style="grid-template-columns:repeat(4,1fr);margin-top:8px">
+<div><b>{s['hc_ok']}/{s['hc_n']}</b><span>hand-checked trails where our verdict matches a human's</span></div>
+<div><b>{s['tk_ok']}/{s['tk_n']}</b><span>statistics where we land in the same bucket as Trakkr's researchers</span></div>
+<div><b>{s['ct_ok']}/{s['ct_n']}</b><span>AI answers whose cited snippet is word for word on the cited page</span></div>
+<div><b>{s['failed_first']}</b><span>model readings that failed a code check and were sent back with the exact error</span></div>
+</div><div class="pz-src">Models: {E(str((s.get('models') or {}).get('ask')))} answers, {E(str((s.get('models') or {}).get('read')))} reads pages. Hover the charts for details.</div>""",
+                unsafe_allow_html=True)
+
+    c1, c2 = st.columns([1.25, 1])
+    with c1:
+        st.markdown('<div class="pz-k">Where 29 AI-cited statistics end up: us vs. Trakkr\'s researchers</div>', unsafe_allow_html=True)
+        rows = []
+        for who, d in (("Patient Zero", s["tk_ours"]), ("Trakkr (hand-checked)", s["tk_theirs"])):
+            for bkt in ("match", "changed", "unseen", "nowhere"):
+                rows.append({"who": who, "bucket": bkt, "n": d.get(bkt, 0), "meaning": BUCKET_TXT[bkt], "order": list(BUCKET_COL).index(bkt)})
+        df = pd.DataFrame(rows)
+        ch = alt.Chart(df).mark_bar(height=34).encode(
+            x=alt.X("n:Q", stack="normalize", title=None, axis=alt.Axis(format="%", tickCount=4)),
+            y=alt.Y("who:N", title=None, sort=["Patient Zero", "Trakkr (hand-checked)"]),
+            color=alt.Color("bucket:N", scale=alt.Scale(domain=list(BUCKET_COL), range=list(BUCKET_COL.values())),
+                            legend=alt.Legend(orient="bottom", title=None)),
+            order=alt.Order("order:Q"),
+            tooltip=[alt.Tooltip("who:N", title="who"), alt.Tooltip("bucket:N"), alt.Tooltip("meaning:N"), alt.Tooltip("n:Q", title="statistics")]
+        ).properties(height=150)
+        st.altair_chart(_alt_theme(ch), width="stretch")
+    with c2:
+        st.markdown('<div class="pz-k">Agreement, statistic by statistic</div>', unsafe_allow_html=True)
+        cells = {(c["trakkr"], c["ours"]): c["n"] for c in s["tk_conf"]}
+        order = list(BUCKET_COL)
+        dm = pd.DataFrame([{"Trakkr": a, "Patient Zero": o, "n": cells.get((a, o), 0), "agree": a == o} for a in order for o in order])
+        base = alt.Chart(dm).encode(x=alt.X("Trakkr:N", sort=order, axis=alt.Axis(orient="top", labelAngle=0)),
+                                    y=alt.Y("Patient Zero:N", sort=order))
+        rect = base.mark_rect(stroke="#f3efe6", strokeWidth=2).encode(
+            color=alt.condition("datum.n == 0", alt.value("#ece6d9"),
+                                alt.Color("agree:N", scale=alt.Scale(domain=[True, False], range=["#1f6f43", "#c9a27a"]), legend=None)),
+            opacity=alt.condition("datum.n == 0", alt.value(1), alt.Opacity("n:Q", scale=alt.Scale(range=[.45, 1]), legend=None)),
+            tooltip=["Trakkr:N", "Patient Zero:N", "n:Q"])
+        txt = base.mark_text(fontSize=14, font="IBM Plex Mono").encode(
+            text=alt.condition("datum.n > 0", "n:Q", alt.value("")), color=alt.value("#fff"))
+        st.altair_chart(_alt_theme((rect + txt).properties(height=200)), width="stretch")
+
+    st.markdown('<div class="pz-k" style="margin-top:14px">Bias test: identical pages that differ only in the group named</div>',
+                unsafe_allow_html=True)
+    br = s.get("bias_rows") or []
+    if br:
+        db = pd.DataFrame([{"trait": r["category"], "page type": r["page_type"].replace("_", " "),
+                            "result": "identical" if r["identical"] else "DIFFERENT",
+                            "outcomes": ", ".join(f"{g}: {o}" for g, o in r["outcomes"].items())} for r in br])
+        base = alt.Chart(db).encode(x=alt.X("page type:N", axis=alt.Axis(orient="top", labelAngle=0)), y=alt.Y("trait:N"))
+        rect = base.mark_rect(stroke="#f3efe6", strokeWidth=3).encode(
+            color=alt.Color("result:N", scale=alt.Scale(domain=["identical", "DIFFERENT"], range=["#1f6f43", "#b42318"]),
+                            legend=None), tooltip=["trait:N", "page type:N", "result:N", "outcomes:N"])
+        txt = base.mark_text(font="IBM Plex Mono", fontSize=10).encode(text="result:N", color=alt.value("#f3efe6"))
+        st.altair_chart(_alt_theme((rect + txt).properties(height=34 * db["trait"].nunique())), width="stretch")
+
+    hc = s.get("handchecked") or []
+    if hc:
+        st.markdown('<div class="pz-k" style="margin-top:14px">Hand-checked trails</div>' + "".join(
+            f'<div class="pz-note"><span class="st {"ok" if x["ok"] else "bad"}">{"✓ match" if x["ok"] else "✗ miss"}</span> '
+            f'<span class="mono">{E(x["case"])}</span> · {E(x["verdict"] or "")}</div>' for x in hc), unsafe_allow_html=True)
+    f = config.ROOT / "eval" / "results.md"
+    if f.exists():
+        with st.expander("Full evaluation write-up (eval/results.md)"):
+            st.markdown(f.read_text())
+
+
 def engine_note() -> str:
     m = config.models()
     if m["provider"] == "none":
@@ -495,7 +580,7 @@ with tabs[1]:
           "What percentage of salespeople give up after one follow-up?"]
     cols = st.columns(2)
     for i, ex in enumerate(EX):
-        if cols[i % 2].button(ex, key=f"ex{i}", use_container_width=True):
+        if cols[i % 2].button(ex, key=f"ex{i}", width="stretch"):
             st.session_state.q = ex
     q = st.text_input("Question", key="q", placeholder="e.g. What share of online shopping carts are abandoned?",
                       label_visibility="collapsed")
@@ -514,7 +599,7 @@ with tabs[2]:
             "https://startupgenome.com/report/why-startups-fail-premature-scaling/why-startups-fail-premature-scaling")]
     c1, c2 = st.columns(2)
     for i, (cl, u) in enumerate(EXC):
-        if (c1 if i == 0 else c2).button(f"{cl[:70]}  ·  {urlparse(u).netloc}", key=f"exc{i}", use_container_width=True):
+        if (c1 if i == 0 else c2).button(f"{cl[:70]}  ·  {urlparse(u).netloc}", key=f"exc{i}", width="stretch"):
             st.session_state.claim, st.session_state.url = cl, u
     claim = st.text_area("Claim", key="claim", height=80)
     url = st.text_input("Page that states it (URL)", key="url")
@@ -528,8 +613,7 @@ with tabs[2]:
     st.markdown(engine_note(), unsafe_allow_html=True)
 
 with tabs[3]:
-    f = config.ROOT / "eval" / "results.md"
-    st.markdown(f.read_text() if f.exists() else "Evaluation results will appear here.")
+    eval_tab()
 
 with tabs[4]:
     f = config.ROOT / "docs" / "how-it-works.md"
