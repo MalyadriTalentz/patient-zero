@@ -1,6 +1,6 @@
 # RTY Buildathon #2 · Start
 roadtoycmu
-Started: 2026-12-02T10:14:11Z (2026-12-02 10:14:11 IST)
+Started: 2026-12-02T10:14:11Z (2026-12-02 15:44:11 IST)
 Team: Mayhem
 Members: Akshaya Guduri, Malyadri Chowdary Marneni, Yashraj Airva
 Track: 02 Research
